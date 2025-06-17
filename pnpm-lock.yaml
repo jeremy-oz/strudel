@@ -874,6 +874,9 @@ importers:
       workbox-window:
         specifier: ^7.3.0
         version: 7.3.0
+      ws:
+        specifier: ^8.18.0
+        version: 8.18.0
 
 packages:
 
