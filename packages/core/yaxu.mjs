@@ -72,6 +72,9 @@ export const yaxmidi = function () {
           break;
         default:
           console.log('unhandled note: ', noteNumber);
+          if (window.onnote) {
+            window.onnote(noteNumber, velocity);
+          }
       }
     }
   };
