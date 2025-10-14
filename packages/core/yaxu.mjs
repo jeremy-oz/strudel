@@ -13,6 +13,26 @@ const reset = function () {
   window.strudelMirror.evaluate();
 };
 
+export const yaxserial = async () => {
+  try {
+    if (!window.port) {
+      window.port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      const reader = port.readable.getReader();
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (window.onserial) {
+          window.onserial(new TextDecoder().decode(value));
+        }
+      }
+    }
+  } catch (err) {
+    console.log('Error: ' + err);
+  }
+};
+
 export const yaxmidi = function () {
   if (!window.midi) {
     navigator.requestMIDIAccess().then(
