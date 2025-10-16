@@ -11,11 +11,17 @@ export const playFor = (n) => signal((t) => t.gte(0) && t.lt(n));
 
 export const first = playFor(1);
 
+const cyclestate = (window.cyclestate ??= { i: 0, timeline: true, jog: 0 });
+
+// taps per cycle
+let tps = 4;
+let jogDisableUntil = 0;
+
 // **TODO**
 // Buttons:
 
-// * Jog wheel - skip forward/backward
-// * encoder near jog - fine adjust tempo
+// [x] Jog wheel - skip forward/backward
+// [x] encoder near jog - fine adjust tempo
 // * Click jog wheel - reset skip to 0
 
 // * Reset taps
@@ -37,6 +43,7 @@ export const first = playFor(1);
 const resetClock = function () {
   // TODO is there a cleaner way?
   window.strudelMirror.stop();
+  cyclestate.jog = 0;
   window.strudelMirror.evaluate();
 };
 
@@ -46,6 +53,7 @@ const resetTap = function () {
 };
 
 const tap = function () {
+  const maxsamples = 2;
   const ts = (window.ts ??= []);
   ts.push(Date.now());
   while (ts.length > maxsamples) {
@@ -60,7 +68,7 @@ const tap = function () {
     intervals.unshift(ts[i] - ts[i - 1]);
   }
   const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-  const newCps = 1000 / avg;
+  const newCps = 1000 / avg / tps;
   strudelMirror.repl.setCps(newCps);
   console.log(newCps);
 };
@@ -109,46 +117,57 @@ export const yaxmidi = function () {
     window.midi = true;
   }
 
-  const bs = (window.bs ??= { i: 0, timeline: true });
   const note = function (noteNumber, velocity, isNoteOn) {
     if (isNoteOn) {
       switch (noteNumber) {
-        case 37:
-          bs.timeline = !bs.timeline;
-          bs.i--;
+        case 9:
+        case 10:
+        case 11:
+        case 13:
+          // jog wheel press - reset jog
+          cyclestate.jog = 0;
+          jogDisableUntil = Date.now() + 2000;
+          break;
+        case 36: // Q
+          cyclestate.timeline = !cyclestate.timeline;
+          cyclestate.i--;
+          resetClock();
+          tap();
+          break;
+        case 21: // R
+          cyclestate.timeline = !cyclestate.timeline;
+          resetClock();
+          tap();
+          break;
+        case 18: // S
+          cyclestate.timeline = !cyclestate.timeline;
+          cyclestate.i++;
+          resetClock();
+          tap();
+          break;
+        case 32: // T
+          cyclestate.timeline++;
+          cyclestate.i = 0;
+          resetClock();
+          tap();
+          break;
+        case 37: // U
+          cyclestate.timeline = !cyclestate.timeline;
+          cyclestate.i--;
           resetClock();
           break;
-        case 22:
-          bs.timeline = !bs.timeline;
+        case 22: // V
+          cyclestate.timeline = !cyclestate.timeline;
           resetClock();
           break;
-        case 19:
-          bs.timeline = !bs.timeline;
-          bs.i++;
+        case 19: // W
+          cyclestate.timeline = !cyclestate.timeline;
+          cyclestate.i++;
           resetClock();
           break;
-        case 33:
-          bs.timeline++;
-          bs.i = 0;
-          resetClock();
-          break;
-        case 36:
-          bs.timeline = !bs.timeline;
-          bs.i--;
-          resetClock();
-          break;
-        case 21:
-          bs.timeline = !bs.timeline;
-          resetClock();
-          break;
-        case 18:
-          bs.timeline = !bs.timeline;
-          bs.i++;
-          resetClock();
-          break;
-        case 33:
-          bs.timeline++;
-          bs.i = 0;
+        case 33: // X
+          cyclestate.timeline++;
+          cyclestate.i = 0;
           resetClock();
           break;
         case 34:
@@ -156,6 +175,12 @@ export const yaxmidi = function () {
           break;
         case 20:
           resetTap();
+          break;
+        case 38:
+          window.strudelMirror.stop();
+          break;
+        case 23:
+          window.strudelMirror.evaluate();
           break;
         default:
           console.log('unhandled note: ', noteNumber);
@@ -165,12 +190,37 @@ export const yaxmidi = function () {
       }
     }
   };
+  const cc = function (ccn, ccv) {
+    if (ccn == 37) {
+      // jog wheel
+      if (Date.now() > jogDisableUntil) {
+        if (ccv >= 64) {
+          ccv = -128 + ccv;
+        }
+        cyclestate.jog += ccv / 1000;
+      } else {
+        console.log('jog disabled!');
+      }
+    }
+    if (ccn == 36) {
+      if (ccv >= 64) {
+        ccv = -128 + ccv;
+      }
+      console.log(ccv);
+      console.log(window.strudelMirror.repl.scheduler.cps + ccv / 1000);
+      window.strudelMirror.repl.scheduler.setCps(window.strudelMirror.repl.scheduler.cps + ccv / 1000);
+    }
+  };
 
   window.onmidi = function (event) {
-    const [status, noteNumber, velocity] = event.data;
+    const [status, data1, data2] = event.data;
     const command = status & 0xf0;
-    if (command === 0x90 && velocity > 0) {
-      note(noteNumber, velocity, true);
+    if (command === 0x90 && data2 > 0) {
+      // note number, velocity, note on
+      note(data1, data2, true);
+    } else if (command === 0xb0) {
+      // cc number, cc value
+      cc(data1, data2);
     }
   };
 };
@@ -180,3 +230,25 @@ export const yaxmidi = function () {
 export const nudge = register('nudge', function (secs, pat) {
   return new Pattern((state) => pat._early(secs / window.strudelMirror.repl.scheduler.cps).query(state));
 });
+
+export const jog = register('jog', function (pat) {
+  return pat.nudge(signal(() => cyclestate.jog));
+});
+
+export const ctrigger = register(
+  'ctrigger',
+  function (pat) {
+    return pat.early(signal((x) => window.cyclestate.i)).filterWhen((x) => x.lt(1));
+  },
+  false,
+);
+
+export const i = signal(() => cyclestate.i).segment(16);
+
+export const settps = (_tps) => (tps = _tps);
+
+export const open = signal((t) => t.min(1));
+export const close = signal((t) => Fraction(1).sub(t).max(0));
+
+yaxmidi();
+//yaxserial();
