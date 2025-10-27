@@ -166,7 +166,6 @@ export class StrudelMirror {
     this.solo = solo;
     this.auditionMode = auditionMode;
     this.evaluateCount = 0;
-    console.log('AUDITION MODE:', auditionMode);
     if (auditionMode === 'secondary') {
       window.addEventListener('storage', (event) => {
         if (event.key === LOCAL_STORAGE_CODE_KEY) {
@@ -281,9 +280,7 @@ export class StrudelMirror {
   }
   async evaluate() {
     this.flash();
-    console.log(this.evaluateCount);
     if (this.auditionMode === 'primary' && this.evaluateCount < 1) {
-      console.log('setting local storage code');
       window.localStorage.setItem(LOCAL_STORAGE_CODE_KEY, this.code);
       this.evaluateCount++;
       return;
