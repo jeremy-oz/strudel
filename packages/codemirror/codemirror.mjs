@@ -49,6 +49,8 @@ const extensions = {
 };
 const compartments = Object.fromEntries(Object.keys(extensions).map((key) => [key, new Compartment()]));
 
+const LOCAL_STORAGE_CODE_KEY = 'strudel-code';
+
 export const defaultSettings = {
   keybindings: 'codemirror',
   isBracketMatchingEnabled: false,
@@ -150,6 +152,7 @@ export class StrudelMirror {
       prebake,
       bgFill = true,
       solo = true,
+      auditionMode,
       ...replOptions
     } = options;
     this.code = initialCode;
@@ -161,6 +164,17 @@ export class StrudelMirror {
     this.onDraw = onDraw || this.draw;
     this.id = id || s4();
     this.solo = solo;
+    this.auditionMode = auditionMode;
+    this.evaluateCount = 0;
+    console.log('AUDITION MODE:', auditionMode);
+    if (auditionMode === 'secondary') {
+      window.addEventListener('storage', (event) => {
+        if (event.key === LOCAL_STORAGE_CODE_KEY) {
+          this.setCode(event.newValue);
+          this.evaluate();
+        }
+      });
+    }
 
     this.drawer = new Drawer((haps, time, _, painters) => {
       const currentFrame = haps.filter((hap) => hap.isActive(time));
@@ -220,6 +234,7 @@ export class StrudelMirror {
         if (v.docChanged) {
           this.code = v.state.doc.toString();
           this.repl.setCode?.(this.code);
+          this.evaluateCount = 0;
         }
       },
       onEvaluate: () => this.evaluate(),
@@ -266,6 +281,14 @@ export class StrudelMirror {
   }
   async evaluate() {
     this.flash();
+    console.log(this.evaluateCount);
+    if (this.auditionMode === 'primary' && this.evaluateCount < 1) {
+      console.log('setting local storage code');
+      window.localStorage.setItem(LOCAL_STORAGE_CODE_KEY, this.code);
+      this.evaluateCount++;
+      return;
+    }
+    this.evaluateCount = 0;
     await this.repl.evaluate(this.code);
   }
   async stop() {

@@ -112,6 +112,7 @@ export function SettingsTab({ started }) {
     multiChannelOrbits,
     isTabIndentationEnabled,
     isMultiCursorEnabled,
+    auditionMode,
   } = useSettings();
   const shouldAlwaysSync = isUdels();
   const canChangeAudioDevice = AudioContext.prototype.setSinkId != null;
@@ -294,6 +295,30 @@ export function SettingsTab({ started }) {
           disabled={shouldAlwaysSync}
           value={isSyncEnabled}
         />
+        {isSyncEnabled && (
+          <FormItem label="Audition mode:">
+            <ButtonGroup
+              value={auditionMode}
+              onChange={(value) => {
+                const url = new URL(window.location.href);
+                url.searchParams.set('auditionMode', value);
+                if (value === 'secondary') {
+                  window.open(url, '_blank');
+                } else {
+                  confirmDialog(RELOAD_MSG).then((r) => {
+                    if (!r) return;
+                    window.location.replace(url);
+                  });
+                }
+              }}
+              items={{
+                off: 'off',
+                primary: 'primary',
+                secondary: `${auditionMode !== 'secondary' ? 'open ' : ''}secondary`,
+              }}
+            />
+          </FormItem>
+        )}
         <Checkbox
           label="Hide top buttons"
           onChange={(cbEvent) => settingsMap.setKey('isButtonRowHidden', cbEvent.target.checked)}

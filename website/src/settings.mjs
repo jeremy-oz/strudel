@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { persistentMap } from '@nanostores/persistent';
 import { useStore } from '@nanostores/react';
 import { register } from '@strudel/core';
@@ -58,6 +59,7 @@ if (typeof window !== 'undefined') {
 }
 // if running multiple instance in one window, it will use the settings for that instance. else default to normal
 const instance = parseInt(search?.get('instance') ?? '0');
+const auditionMode = search?.get('auditionMode') ?? 'off';
 const settings_key = `strudel-settings${instance > 0 ? instance : ''}`;
 
 export const settingsMap = persistentMap(settings_key, defaultSettings);
@@ -66,7 +68,6 @@ export const parseBoolean = (booleanlike) => ([true, 'true'].includes(booleanlik
 
 export function useSettings() {
   const state = useStore(settingsMap);
-
   const userPatterns = JSON.parse(state.userPatterns);
   Object.keys(userPatterns).forEach((key) => {
     const data = userPatterns[key];
@@ -96,6 +97,7 @@ export function useSettings() {
     isPanelOpen: parseBoolean(state.isPanelOpen),
     userPatterns: userPatterns,
     multiChannelOrbits: parseBoolean(state.multiChannelOrbits),
+    auditionMode,
   };
 }
 
