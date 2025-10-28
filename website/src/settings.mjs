@@ -18,6 +18,12 @@ export const soundFilterType = {
   ALL: 'all',
 };
 
+let search = null;
+if (typeof window !== 'undefined') {
+  search = new URLSearchParams(window.location.search);
+}
+const auditionMode = search?.get('auditionMode') ?? '';
+
 export const defaultSettings = {
   activeFooter: 'intro',
   keybindings: 'codemirror',
@@ -28,7 +34,7 @@ export const defaultSettings = {
   isAutoCompletionEnabled: false,
   isTooltipEnabled: false,
   isFlashEnabled: true,
-  isSyncEnabled: false,
+  isSyncEnabled: auditionMode !== '',
   isLineWrappingEnabled: false,
   isPatternHighlightingEnabled: true,
   isTabIndentationEnabled: false,
@@ -53,13 +59,8 @@ export const defaultSettings = {
   multiChannelOrbits: false,
 };
 
-let search = null;
-if (typeof window !== 'undefined') {
-  search = new URLSearchParams(window.location.search);
-}
 // if running multiple instance in one window, it will use the settings for that instance. else default to normal
 const instance = parseInt(search?.get('instance') ?? '0');
-const auditionMode = search?.get('auditionMode') ?? 'off';
 const settings_key = `strudel-settings${instance > 0 ? instance : ''}`;
 
 export const settingsMap = persistentMap(settings_key, defaultSettings);

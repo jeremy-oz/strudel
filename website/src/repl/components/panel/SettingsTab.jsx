@@ -301,8 +301,9 @@ export function SettingsTab({ started }) {
               value={auditionMode}
               onChange={(value) => {
                 const url = new URL(window.location.href);
-                url.searchParams.set('auditionMode', value);
+                value === '' ? url.searchParams.delete('auditionMode') : url.searchParams.set('auditionMode', value);
                 if (value === 'secondary') {
+                  url.searchParams.set('instance', '1');
                   window.open(url, '_blank');
                 } else {
                   confirmDialog(RELOAD_MSG).then((r) => {
@@ -312,7 +313,7 @@ export function SettingsTab({ started }) {
                 }
               }}
               items={{
-                off: 'off',
+                '': 'off',
                 primary: 'primary',
                 secondary: `${auditionMode !== 'secondary' ? 'open ' : ''}secondary`,
               }}
