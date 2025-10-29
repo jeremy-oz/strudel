@@ -1948,7 +1948,6 @@ export const { slow, sparsity } = register(['slow', 'sparsity'], function (facto
   return pat._fast(Fraction(1).div(factor));
 });
 
-
 /**
  * Slows the execution cycle of a function by the given speed
  * @returns Pattern
