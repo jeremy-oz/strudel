@@ -1949,11 +1949,18 @@ export const { slow, sparsity } = register(['slow', 'sparsity'], function (facto
 });
 
 /**
+ *
  * Slows the execution cycle of a function by the given speed
+ *
+ * @name slowf
+ * @memberof Pattern
+ * @param {number | Pattern} speed - number of cycles to slow down function
+ * @param {function} func - the function to apply slowed down by the given cycles
  * @returns Pattern
  * @example
  * d1: s("[bd|sd|hh|oh]*16?0.25").slowf(2, x => x.repeatCycles(4)).cut(1)
  */
+
 export const slowf = register('slowf', function (speed, func, pat) {
   return func(pat.fast(speed)).slow(speed);
 });
