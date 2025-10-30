@@ -150,6 +150,21 @@ function evaluator(node, scope) {
   if (type === 'list') {
     const { children } = node;
     const filtered = children.filter((child) => child.type !== 'comment');
+
+    // If after filtering comments we have a single child, return it directly
+    // This handles the case where comments create a wrapper list
+    if (filtered.length === 1) {
+      const child = filtered[0];
+      // If it's an AST node, evaluate it recursively
+      if (child.type === 'list') {
+        return evaluator(child, scope);
+      }
+      // If it's already a Pattern (from evaluate_list), return it directly
+      if (child._Pattern || !child.type) {
+        return child;
+      }
+    }
+
     const [name, ...args] = filtered;
     // some functions wont be reified to make sure they work (e.g. see extend below)
     if (typeof name === 'function') {
@@ -204,7 +219,11 @@ export function mondo(code, offset = 0) {
     code = code.join('');
   }
   const pat = runner.run(code, undefined, offset);
-  return pat.markcss('color: var(--caret,--foreground);text-decoration:underline');
+  // markcss is only available when @strudel/codemirror is loaded (browser context)
+  if (pat.markcss) {
+    return pat.markcss('color: var(--caret,--foreground);text-decoration:underline');
+  }
+  return pat;
 }
 
 export let getLocations = (code, offset) => runner.parser.get_locations(code, offset);
