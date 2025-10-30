@@ -523,7 +523,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   if (cut !== undefined) {
     activeSoundSources.forEach((ch, id) => {
       if (ch.cut !== undefined && ch.cut === cut) {
-        ch?.node?.gain?.setValueAtTime(0, t + 0.01);
+        ch?.node?.gain?.linearRampToValueAtTime(0, t + 0.01);
         ch?.stop?.(t);
         activeSoundSources.delete(id);
       }
