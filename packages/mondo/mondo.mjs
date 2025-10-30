@@ -42,18 +42,26 @@ export class MondoParser {
     close_curly: /^\}/,
     number: /^-?[0-9]*\.?[0-9]+/,
     // TODO: better error handling when "-" is used as rest, e.g "s [- bd]"
+<<<<<<< HEAD
     // MUST come before op and or to ensure correct tokenization!
     op_mix: /^\|[*\/:!@%?+\-]\|/, // |+|, |-|, |*|, etc. - structure from both
     op_left: /^\|[*\/:!@%?+\-](?!\|)/, // |+, |-, |*, etc. - structure from left
     op_right: /^[*\/:!@%?+\-]\|/, // +|, -|, *|, etc. - structure from right
     op: /^[*/:!@%?+-]|^\.{2}/, // * / : ! @ % ? ..
+=======
+    op: /^[*/:!@%?+\-&]|^\.{2}/, // * / : ! @ % ? ..
+>>>>>>> upstream/main
     // dollar: /^\$/,
     pipe: /^#/,
     stack: /^[,$]/,
     or: /^[|]/,
     plain: /^[a-zA-Z0-9-~_^]+/,
   };
+<<<<<<< HEAD
   /* eslint-enable no-useless-escape, no-unexpected-multiline */
+=======
+  op_precedence = [['*', '/', ':', '!', '@', '%', '?', '+', '-', '..'], ['&']];
+>>>>>>> upstream/main
   // matches next token
   next_token(code, offset = 0) {
     for (let type in this.token_types) {
@@ -176,8 +184,9 @@ export class MondoParser {
     }
     return children;
   }
-  desugar_ops(children) {
+  desugar_ops(children, types) {
     while (true) {
+<<<<<<< HEAD
       // First, check for structured operators (|+|, |+, +|)
       let opIndex = children.findIndex((child) => ['op_mix', 'op_left', 'op_right'].includes(child.type));
 
@@ -219,6 +228,14 @@ export class MondoParser {
         const endIndex = opIndex + 2 + consumedRight;
         children = [...children.slice(0, startIndex), call, ...children.slice(endIndex)];
         children = this.unwrap_children(children);
+=======
+      let opIndex = children.findIndex((child) => child.type === 'op' && types.includes(child.value));
+      if (opIndex === -1) break;
+      const op = { type: 'plain', value: children[opIndex].value };
+      if (opIndex === children.length - 1) {
+        //throw new Error(`cannot use operator as last child.`);
+        children[opIndex] = op; // ignore operator if last child.. e.g. "note [c -]"
+>>>>>>> upstream/main
         continue;
       }
 
@@ -437,8 +454,10 @@ export class MondoParser {
           // the type we've removed before splitting needs to be added back
           children = [{ type: 'plain', value: type }, ...children];
         }
-        children = this.desugar_ops(children);
-        // children = this.desugar_pipes(children, (children) => this.desugar_dollars(children));
+        // for each precendence group, call desugar_ops once
+        this.op_precedence.forEach((ops) => {
+          children = this.desugar_ops(children, ops);
+        });
         children = this.desugar_pipes(children);
         return children;
       }),
