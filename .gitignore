@@ -45,7 +45,7 @@ tidal-drum-machines
 webaudiofontdata
 src-tauri/target
 
-
+*.snap
 
 ### BEGIN Visual Studio Code ###
 # Blanket, recursive exclude for .vscode directory and files
