@@ -130,26 +130,44 @@ export function extractTracks(midiData) {
       noteCount: 0,
       duration: 0,
       pitchRange: { min: 127, max: 0 },
+      // NEW: Additional metadata
+      program: null,      // Primary MIDI program
+      channel: null,      // Primary MIDI channel
+      isDrum: false,      // Will be set by analyzer
     };
 
     let absoluteTime = 0;
     let trackName = null;
+    const programChanges = []; // NEW: Track program changes
+    const channels = [];       // NEW: Track channels
 
     trackEvents.forEach((event) => {
       absoluteTime += event.deltaTime || 0;
 
-      // Extract track name
+      // Existing: Track name extraction
       if (event.type === 'trackName') {
         trackName = event.text;
       }
 
-      // Process note events
-      // midi-file uses 'noteOn' type with velocity > 0, or velocity === 0 for noteOff
+      // NEW: Program change extraction
+      if (event.type === 'programChange') {
+        programChanges.push({
+          program: event.programNumber,
+          time: absoluteTime
+        });
+      }
+
+      // Existing + NEW: Note events with channel tracking
       if (event.type === 'noteOn' && event.velocity > 0) {
         track.noteCount++;
         const noteNumber = event.noteNumber;
         track.pitchRange.min = Math.min(track.pitchRange.min, noteNumber);
         track.pitchRange.max = Math.max(track.pitchRange.max, noteNumber);
+
+        // NEW: Track channel
+        if (event.channel !== undefined) {
+          channels.push(event.channel + 1); // Convert 0-15 to 1-16
+        }
 
         track.events.push({
           type: 'noteOn',
@@ -157,6 +175,7 @@ export function extractTracks(midiData) {
           velocity: event.velocity,
           deltaTime: event.deltaTime || 0,
           absoluteTime,
+          channel: event.channel // NEW
         });
       }
 
@@ -172,7 +191,17 @@ export function extractTracks(midiData) {
       }
     });
 
-    // Set track name if found
+    // NEW: Determine primary program (most frequent or first)
+    if (programChanges.length > 0) {
+      track.program = findMostFrequent(programChanges.map(p => p.program));
+    }
+
+    // NEW: Determine primary channel (most frequent)
+    if (channels.length > 0) {
+      track.channel = findMostFrequent(channels);
+    }
+
+    // Set track name
     if (trackName) {
       track.trackName = trackName;
     }
@@ -191,6 +220,23 @@ export function extractTracks(midiData) {
   });
 
   return tracks;
+}
+
+// NEW: Helper function
+function findMostFrequent(arr) {
+  const counts = {};
+  let maxCount = 0;
+  let mostFrequent = arr[0];
+
+  arr.forEach(val => {
+    counts[val] = (counts[val] || 0) + 1;
+    if (counts[val] > maxCount) {
+      maxCount = counts[val];
+      mostFrequent = val;
+    }
+  });
+
+  return mostFrequent;
 }
 
 /**

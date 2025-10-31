@@ -2,6 +2,8 @@
 
 import { readFile, writeFile } from 'fs/promises';
 import { parseMidiFile, convertTrackToPattern, convertTrackWithSplit, noteNumberToName } from './index.mjs';
+import { isDrumTrack } from './track-analyzer.mjs';
+import { getBestInstrument } from './instrument-mapper.mjs';
 
 const commands = {
   analyze: analyzeMidi,
@@ -66,6 +68,29 @@ async function analyzeMidi(filepath) {
   }
 }
 
+// Helper to extract option values
+function extractOption(flag) {
+  const index = process.argv.indexOf(flag);
+  if (index !== -1 && index + 1 < process.argv.length) {
+    return process.argv[index + 1];
+  }
+  return null;
+}
+
+// Helper to extract multiple option values
+function extractAllOptions(flag) {
+  const results = [];
+  for (let i = 0; i < process.argv.length; i++) {
+    if (process.argv[i] === flag && i + 1 < process.argv.length) {
+      const value = process.argv[i + 1];
+      const [track, instrument] = value.split(':');
+      results.push({ track: parseInt(track), instrument });
+      i++; // Skip next arg
+    }
+  }
+  return results;
+}
+
 async function convertMidi(filepath, ...args) {
   if (!filepath) {
     console.error('Error: Please provide a MIDI file path');
@@ -77,6 +102,13 @@ async function convertMidi(filepath, ...args) {
   const splitByPitch = process.argv.includes('--split');
   const compress = !process.argv.includes('--no-compress'); // Default to compress unless --no-compress
   const outputPath = args.find(arg => arg && !arg.startsWith('--'));
+
+  // NEW: Parse new CLI flags
+  const enableChords = process.argv.includes('--chords');
+  const chordInstrument = extractOption('--chord-instrument') || 'gm_pad_1_new_age';
+  const instrumentOverrides = extractAllOptions('--instrument');
+  const drumsOnly = process.argv.includes('--drums-only');
+  const noDrums = process.argv.includes('--no-drums');
 
   try {
     console.log(`\n=== Converting MIDI to Strudel Pattern ===`);
@@ -95,54 +127,84 @@ async function convertMidi(filepath, ...args) {
 
     // Parse the file
     const parsed = await parseMidiFile(arrayBuffer);
-    // Tracks are already extracted by parseMidiFile
-    const tracks = parsed.tracks;
 
-    console.log(`Found ${tracks.length} track(s)\n`);
+    // NEW: Classify tracks
+    const tracks = parsed.tracks.map(track => {
+      track.isDrum = isDrumTrack(track, track.channel, track.program);
+      return track;
+    });
+
+    // NEW: Filter tracks based on flags
+    let tracksToConvert = tracks;
+    if (drumsOnly) {
+      tracksToConvert = tracks.filter(t => t.isDrum);
+      console.log(`Mode: Drums only\n`);
+    } else if (noDrums) {
+      tracksToConvert = tracks.filter(t => !t.isDrum);
+      console.log(`Mode: Exclude drums\n`);
+    }
+
+    console.log(`Found ${tracks.length} track(s), converting ${tracksToConvert.length}\n`);
 
     // Convert each track
     const patterns = [];
-    tracks.forEach((track, i) => {
+    for (const track of tracksToConvert) {
       if (track.noteCount > 0) {
-        console.log(`Converting Track ${i}: "${track.trackName}" (${track.noteCount} notes)`);
-        
+        // NEW: Apply instrument overrides
+        const instrumentOverride = instrumentOverrides.find(
+          o => o.track === track.trackNumber
+        )?.instrument;
+
+        console.log(`Converting Track ${track.trackNumber}: "${track.trackName}"`);
+        console.log(`  ├─ Type: ${track.isDrum ? 'Drums' : 'Melodic'}`);
+        console.log(`  ├─ Channel: ${track.channel || 'unknown'}`);
+        console.log(`  └─ Program: ${track.program !== null ? track.program : 'none'}`);
+
         if (splitByPitch) {
           // Split by pitch and convert each sub-track
-          const splitPatterns = convertTrackWithSplit(track, {
+          const splitPatterns = await convertTrackWithSplit(track, {
             ticksPerBeat: parsed.division,
             quantizeSubdivision: 16,
             tempo: parsed.tempo,
             timeSignature: parsed.timeSignature,
-            compress, // Pass compress option
+            compress,
+            instrumentOverride,
+            enableChords: enableChords && !track.isDrum,
+            chordInstrument,
+            useSoundMap: false, // CLI mode: don't try to import superdough
           });
-          
+
           splitPatterns.forEach((sp) => {
             console.log(`  ├─ ${sp.name}: ${sp.noteCount} notes (${noteNumberToName(sp.pitchRange.min)}-${noteNumberToName(sp.pitchRange.max)})`);
             patterns.push({
               trackName: sp.name,
-              trackIndex: i,
+              trackIndex: track.trackNumber,
               code: sp.code,
             });
           });
         } else {
           // Convert entire track
-          const pattern = convertTrackToPattern(track, {
+          const pattern = await convertTrackToPattern(track, {
             ticksPerBeat: parsed.division,
             quantizeSubdivision: 16,
             tempo: parsed.tempo,
             timeSignature: parsed.timeSignature,
-            compress, // Pass compress option
+            compress,
+            instrumentOverride,
+            enableChords: enableChords && !track.isDrum,
+            chordInstrument,
+            useSoundMap: false, // CLI mode: don't try to import superdough
           });
           patterns.push({
             trackName: track.trackName,
-            trackIndex: i,
+            trackIndex: track.trackNumber,
             code: pattern,
           });
         }
       } else {
-        console.log(`Skipping Track ${i}: "${track.trackName}" (empty)`);
+        console.log(`Skipping Track ${track.trackNumber}: "${track.trackName}" (empty)`);
       }
-    });
+    }
 
     if (patterns.length === 0) {
       console.log('\n⚠️  No tracks with notes found');
@@ -205,30 +267,47 @@ Commands:
   pnpm midi:analyze <file.mid>
     Analyze a MIDI file and display track information
 
-  pnpm midi:convert <file.mid> [output.js] [--split]
+  pnpm midi:convert <file.mid> [output.js] [options]
     Convert a MIDI file to Strudel pattern code
-    If output.js is provided, writes to file
-    Otherwise, prints to console
-    
-    --split: Split tracks by pitch ranges (bass/mid/high)
-             and generate separate patterns for each range
+
+Options:
+
+  --split
+    Split tracks by pitch ranges (bass/mid/high)
+
+  --no-compress
+    Disable pattern compression (show all notes)
+
+  --chords
+    Generate chord progressions for melodic tracks
+
+  --chord-instrument <name>
+    Specify instrument for generated chords (default: gm_pad_1_new_age)
+    Example: --chord-instrument gm_string_ensemble_1
+
+  --instrument <track>:<sound>
+    Override instrument for specific track (can be used multiple times)
+    Example: --instrument 0:gm_piano --instrument 1:bass
+
+  --drums-only
+    Convert only drum tracks
+
+  --no-drums
+    Exclude drum tracks from conversion
 
 Examples:
 
-  # Analyze a MIDI file
-  pnpm midi:analyze song.mid
-
-  # Convert and print to console
+  # Convert with intelligent instrument mapping
   pnpm midi:convert song.mid
 
-  # Convert with pitch splitting
-  pnpm midi:convert song.mid --split
+  # Add generated chords
+  pnpm midi:convert melody.mid --chords
 
-  # Convert and save to file
-  pnpm midi:convert song.mid output.js
+  # Customize instruments
+  pnpm midi:convert song.mid --instrument 0:gm_piano --instrument 2:bass
 
-  # Convert with splitting and save
-  pnpm midi:convert song.mid output.js --split
+  # Only drums with specific instrument for chords
+  pnpm midi:convert full-song.mid --drums-only --chords --chord-instrument gm_pad_2_warm
 
 `);
 }

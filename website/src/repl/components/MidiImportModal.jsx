@@ -70,7 +70,7 @@ export function MidiImportModal({ isOpen, onClose, onInsert, onReplace }) {
     [handleFileSelect],
   );
 
-  const handleConvert = useCallback(() => {
+  const handleConvert = useCallback(async () => {
     if (!parsedData) return;
 
     setUploadState('converting');
@@ -78,12 +78,12 @@ export function MidiImportModal({ isOpen, onClose, onInsert, onReplace }) {
     try {
       const allCodes = [];
 
-      selectedTracks.forEach((trackIndex) => {
+      for (const trackIndex of selectedTracks) {
         const track = parsedData.tracks[trackIndex];
-        
+
         if (conversionOptions.splitByPitch) {
           // Split by pitch ranges
-          const splitPatterns = convertTrackWithSplit(track, {
+          const splitPatterns = await convertTrackWithSplit(track, {
             ...conversionOptions,
             ticksPerBeat: parsedData.division,
             tempo: parsedData.tempo,
@@ -91,7 +91,7 @@ export function MidiImportModal({ isOpen, onClose, onInsert, onReplace }) {
           });
 
           // Generate code for each split pattern
-          splitPatterns.forEach((sp, idx) => {
+          splitPatterns.forEach((sp) => {
             const varName = `track${trackIndex}_${sp.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
             allCodes.push({
               varName,
@@ -101,7 +101,7 @@ export function MidiImportModal({ isOpen, onClose, onInsert, onReplace }) {
           });
         } else {
           // Normal conversion
-          const code = convertTrackToPattern(track, {
+          const code = await convertTrackToPattern(track, {
             ...conversionOptions,
             ticksPerBeat: parsedData.division,
             tempo: parsedData.tempo,
@@ -114,7 +114,7 @@ export function MidiImportModal({ isOpen, onClose, onInsert, onReplace }) {
             trackName: track.trackName,
           });
         }
-      });
+      }
 
       // Build final code with better formatting
       let finalCode = '';

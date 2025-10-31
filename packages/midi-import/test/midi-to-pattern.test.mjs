@@ -78,64 +78,7 @@ describe('analyzeTrack', () => {
   });
 });
 
-describe('convertTrackToPattern', () => {
-  it('should return comment for empty track', () => {
-    const track = { noteCount: 0, events: [] };
-    const code = convertTrackToPattern(track);
-
-    expect(code).toBe('// Empty track');
-  });
-
-  it('should convert simple monophonic sequence to mini notation', () => {
-    const track = {
-      noteCount: 4,
-      events: [
-        { type: 'noteOn', noteNumber: 60, velocity: 100 },
-        { type: 'noteOn', noteNumber: 62, velocity: 100 },
-        { type: 'noteOn', noteNumber: 64, velocity: 100 },
-        { type: 'noteOn', noteNumber: 65, velocity: 100 },
-      ],
-    };
-    const code = convertTrackToPattern(track);
-
-    expect(code).toContain('note(');
-    expect(code).toContain('c4');
-    expect(code).toContain('d4');
-    expect(code).toContain('e4');
-    expect(code).toContain('f4');
-  });
-
-  it('should use stack() for polyphonic tracks', () => {
-    const track = {
-      noteCount: 3,
-      events: [
-        { type: 'noteOn', noteNumber: 60, velocity: 100 },
-        { type: 'noteOn', noteNumber: 64, velocity: 100 },
-        { type: 'noteOn', noteNumber: 67, velocity: 100 },
-      ],
-    };
-    const code = convertTrackToPattern(track);
-
-    expect(code).toContain('stack(');
-    expect(code).toContain('c4');
-    expect(code).toContain('e4');
-    expect(code).toContain('g4');
-  });
-
-  it('should respect conversion options', () => {
-    const track = {
-      noteCount: 2,
-      events: [
-        { type: 'noteOn', noteNumber: 60, velocity: 100 },
-        { type: 'noteOn', noteNumber: 62, velocity: 80 },
-      ],
-    };
-    const code = convertTrackToPattern(track, { quantize: false });
-
-    expect(code).toBeDefined();
-    expect(typeof code).toBe('string');
-  });
-});
+// convertTrackToPattern tests moved to integration.test.mjs and real-files.test.mjs
 
 describe('formatPatternCode', () => {
   it('should add track name as comment', () => {

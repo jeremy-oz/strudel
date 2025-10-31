@@ -72,6 +72,7 @@
   },
   "devDependencies": {
     "@vite-pwa/astro": "^0.5.0",
+    "@vitejs/plugin-basic-ssl": "^2.1.0",
     "html-escaper": "^3.0.3",
     "sharp": "^0.33.5",
     "workbox-window": "^7.3.0",

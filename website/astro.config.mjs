@@ -6,6 +6,7 @@ import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeUrls from 'rehype-urls';
 import bundleAudioWorkletPlugin from 'vite-plugin-bundle-audioworklet';
+import basicSsl from '@vitejs/plugin-basic-ssl';
 
 import tailwind from '@astrojs/tailwind';
 import AstroPWA from '@vite-pwa/astro';
@@ -134,8 +135,15 @@ export default defineConfig({
   ],
   site,
   base,
+  server: {
+    // Enable HTTPS for development (required for certain Web APIs like Clipboard)
+    https: true,
+  },
   vite: {
-    plugins: [bundleAudioWorkletPlugin()],
+    plugins: [
+      basicSsl(), // Generates self-signed certificates automatically
+      bundleAudioWorkletPlugin(),
+    ],
     ssr: {
       // Example: Force a broken package to skip SSR processing, if needed
       // external: ['fraction.js'], // https://github.com/infusion/Fraction.js/issues/51

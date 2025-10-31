@@ -4,6 +4,8 @@
  * Implements multiple conversion strategies based on track complexity
  */
 
+import { getBestInstrument } from './instrument-mapper.mjs';
+
 /**
  * Convert MIDI note number to note name
  * @param {number} midiNote - MIDI note number (0-127)
@@ -267,7 +269,7 @@ function compressPattern(events) {
  * const code = convertTrackToPattern(track, { quantize: true, compress: true, ticksPerBeat: 384, tempo: 120 });
  * console.log(code); // 'note("c4 d4 e4 f4").cps(2)'
  */
-export function convertTrackToPattern(track, options = {}) {
+export async function convertTrackToPattern(track, options = {}) {
   const opts = {
     quantize: true,
     quantizeSubdivision: 16,
@@ -275,6 +277,11 @@ export function convertTrackToPattern(track, options = {}) {
     compress: true, // Enable compression by default
     ticksPerBeat: 384, // Default MIDI resolution
     tempo: 120, // Default BPM
+    // NEW OPTIONS:
+    instrumentOverride: null,  // Manual instrument selection
+    enableChords: false,       // Enable chord generation
+    chordInstrument: 'gm_pad_1_new_age',
+    useSoundMap: true,         // Set to false to avoid superdough import (CLI mode)
     ...options,
   };
 
@@ -302,6 +309,11 @@ export function convertTrackToPattern(track, options = {}) {
     return '// No notes after quantization';
   }
 
+  // Detect if this is a drum track (before building pattern)
+  const { isDrumTrack: checkDrumTrack } = await import('./track-analyzer.mjs');
+  const { mapDrumNote } = await import('./instrument-mapper.mjs');
+  const isDrumTrackFlag = checkDrumTrack(track, track.channel, track.program);
+
   // Build pattern structure
   // Use global time range if provided (for split tracks synchronization)
   // Otherwise use the track's own time range
@@ -317,11 +329,24 @@ export function convertTrackToPattern(track, options = {}) {
 
       if (events.length === 1) {
         // Single note
-        allEvents.push(noteNumberToName(events[0].noteNumber));
+        if (isDrumTrackFlag) {
+          // For drum tracks, map MIDI note to drum sound
+          allEvents.push(mapDrumNote(events[0].noteNumber));
+        } else {
+          // For melodic tracks, convert to note name
+          allEvents.push(noteNumberToName(events[0].noteNumber));
+        }
       } else {
-        // Multiple simultaneous notes (chord)
-        const chordNotes = events.map((e) => noteNumberToName(e.noteNumber));
-        allEvents.push(`[${chordNotes.join(',')}]`);
+        // Multiple simultaneous notes
+        if (isDrumTrackFlag) {
+          // For drum tracks, map each note to drum sound
+          const drumSounds = events.map((e) => mapDrumNote(e.noteNumber));
+          allEvents.push(`[${drumSounds.join(',')}]`);
+        } else {
+          // For melodic tracks, create chord
+          const chordNotes = events.map((e) => noteNumberToName(e.noteNumber));
+          allEvents.push(`[${chordNotes.join(',')}]`);
+        }
       }
     } else {
       // Rest
@@ -338,9 +363,37 @@ export function convertTrackToPattern(track, options = {}) {
     return '// Pattern only contains rests';
   }
 
-  // Detect appropriate instrument from track name or use override
-  const instrument = opts._instrumentOverride || detectInstrument(track.trackName);
-  
+  // NEW: Intelligent instrument selection
+  let instrument;
+  if (opts.instrumentOverride) {
+    instrument = opts.instrumentOverride;
+  } else if (opts._instrumentOverride) {
+    // Legacy support for internal override
+    instrument = opts._instrumentOverride;
+  } else if (!isDrumTrackFlag) {
+    // Only use instrument mapper for melodic tracks
+    // For drum tracks, we already mapped individual notes to sounds
+    if (opts.useSoundMap) {
+      // Try to use soundMap from superdough (browser mode)
+      try {
+        const { soundMap } = await import('superdough');
+        instrument = getBestInstrument(track, soundMap);
+      } catch (e) {
+        // Fallback if superdough not available
+        const { getInstrumentByProgram } = await import('./instrument-mapper.mjs');
+        instrument = getInstrumentByProgram(track.program ?? 0);
+      }
+    } else {
+      // CLI mode: use program-based mapping directly
+      const { getInstrumentByProgram } = await import('./instrument-mapper.mjs');
+      instrument = getInstrumentByProgram(track.program ?? 0);
+    }
+  } else {
+    // For drum tracks, use 'sound' instead of specific instrument
+    // since each event is already mapped to a drum sound
+    instrument = null; // Will skip .s() call
+  }
+
   // Group events into measures
   const measures = [];
   for (let i = 0; i < allEvents.length; i += opts.quantizeSubdivision) {
@@ -391,15 +444,54 @@ export function convertTrackToPattern(track, options = {}) {
 
   // Build the final pattern with proper formatting
   const lines = [];
-  
+
   // Header comment with essential info
   lines.push(`// ${track.trackName} | ${opts.tempo} BPM | ${allEvents.length} events`);
-  
+
+  // NEW: Add track type annotation
+  if (track.isDrum || track.channel === 10) {
+    lines.push(`// Type: Drums (Channel ${track.channel || 'unknown'})`);
+  } else if (track.program !== null && track.program !== undefined) {
+    lines.push(`// Type: Melodic (Program ${track.program})`);
+  }
+
   // Main pattern - tempo is set globally via setcpm()
-  lines.push(`note("${miniNotation}")`);
-  lines.push(`  .s("${instrument}")`);
-  
-  return lines.join('\n');
+  if (isDrumTrackFlag) {
+    // For drum tracks, use .sound() since events are already drum sound names
+    lines.push(`sound("${miniNotation}")`);
+  } else {
+    // For melodic tracks, use .note() and .s()
+    lines.push(`note("${miniNotation}")`);
+    if (instrument) {
+      lines.push(`  .s("${instrument}")`);
+    }
+  }
+
+  const mainPattern = lines.join('\n');
+
+  // NEW: Chord generation
+  if (opts.enableChords && !track.isDrum && noteEvents.length > 0) {
+    const { generateChordProgression } = await import('./chord-generator.mjs');
+    const { noteNumberToName } = await import('./index.mjs');
+
+    const chordPattern = generateChordProgression(
+      noteEvents.map(e => ({
+        note: noteNumberToName(e.noteNumber),
+        time: e.absoluteTime
+      })),
+      {
+        tempo: opts.tempo,
+        timeSignature: opts.timeSignature,
+        instrument: opts.chordInstrument
+      }
+    );
+
+    if (chordPattern) {
+      return `// Main melody\nconst melody = ${mainPattern};\n\n// Generated chords\nconst chords = ${chordPattern};\n\nstack(melody, chords)`;
+    }
+  }
+
+  return mainPattern;
 }
 
 /**
@@ -568,9 +660,9 @@ export function splitTrackByPitch(track, options = {}) {
  * @param {Object} options - Conversion options (same as convertTrackToPattern)
  * @returns {Array} Array of pattern codes with {name, code, noteCount, pitchRange} properties
  */
-export function convertTrackWithSplit(track, options = {}) {
+export async function convertTrackWithSplit(track, options = {}) {
   const splitTracks = splitTrackByPitch(track, options);
-  
+
   // Calculate the global time range across ALL events in the original track
   // This ensures all split tracks have the same temporal structure
   const allNoteEvents = track.events.filter((e) => e.type === 'noteOn' && e.velocity > 0);
@@ -586,29 +678,29 @@ export function convertTrackWithSplit(track, options = {}) {
   };
 
   // Get global time range for synchronization
-  const globalSlots = allNoteEvents.map(e => 
+  const globalSlots = allNoteEvents.map(e =>
     quantizeTime(e.absoluteTime, opts.ticksPerBeat, opts.quantizeSubdivision)
   );
   const globalMinSlot = Math.min(...globalSlots);
   const globalMaxSlot = Math.max(...globalSlots);
-  
-  return splitTracks.map((splitTrack) => {
+
+  return Promise.all(splitTracks.map(async (splitTrack) => {
     // Override instrument if specified in range
-    const trackOptions = { 
+    const trackOptions = {
       ...options,
       _globalTimeRange: { min: globalMinSlot, max: globalMaxSlot } // Pass global range
     };
     if (splitTrack._rangeInfo && splitTrack._rangeInfo.instrument) {
       trackOptions._instrumentOverride = splitTrack._rangeInfo.instrument;
     }
-    
-    const code = convertTrackToPattern(splitTrack, trackOptions);
-    
+
+    const code = await convertTrackToPattern(splitTrack, trackOptions);
+
     return {
       name: splitTrack.trackName,
       code,
       noteCount: splitTrack.noteCount,
       pitchRange: splitTrack.pitchRange,
     };
-  });
+  }));
 }
