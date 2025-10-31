@@ -8,7 +8,6 @@ import TimeSpan from './timespan.mjs';
 import Fraction, { isFraction, lcm } from './fraction.mjs';
 import Hap from './hap.mjs';
 import State from './state.mjs';
-import { getTime } from './time.mjs';
 import { unionWithObj } from './value.mjs';
 
 import {
@@ -3630,57 +3629,3 @@ for (const name of distAlgoNames) {
     return this.distort(argsPat);
   };
 }
-export const TIMELINES = {
-  state: {},
-  polarities: {},
-};
-
-/**
- * Aligns the pattern with the specified `timeline` by ID.
- *
- * More specifically, if a timeline ID is encountered for the first time, that moment
- * in time is marked as the "start" of that pattern. Thereafter, any other patterns aligned
- * with that same id will begin at that same moment in time.
- *
- * If the sign of the id changes (positive to negative or vice versa), we reset the timeline.
- *
- * @param {number | Pattern} id Timeline id. Must be a non-zero number. Switch signs to reset.
- * @returns Pattern
- * @example
- * s("tri").seg(8).n(irand(12)).scale("G#:minor").lpf(400).room(2)
- *   .timeline("<1 -1 1 2>")
- * @example
- * $: n("[0 .. 6]/4").scale("F:minor")
- * // Execute the following line at any point in the session
- * // and it will always start on note 0
- * // $: n("[0 .. 6]/4").scale("F:minor").timeline(2)
- */
-export const timeline = register('timeline', (id, pat) => {
-  if (typeof id !== 'number' || id === 0) {
-    logger(
-      `[query] ${id} is not a valid timeline id. Please ensure it is a non-zero number. Defaulting to timeline 1.`,
-    );
-    id = 1;
-  }
-  const { state, polarities } = TIMELINES;
-  const key = Math.abs(id);
-  // We let the pattern run until the sign switches
-  const p = id > 0 ? 1 : -1;
-  let t = polarities[key] === p ? state[key] : Math.ceil(getTime());
-  return (
-    pat
-      .late(t)
-      .onTrigger((hap) => {
-        const T = Number(hap.part.begin);
-        // Set state on the first trigger
-        state[key] ??= T;
-        polarities[key] ??= p;
-        if (polarities[key] !== p) {
-          state[key] = T;
-        }
-        polarities[key] = p;
-      }, false)
-      // Add labels
-      .withValue((v) => ({ ...v, timeline: id, offset: t }))
-  );
-});
