@@ -46,13 +46,6 @@ export function repl({
     onUpdateState?.(state);
   };
 
-  const resetTimelines = () => {
-    TIMELINES.state = {};
-    TIMELINES.polarities = {};
-    TIMELINES.cps = {};
-    TIMELINES._quantization = 1;
-  };
-
   const schedulerOptions = {
     onTrigger: getTrigger({ defaultOutput, getTime }),
     getTime,
@@ -60,7 +53,9 @@ export function repl({
       updateState({ started });
       onToggle?.(started);
       if (!started) {
-        resetTimelines();
+        // Reset timeline state
+        TIMELINES.state = {};
+        TIMELINES.polarities = {};
       }
     },
     setInterval,
@@ -75,7 +70,6 @@ export function repl({
   let anonymousIndex = 0;
   let allTransform;
   let eachTransform;
-  TIMELINES._globalCps = scheduler.cps;
 
   const hush = function () {
     pPatterns = {};
@@ -104,80 +98,23 @@ export function repl({
   const start = () => scheduler.start();
   const pause = () => scheduler.pause();
   const toggle = () => scheduler.toggle();
-
-  /**
-   * Changes the global tempo to the given cycles per second
-   *
-   * @name setCps
-   * @alias setcps
-   * @param {number} cps cycles per second
-   */
   const setCps = (cps) => {
-    const cpsVal = unpure(cps);
-    scheduler.setCps(cpsVal);
-    TIMELINES._globalCps = cpsVal;
+    scheduler.setCps(unpure(cps));
     return silence;
   };
 
   /**
    * Changes the global tempo to the given cycles per minute
    *
-   * @name setCpm
-   * @alias setcpm
+   * @name setcpm
+   * @alias setCpm
    * @param {number} cpm cycles per minute
    * @example
    * setcpm(140/4) // =140 bpm in 4/4
    * $: s("bd*4,[- sd]*2").bank('tr707')
    */
   const setCpm = (cpm) => {
-    const cpsVal = unpure(cpm) / 60;
-    scheduler.setCps(cpsVal);
-    TIMELINES._globalCps = cpsVal;
-    return silence;
-  };
-
-  /**
-   * Set the width of divisions for quantization of timelines on reset.
-   *
-   * For example, if quantization is 4, then every 4th of a cycle is available as a location
-   * to snap the start of the timeline to. Set to 0 for no grid.
-   *
-   * @name timelineQuant
-   * @alias timelinequant
-   * @param {number} quant number of divisions to quantize to (e.g. 4 = fourths of a cycle)
-   */
-  const timelineQuant = (quant) => {
-    if (quant < 0) {
-      logger(`[eval] Timeline quantization must be positive, but received ${quant}`);
-      return;
-    }
-    TIMELINES._quantization = quant;
-    return silence;
-  };
-
-  /**
-   * Set cpm for timeline
-   *
-   * @name timelineCpm
-   * @alias timelinecpm
-   * @param {number} id timeline id to apply it to
-   * @param {number} cpm cycles per minute
-   */
-  const timelineCpm = (id, cpm) => {
-    TIMELINES.cps[id] = cpm / 60;
-    return silence;
-  };
-
-  /**
-   * Set cps for timeline
-   *
-   * @name timelineCps
-   * @alias timelinecps
-   * @param {number} id timeline id to apply it to
-   * @param {number} cps cycles per second
-   */
-  const timelineCps = (id, cps) => {
-    TIMELINES.cps[id] = cps;
+    scheduler.setCps(unpure(cpm) / 60);
     return silence;
   };
 
@@ -262,13 +199,6 @@ export function repl({
       setcps: setCps,
       setCpm,
       setcpm: setCpm,
-      timelineCps,
-      timelinecps: timelineCps,
-      timelineCpm,
-      timelinecpm: timelineCpm,
-      timelineQuant,
-      timelinequant: timelineQuant,
-      resetTimelines,
     });
   };
 
@@ -332,7 +262,7 @@ export function repl({
     }
   };
   const setCode = (code) => updateState({ code });
-  return { scheduler, evaluate, start, stop, pause, setCps, setPattern, setCode, toggle, state, resetTimelines };
+  return { scheduler, evaluate, start, stop, pause, setCps, setPattern, setCode, toggle, state };
 }
 
 export const getTrigger =

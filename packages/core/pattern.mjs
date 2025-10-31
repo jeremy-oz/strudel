@@ -8,6 +8,7 @@ import TimeSpan from './timespan.mjs';
 import Fraction, { isFraction, lcm } from './fraction.mjs';
 import Hap from './hap.mjs';
 import State from './state.mjs';
+import { getTime } from './time.mjs';
 import { unionWithObj } from './value.mjs';
 
 import {
@@ -3629,13 +3630,9 @@ for (const name of distAlgoNames) {
     return this.distort(argsPat);
   };
 }
-
 export const TIMELINES = {
   state: {},
   polarities: {},
-  cps: {},
-  _globalCps: 0.5, // will be overwritten by REPL
-  _quantization: 1,
 };
 
 /**
@@ -3647,7 +3644,6 @@ export const TIMELINES = {
  *
  * If the sign of the id changes (positive to negative or vice versa), we reset the timeline.
  *
- * @name timeline
  * @param {number | Pattern} id Timeline id. Must be a non-zero number. Switch signs to reset.
  * @returns Pattern
  * @example
@@ -3666,37 +3662,25 @@ export const timeline = register('timeline', (id, pat) => {
     );
     id = 1;
   }
-  const key = Math.abs(id);
-  const polarity = id > 0 ? 1 : -1;
   const { state, polarities } = TIMELINES;
-  const cps = TIMELINES.cps[key] ?? TIMELINES._globalCps;
-  const q = TIMELINES._quantization;
-  const offsets = pat
-    .withHaps((haps) =>
-      groupHapsBy((a, b) => a.whole.begin.equals(b.whole.begin), haps).map(([firstHap]) =>
-        firstHap.withValue(() => {
-          const t = Number(firstHap.whole.begin);
-          const tQuantized = q > 0 ? Math.ceil(q * t) / q : t;
-          // We let the pattern run until the sign flips
-          return polarities[key] === polarity ? state[key] : tQuantized;
-        }),
-      ),
-    )
-    .stripContext();
-  return pat
-    .cpm(cps * 60)
-    .late(offsets)
-    .withValue((v) => (offset) => ({ ...v, timeline: id, timelineOffset: offset }))
-    .appLeft(offsets)
-    .onTrigger((hap) => {
-      const t = Number(hap.whole.begin);
-      const tQuantized = q > 0 ? Math.ceil(q * t) / q : t;
-      // Set state on the first trigger
-      state[key] ??= tQuantized;
-      polarities[key] ??= polarity;
-      if (polarities[key] !== polarity) {
-        state[key] = tQuantized;
-      }
-      polarities[key] = polarity;
-    }, false);
+  const key = Math.abs(id);
+  // We let the pattern run until the sign switches
+  const p = id > 0 ? 1 : -1;
+  let t = polarities[key] === p ? state[key] : Math.ceil(getTime());
+  return (
+    pat
+      .late(t)
+      .onTrigger((hap) => {
+        const T = Number(hap.part.begin);
+        // Set state on the first trigger
+        state[key] ??= T;
+        polarities[key] ??= p;
+        if (polarities[key] !== p) {
+          state[key] = T;
+        }
+        polarities[key] = p;
+      }, false)
+      // Add labels
+      .withValue((v) => ({ ...v, timeline: id, offset: t }))
+  );
 });
