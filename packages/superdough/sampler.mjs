@@ -117,7 +117,7 @@ function resolveSpecialPaths(base) {
   return base;
 }
 
-function githubPath(base, subpath = '') {
+export function githubPath(base, subpath = '') {
   if (!base.startsWith('github:')) {
     throw new Error('expected "github:" at the start of pseudoUrl');
   }
@@ -129,12 +129,20 @@ function githubPath(base, subpath = '') {
   let repo = components.length >= 2 ? components[1] : 'samples';
   let branch = components.length >= 3 ? components[2] : 'main';
   let other = components.slice(3);
+  console.log('githubPath components:',components, {user, repo, branch, other});
   if (subpath) {
     other.push(subpath);
   }
-  other = other.join('/');
+  // join the remaining components into a path
+  const joined = other.join('/');
 
-  return `https://raw.githubusercontent.com/${user}/${repo}/${branch}/${other}`;
+  // If a subpath was provided, we are resolving to a specific file (eg. 'strudel.json')
+  // and we must not force a trailing slash. If subpath is empty, this function is
+  // commonly used to produce a base URL for concatenation elsewhere, so ensure
+  // the returned URL ends with a trailing slash when appropriate.
+  const suffix = subpath ? joined : joined ? `${joined}/` : '';
+
+  return  `https://raw.githubusercontent.com/${user}/${repo}/${branch}/${suffix}`;
 }
 
 export const processSampleMap = (sampleMap, fn, baseUrl = sampleMap._base || '') => {
