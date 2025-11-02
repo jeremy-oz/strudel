@@ -92,6 +92,8 @@ async function aliasBankPath(path) {
  * Optionally accepts a single argument string of a path to a JSON file containing bank aliases.
  * @param {string} bank - The bank to alias
  * @param {string} alias - The alias to use for the bank
+ * @example
+ * soundAlias('RolandTR808_bd', 'kick')
  */
 export async function aliasBank(...args) {
   switch (args.length) {
