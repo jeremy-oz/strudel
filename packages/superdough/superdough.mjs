@@ -112,6 +112,8 @@ export async function aliasBank(...args) {
  * Register an alias for a sound.
  * @param {string} original - The original sound name
  * @param {string} alias - The alias to use for the sound
+ * @example
+ * soundAlias('RolandTR808_bd', 'kick')
  */
 export function soundAlias(original, alias) {
   if (getSound(original) == null) {
