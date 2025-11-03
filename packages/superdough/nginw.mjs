@@ -5,12 +5,26 @@ import './feedbackdelay.mjs';
 import './reverb.mjs';
 import './vowel.mjs';
 import { nanFallback, _mod, cycleToSeconds } from './util.mjs';
-import { createFilter, gainNode, getCompressor, getDistortion, getLfo, getWorklet, effectSend } from './helpers.mjs';
+import {
+  createFilter,
+  gainNode,
+  getCompressor,
+  getDistortion,
+  getLfo,
+  getWorklet,
+  effectSend,
+  getFrequencyFromValue,
+  getVibratoOscillator,
+  getPitchEnvelope,
+  applyFM,
+} from './helpers.mjs';
 import { logger } from './logger.mjs';
 import { loadBuffer } from './sampler.mjs';
 import { getAudioContext } from './audioContext.mjs';
 
 import * as sd from './superdough.mjs';
+import { getNoiseMix } from './noise.mjs';
+import { waveformN } from './synth.mjs';
 
 let controller;
 let maxPolyphony = sd.DEFAULT_MAX_POLYPHONY;
@@ -18,10 +32,45 @@ let activeSoundSources = new Map();
 
 // Utility Functions
 
-function GetIndexedValue(value, name, index, defaultValue) {
+export function GetIndexedValue(value, name, index, defaultValue) {
   var val = value[name + index];
   if (val === undefined) val = defaultValue;
   return val;
+}
+
+export function getOscillator(t, type, duration, frequency) {
+  let o = getAudioContext().createOscillator();
+  o.type = type;
+  o.frequency.value = frequency;
+  o.start(t);
+
+  return {
+    node: o,
+    stop: (time) => {
+      o.stop(time);
+    },
+    triggerRelease: (time) => {
+      // envGain?.stop(time);
+    },
+  };
+}
+
+export function processAudioParameter(name, val, node, t, value) {
+  if (Array.isArray(val)) {
+    if (val[0] === 'lfo') {
+      let lfoType = val[1];
+      let lfoFreq = val[2];
+      let lfoDepth = val[3];
+      var lfo = getOscillator(t, lfoType, value.duration, lfoFreq);
+      var lfoGain = gainNode(lfoDepth);
+      lfo.node.connect(lfoGain);
+      lfoGain.connect(node[name]);
+    }
+  } else {
+    console.log(node);
+    console.log(node[name]);
+    node[name].value = val;
+  }
 }
 
 // Engine
@@ -197,29 +246,50 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     let index = '';
     if (key.includes('_')) index = '_' + key.split('_')[1];
 
+    let lfoType;
+    let lfoFreq;
+    let lfoDepth;
+
+    if (Array.isArray(val)) {
+      if (val[0] === 'lfo') {
+        lfoType = val[1];
+        lfoFreq = val[2];
+        lfoDepth = val[3];
+      }
+    }
+
     if (key.startsWith('gain')) {
-      chain.push(gainNode(val));
+      var gNode = gainNode(0);
+      processAudioParameter('gain', val, gNode, t, value);
+      chain.push(gNode);
     } else if (key.startsWith('cutoff')) {
-      var lp = () =>
-        createFilter(
-          ac,
-          'lowpass',
-          val,
-          GetIndexedValue(value, 'resonance', index, sd.getDefaultValue('resonance')),
-          GetIndexedValue(value, 'lpattack', index, 0),
-          GetIndexedValue(value, 'lpdecay', index, 0),
-          GetIndexedValue(value, 'lpsustain', index, 0),
-          GetIndexedValue(value, 'lprelease', index, 0),
-          GetIndexedValue(value, 'lpenv', index, 0),
-          t,
-          end,
-          GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
-          ftype,
-          drive,
-        );
-      chain.push(lp());
+      let lpNode = createFilter(
+        ac,
+        'lowpass',
+        20,
+        GetIndexedValue(value, 'resonance', index, sd.getDefaultValue('resonance')),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        t,
+        end,
+        undefined,
+        ftype,
+        drive,
+      );
+      processAudioParameter('frequency', val, lpNode, t, value);
+      // processAudioParameter('Q', GetIndexedValue(value, 'resonance', index, sd.getDefaultValue('resonance')), lpNode, t, value);
+      // processAudioParameter('att', GetIndexedValue(value, 'lpattack', index, 0), lpNode, t, value);
+      // processAudioParameter('dec', GetIndexedValue(value, 'lpdecay', index, 0), lpNode, t, value);
+      // processAudioParameter('sus', GetIndexedValue(value, 'lpsustain', index, 0), lpNode, t, value);
+      // processAudioParameter('rel', GetIndexedValue(value, 'lprelease', index, 0), lpNode, t, value);
+      // processAudioParameter('fenv', GetIndexedValue(value, 'lpenv', index, 0), lpNode, t, value);
+      // processAudioParameter('fanchor', GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')), lpNode, t, value,);
+      chain.push(lpNode);
       if (ftype === '24db') {
-        chain.push(lp());
+        chain.push(lpNode);
       }
     } else if (key.startsWith('hcutoff')) {
       var hp = () =>
