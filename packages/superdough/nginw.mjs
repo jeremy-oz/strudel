@@ -21,6 +21,7 @@ import {
 import { logger } from './logger.mjs';
 import { loadBuffer } from './sampler.mjs';
 import { getAudioContext } from './audioContext.mjs';
+// import { register } from '../core/pattern.mjs';
 
 import * as sd from './superdough.mjs';
 import { getNoiseMix } from './noise.mjs';
@@ -56,19 +57,23 @@ export function getOscillator(t, type, duration, frequency) {
 }
 
 export function processAudioParameter(name, val, node, t, value) {
-  if (Array.isArray(val)) {
-    if (val[0] === 'lfo') {
-      let lfoType = val[1];
-      let lfoFreq = val[2];
-      let lfoDepth = val[3];
+  // console.log("name: " + name + "| value: " + val);
+  // console.log(node);
+  // console.log(node[name]);
+  // if (Array.isArray(val)) {
+
+  if (typeof val === 'string' && val.includes(',')) {
+    let v = val.split(',');
+    if (v[0] === 'lfo') {
+      let lfoType = v[1];
+      let lfoFreq = v[2];
+      let lfoDepth = v[3];
       var lfo = getOscillator(t, lfoType, value.duration, lfoFreq);
       var lfoGain = gainNode(lfoDepth);
       lfo.node.connect(lfoGain);
       lfoGain.connect(node[name]);
     }
   } else {
-    console.log(node);
-    console.log(node[name]);
     node[name].value = val;
   }
 }
@@ -246,18 +251,6 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     let index = '';
     if (key.includes('_')) index = '_' + key.split('_')[1];
 
-    let lfoType;
-    let lfoFreq;
-    let lfoDepth;
-
-    if (Array.isArray(val)) {
-      if (val[0] === 'lfo') {
-        lfoType = val[1];
-        lfoFreq = val[2];
-        lfoDepth = val[3];
-      }
-    }
-
     if (key.startsWith('gain')) {
       var gNode = gainNode(0);
       processAudioParameter('gain', val, gNode, t, value);
@@ -267,7 +260,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
         ac,
         'lowpass',
         20,
-        GetIndexedValue(value, 'resonance', index, sd.getDefaultValue('resonance')),
+        1,
         undefined,
         undefined,
         undefined,
@@ -280,7 +273,13 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
         drive,
       );
       processAudioParameter('frequency', val, lpNode, t, value);
-      // processAudioParameter('Q', GetIndexedValue(value, 'resonance', index, sd.getDefaultValue('resonance')), lpNode, t, value);
+      processAudioParameter(
+        'Q',
+        GetIndexedValue(value, 'resonance', index, sd.getDefaultValue('resonance')),
+        lpNode,
+        t,
+        value,
+      );
       // processAudioParameter('att', GetIndexedValue(value, 'lpattack', index, 0), lpNode, t, value);
       // processAudioParameter('dec', GetIndexedValue(value, 'lpdecay', index, 0), lpNode, t, value);
       // processAudioParameter('sus', GetIndexedValue(value, 'lpsustain', index, 0), lpNode, t, value);
