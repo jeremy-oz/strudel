@@ -13,6 +13,20 @@ export function unionWithObj(a, b, func) {
     logger(`[warn]: Can't do arithmetic on control pattern.`);
     return a;
   }
+
+  // Duplicate Similar Keys
+  let obj = Object.entries(b)[0];
+  if (Object.keys(a).includes(obj[0])) {
+    for (var i = 2; i < 1000; i++) {
+      var rename = obj[0] + '_' + i;
+      if (!Object.keys(a).includes(rename)) {
+        b[rename] = b[obj[0]];
+        delete b[obj[0]];
+        break;
+      }
+    }
+  }
+
   const common = Object.keys(a).filter((k) => Object.keys(b).includes(k));
   return Object.assign({}, a, b, Object.fromEntries(common.map((k) => [k, func(a[k], b[k])])));
 }

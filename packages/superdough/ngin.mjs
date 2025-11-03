@@ -14,6 +14,7 @@ import { getAudioContext } from './audioContext.mjs';
 import { SuperdoughAudioController } from './superdoughoutput.mjs';
 
 import * as sd from './superdough.mjs';
+import { getOscillator } from './synth.mjs';
 
 // Utility Functions
 
@@ -66,33 +67,19 @@ function getPhaser(time, end, frequency = 1, depth = 0.5, centerFrequency = 1000
 
 // Engine
 
+function GetIndexedValue(value, name, index, defaultValue) {
+  var val = value[name + index];
+  if (val === undefined) val = defaultValue;
+  return val;
+}
+
 Pattern.prototype.ngin = function () {
   return this.onTrigger((hap, __, cps, begin) => {
-    // console.log(hap);
     ngindough(hap.value, begin, hap.duration / cps, cps, hap.whole?.begin.valueOf());
   }, true);
 };
 
 export const ngindough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
-  console.log(
-    'ngin!\n' +
-      'value: ' +
-      value +
-      '\n' +
-      't: ' +
-      t +
-      '\n' +
-      'hapDuration: ' +
-      hapDuration +
-      '\n' +
-      'cps: ' +
-      cps +
-      '\n' +
-      'cycle: ' +
-      cycle,
-  );
-  console.log(value);
-
   const ac = getAudioContext();
   const audioController = getSuperdoughAudioController();
 
@@ -121,12 +108,6 @@ export const ngindough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =
   }
   // destructure
   let {
-    tremolo,
-    tremolosync,
-    tremolodepth = 1,
-    tremoloskew,
-    tremolophase = 0,
-    tremoloshape,
     s = sd.getDefaultValue('s'),
     bank,
     source,
@@ -139,51 +120,12 @@ export const ngindough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =
     duckdepth,
     djf,
     // filters
-    fanchor = sd.getDefaultValue('fanchor'),
     drive = 0.69,
     release = 0,
-    // low pass
-    cutoff,
-    lpenv,
-    lpattack,
-    lpdecay,
-    lpsustain,
-    lprelease,
-    resonance = sd.getDefaultValue('resonance'),
-    // high pass
-    hpenv,
-    hcutoff,
-    hpattack,
-    hpdecay,
-    hpsustain,
-    hprelease,
-    hresonance = sd.getDefaultValue('hresonance'),
-    // band pass
-    bpenv,
-    bandf,
-    bpattack,
-    bpdecay,
-    bpsustain,
-    bprelease,
-    bandq = sd.getDefaultValue('bandq'),
-
-    //phaser
-    phaserrate: phaser,
-    phaserdepth = sd.getDefaultValue('phaserdepth'),
-    phasersweep,
-    phasercenter,
     //
-    coarse,
-
-    crush,
     dry,
     shape,
     shapevol = sd.getDefaultValue('shapevol'),
-    distort,
-    distortvol = sd.getDefaultValue('distortvol'),
-    distorttype = sd.getDefaultValue('distorttype'),
-    pan,
-    vowel,
     delay = sd.getDefaultValue('delay'),
     delayfeedback = sd.getDefaultValue('delayfeedback'),
     delaysync = sd.getDefaultValue('delaysync'),
@@ -201,11 +143,6 @@ export const ngindough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =
     velocity = sd.getDefaultValue('velocity'),
     analyze, // analyser wet
     fft = sd.getDefaultValue('fft'), // fftSize 0 - 10
-    compressor: compressorThreshold,
-    compressorRatio,
-    compressorKnee,
-    compressorAttack,
-    compressorRelease,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
@@ -288,78 +225,12 @@ export const ngindough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =
   chain.push(sourceNode);
   stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch }));
 
-  // gain stage
-  chain.push(gainNode(gain));
+  console.log(value);
 
-  //filter
   const ftype = getFilterType(value.ftype);
-  if (cutoff !== undefined) {
-    let lp = () =>
-      createFilter(
-        ac,
-        'lowpass',
-        cutoff,
-        resonance,
-        lpattack,
-        lpdecay,
-        lpsustain,
-        lprelease,
-        lpenv,
-        t,
-        end,
-        fanchor,
-        ftype,
-        drive,
-      );
-    chain.push(lp());
-    if (ftype === '24db') {
-      chain.push(lp());
-    }
-  }
-
-  if (hcutoff !== undefined) {
-    let hp = () =>
-      createFilter(
-        ac,
-        'highpass',
-        hcutoff,
-        hresonance,
-        hpattack,
-        hpdecay,
-        hpsustain,
-        hprelease,
-        hpenv,
-        t,
-        end,
-        fanchor,
-      );
-    chain.push(hp());
-    if (ftype === '24db') {
-      chain.push(hp());
-    }
-  }
-
-  if (bandf !== undefined) {
-    let bp = () =>
-      createFilter(ac, 'bandpass', bandf, bandq, bpattack, bpdecay, bpsustain, bprelease, bpenv, t, end, fanchor);
-    chain.push(bp());
-    if (ftype === '24db') {
-      chain.push(bp());
-    }
-  }
-
-  if (vowel !== undefined) {
-    const vowelFilter = ac.createVowelFilter(vowel);
-    chain.push(vowelFilter);
-  }
-
-  // effects
-  coarse !== undefined && chain.push(getWorklet(ac, 'coarse-processor', { coarse }));
-  crush !== undefined && chain.push(getWorklet(ac, 'crush-processor', { crush }));
-  distort !== undefined && chain.push(getDistortion(distort, distortvol, distorttype));
 
   if (tremolosync != null) {
-    tremolo = cps * tremolosync;
+    value.tremolo = cps * tremolosync;
   }
 
   if (value.wtPosSynced != null) {
@@ -370,44 +241,140 @@ export const ngindough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =
     value.wtWarpRate /= cps;
   }
 
-  if (tremolo !== undefined) {
-    // Allow clipping of modulator for more dynamic possiblities, and to prevent speaker overload
-    // EX:  a triangle waveform will clip like this /-\ when the depth is above 1
-    const gain = Math.max(1 - tremolodepth, 0);
-    const amGain = new GainNode(ac, { gain });
+  for (const [key, val] of Object.entries(value)) {
+    let index = '';
+    if (key.includes('_')) index = '_' + key.split('_')[1];
 
-    const time = cycle / cps;
-    const lfo = getLfo(ac, t, endWithRelease, {
-      skew: tremoloskew ?? (tremoloshape != null ? 0.5 : 1),
-      frequency: tremolo,
-      depth: tremolodepth,
-      time,
-      dcoffset: 0,
-      shape: tremoloshape,
-      phaseoffset: tremolophase,
-      min: 0,
-      max: 1,
-      curve: 1.5,
-    });
-    lfo.connect(amGain.gain);
-    chain.push(amGain);
-  }
+    if (key.startsWith('gain')) {
+      chain.push(gainNode(val));
+    } else if (key.startsWith('cutoff')) {
+      var lp = () =>
+        createFilter(
+          ac,
+          'lowpass',
+          val,
+          GetIndexedValue(value, 'resonance', index, sd.getDefaultValue('resonance')),
+          GetIndexedValue(value, 'lpattack', index, 0),
+          GetIndexedValue(value, 'lpdecay', index, 0),
+          GetIndexedValue(value, 'lpsustain', index, 0),
+          GetIndexedValue(value, 'lprelease', index, 0),
+          GetIndexedValue(value, 'lpenv', index, 0),
+          t,
+          end,
+          GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
+          ftype,
+          drive,
+        );
+      chain.push(lp());
+      if (ftype === '24db') {
+        chain.push(lp());
+      }
+    } else if (key.startsWith('hcutoff')) {
+      var hp = () =>
+        createFilter(
+          ac,
+          'highpass',
+          val,
+          GetIndexedValue(value, 'hresonance', index, sd.getDefaultValue('hresonance')),
+          GetIndexedValue(value, 'hpattack', index, 0),
+          GetIndexedValue(value, 'hpdecay', index, 0),
+          GetIndexedValue(value, 'hpsustain', index, 0),
+          GetIndexedValue(value, 'hprelease', index, 0),
+          GetIndexedValue(value, 'hpenv', index, 0),
+          t,
+          end,
+          GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
+        );
+      chain.push(hp());
+      if (ftype === '24db') {
+        chain.push(hp());
+      }
+    } else if (key.startsWith('bandf')) {
+      var bp = () =>
+        createFilter(
+          ac,
+          'bandpass',
+          val,
+          GetIndexedValue(value, 'bandq', index, sd.getDefaultValue('bandq')),
+          GetIndexedValue(value, 'bpattack', index, 0),
+          GetIndexedValue(value, 'bpdecay', index, 0),
+          GetIndexedValue(value, 'bpsustain', index, 0),
+          GetIndexedValue(value, 'bprelease', index, 0),
+          GetIndexedValue(value, 'bpenv', index, 0),
+          t,
+          end,
+          GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
+        );
+      chain.push(bp());
+      if (ftype === '24db') {
+        chain.push(bp());
+      }
+    } else if (key.startsWith('vowel')) {
+      var vowelFilter = ac.createVowelFilter(val);
+      chain.push(vowelFilter);
+    } else if (key.startsWith('coarse')) {
+      var coarse = GetIndexedValue(value, 'coarse', index, 0);
 
-  compressorThreshold !== undefined &&
-    chain.push(
-      getCompressor(ac, compressorThreshold, compressorRatio, compressorKnee, compressorAttack, compressorRelease),
-    );
+      var ncoarse = getWorklet(ac, 'coarse-processor', { coarse });
+      chain.push(ncoarse);
+    } else if (key.startsWith('crush')) {
+      var crush = GetIndexedValue(value, 'crush', index, 0);
 
-  // panning
-  if (pan !== undefined) {
-    const panner = ac.createStereoPanner();
-    panner.pan.value = 2 * pan - 1;
-    chain.push(panner);
-  }
-  // phaser
-  if (phaser !== undefined && phaserdepth > 0) {
-    const phaserFX = sd.getPhaser(t, endWithRelease, phaser, phaserdepth, phasercenter, phasersweep);
-    chain.push(phaserFX);
+      var ncrush = getWorklet(ac, 'crush-processor', { crush });
+      chain.push(ncrush);
+    } else if (key.startsWith('distort')) {
+      var distort = GetIndexedValue(value, 'distort', index, 0);
+      var distortvol = GetIndexedValue(value, 'distortvol', index, sd.getDefaultValue('distortvol'));
+      var distorttype = GetIndexedValue(value, 'distorttype', index, sd.getDefaultValue('distorttype'));
+
+      var ndistort = getDistortion(distort, distortvol, distorttype);
+      chain.push(ndistort);
+    } else if (key.startsWith('tremolo')) {
+      var tremolosync = GetIndexedValue(value, 'tremolosync', index, 0);
+      var tremolodepth = GetIndexedValue(value, 'tremolodepth', index, 1);
+      var tremoloskew = GetIndexedValue(value, 'tremoloskew', index, 0);
+      var tremolophase = GetIndexedValue(value, 'tremolophase', index, 0);
+      var tremoloshape = GetIndexedValue(value, 'tremoloshape', index, 0);
+
+      var tremoloGain = Math.max(1 - tremolodepth, 0);
+      var amGain = new GainNode(ac, { tremoloGain });
+      var time = cycle / cps;
+      var lfo = getLfo(ac, t, endWithRelease, {
+        skew: tremoloskew ?? (tremoloshape != null ? 0.5 : 1),
+        frequency: val,
+        depth: tremolodepth,
+        time,
+        dcoffset: 0,
+        shape: tremoloshape,
+        phaseoffset: tremolophase,
+        min: 0,
+        max: 1,
+        curve: 1.5,
+      });
+      lfo.connect(amGain.gain);
+      chain.push(amGain);
+    } else if (key.startsWith('compressorThreshold')) {
+      var compressorRatio = GetIndexedValue(value, 'compressorRatio', index, 0);
+      var compressorKnee = GetIndexedValue(value, 'compressorKnee', index, 0);
+      var compressorAttack = GetIndexedValue(value, 'compressorAttack', index, 0.001);
+      var compressorRelease = GetIndexedValue(value, 'compressorRelease', index, 0.001);
+      chain.push(getCompressor(ac, val, compressorRatio, compressorKnee, compressorAttack, compressorRelease));
+    } else if (key.startsWith('pan')) {
+      var panner = ac.createStereoPanner();
+      panner.pan.value = 2 * val - 1;
+      chain.push(panner);
+    } else if (key.startsWith('phaser')) {
+      var phaserdepth = GetIndexedValue(value, 'phaserdepth', index, sd.getDefaultValue('phaserdepth'));
+      var phasersweep = GetIndexedValue(value, 'phasersweep', index, 0);
+      var phasercenter = GetIndexedValue(value, 'phasercenter', index, 0);
+      var phaserFX = sd.getPhaser(t, endWithRelease, val, phaserdepth, phasercenter, phasersweep);
+      chain.push(phaserFX);
+    } else if (key.startsWith('djf')) {
+      var ndjf = getWorklet(ac, 'djf-processor', {});
+      const djfvalue = ndjf.parameters.get('value');
+      djfvalue.setValueAtTime(val, t);
+      chain.push(ndjf);
+    }
   }
 
   // last gain
@@ -434,10 +401,6 @@ export const ngindough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =
     }
     orbitBus.getReverb(roomsize, roomfade, roomlp, roomdim, roomIR, irspeed, irbegin);
     orbitBus.sendReverb(post, room);
-  }
-
-  if (djf != null) {
-    orbitBus.getDjf(djf, t);
   }
 
   // analyser
