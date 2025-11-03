@@ -56,11 +56,19 @@ export function getOscillator(t, type, duration, frequency) {
   };
 }
 
-export function processAudioParameter(name, val, node, t, value) {
+export function processAudioParameter(name, val, node, t, value){
+  // console.log(node):
   // console.log("name: " + name + "| value: " + val);
-  // console.log(node);
   // console.log(node[name]);
   // if (Array.isArray(val)) {
+
+  var param;
+  if (node.parameters !== undefined) {
+    // console.log(node.parameters.get(name));
+    param = node.parameters.get(name);
+  } else {
+    param = node[name];
+  }
 
   if (typeof val === 'string' && val.includes(',')) {
     let v = val.split(',');
@@ -68,13 +76,15 @@ export function processAudioParameter(name, val, node, t, value) {
       let lfoType = v[1];
       let lfoFreq = v[2];
       let lfoDepth = v[3];
+      let lfoOffset = v[4];
+      param.value = lfoOffset;
       var lfo = getOscillator(t, lfoType, value.duration, lfoFreq);
       var lfoGain = gainNode(lfoDepth);
       lfo.node.connect(lfoGain);
-      lfoGain.connect(node[name]);
+      lfoGain.connect(param);
     }
   } else {
-    node[name].value = val;
+    param.value = val;
   }
 }
 
@@ -259,7 +269,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       let lpNode = createFilter(
         ac,
         'lowpass',
-        20,
+        1000,
         1,
         undefined,
         undefined,
@@ -334,10 +344,10 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       var vowelFilter = ac.createVowelFilter(val);
       chain.push(vowelFilter);
     } else if (key.startsWith('coarse')) {
-      var coarse = GetIndexedValue(value, 'coarse', index, 0);
-
-      var ncoarse = getWorklet(ac, 'coarse-processor', { coarse });
-      chain.push(ncoarse);
+      var coarse = 0;
+      var coarseNode = getWorklet(ac, 'coarse-processor', { coarse });
+      processAudioParameter('coarse', GetIndexedValue(value, 'coarse', index, 0), coarseNode, t, value);
+      chain.push(coarseNode);
     } else if (key.startsWith('crush')) {
       var crush = GetIndexedValue(value, 'crush', index, 0);
 
