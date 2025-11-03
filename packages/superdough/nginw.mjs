@@ -56,7 +56,7 @@ export function getOscillator(t, type, duration, frequency) {
   };
 }
 
-export function processAudioParameter(name, val, node, t, value){
+export function processAudioParameter(name, val, node, t, value) {
   // console.log(node):
   // console.log("name: " + name + "| value: " + val);
   // console.log(node[name]);
@@ -269,7 +269,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       let lpNode = createFilter(
         ac,
         'lowpass',
-        1000,
+        100,
         1,
         undefined,
         undefined,
@@ -301,24 +301,37 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
         chain.push(lpNode);
       }
     } else if (key.startsWith('hcutoff')) {
-      var hp = () =>
-        createFilter(
-          ac,
-          'highpass',
-          val,
-          GetIndexedValue(value, 'hresonance', index, sd.getDefaultValue('hresonance')),
-          GetIndexedValue(value, 'hpattack', index, 0),
-          GetIndexedValue(value, 'hpdecay', index, 0),
-          GetIndexedValue(value, 'hpsustain', index, 0),
-          GetIndexedValue(value, 'hprelease', index, 0),
-          GetIndexedValue(value, 'hpenv', index, 0),
-          t,
-          end,
-          GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
-        );
-      chain.push(hp());
+      var hpNode = createFilter(
+        ac,
+        'highpass',
+        100,
+        1,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        t,
+        end,
+        undefined,
+      );
+      processAudioParameter('frequency', val, hpNode, t, value);
+      processAudioParameter(
+        'Q',
+        GetIndexedValue(value, 'hresonance', index, sd.getDefaultValue('hresonance')),
+        hpNode,
+        t,
+        value,
+      );
+      // GetIndexedValue(value, 'hpattack', index, 0),
+      // GetIndexedValue(value, 'hpdecay', index, 0),
+      // GetIndexedValue(value, 'hpsustain', index, 0),
+      // GetIndexedValue(value, 'hprelease', index, 0),
+      // GetIndexedValue(value, 'hpenv', index, 0),
+      // GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
+      chain.push(hpNode);
       if (ftype === '24db') {
-        chain.push(hp());
+        chain.push(hpNode);
       }
     } else if (key.startsWith('bandf')) {
       var bp = () =>
