@@ -1018,7 +1018,7 @@ function _composeOp(a, b, func) {
     set: [(a, b) => b],
     keep: [(a) => a],
     keepif: [(a, b) => (b ? a : undefined)],
-    modulateparse: [(a, b) => b.toString().replace(':', ',')],
+    nmodparse: [(a, b) => b.toString().replace(':', ',')],
 
     // numerical functions
     /**
@@ -1223,8 +1223,8 @@ export const pm = polymeter;
 // the magic happens in Pattern constructor. Keeping this in prototype enables adding methods from the outside (e.g. see tonal.ts)
 
 
-export function modulate(val) {
-  return reify(val).modulateparse(val);
+export function nmod(val) {
+  return reify(val).nmodparse(val);
 }
 
 // Elemental patterns
