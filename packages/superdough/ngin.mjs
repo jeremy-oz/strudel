@@ -1,0 +1,424 @@
+import { Pattern } from '@strudel/core';
+import './superdough.mjs';
+
+import './feedbackdelay.mjs';
+import './reverb.mjs';
+import './vowel.mjs';
+import { nanFallback, _mod, cycleToSeconds } from './util.mjs';
+import workletsUrl from './worklets.mjs?audioworklet';
+import { createFilter, gainNode, getCompressor, getDistortion, getLfo, getWorklet, effectSend } from './helpers.mjs';
+import { map } from 'nanostores';
+import { logger } from './logger.mjs';
+import { loadBuffer } from './sampler.mjs';
+import { getAudioContext } from './audioContext.mjs';
+import { SuperdoughAudioController } from './superdoughoutput.mjs';
+
+import * as sd from './superdough.mjs';
+import { getOscillator } from './synth.mjs';
+
+// Utility Functions
+
+let maxPolyphony = sd.DEFAULT_MAX_POLYPHONY;
+
+let controller;
+function getSuperdoughAudioController() {
+  if (controller == null) {
+    controller = new SuperdoughAudioController(getAudioContext());
+  }
+  return controller;
+}
+
+function mapChannelNumbers(channels) {
+  return (Array.isArray(channels) ? channels : [channels]).map((ch) => ch - 1);
+}
+
+let activeSoundSources = new Map();
+
+function getFilterType(ftype) {
+  ftype = ftype ?? 0;
+  const filterTypes = ['12db', 'ladder', '24db'];
+  return typeof ftype === 'number' ? filterTypes[Math.floor(_mod(ftype, filterTypes.length))] : ftype;
+}
+
+function getPhaser(time, end, frequency = 1, depth = 0.5, centerFrequency = 1000, sweep = 2000) {
+  const ac = getAudioContext();
+  const lfoGain = getLfo(ac, time, end, { frequency, depth: sweep * 2 });
+
+  //filters
+  const numStages = 2; //num of filters in series
+  let fOffset = 0;
+  const filterChain = [];
+  for (let i = 0; i < numStages; i++) {
+    const filter = ac.createBiquadFilter();
+    filter.type = 'notch';
+    filter.gain.value = 1;
+    filter.frequency.value = centerFrequency + fOffset;
+    filter.Q.value = 2 - Math.min(Math.max(depth * 2, 0), 1.9);
+
+    lfoGain.connect(filter.detune);
+    fOffset += 282;
+    if (i > 0) {
+      filterChain[i - 1].connect(filter);
+    }
+    filterChain.push(filter);
+  }
+  return filterChain[filterChain.length - 1];
+}
+
+// Engine
+
+function GetIndexedValue(value, name, index, defaultValue) {
+  var val = value[name + index];
+  if (val === undefined) val = defaultValue;
+  return val;
+}
+
+Pattern.prototype.ngin = function () {
+  return this.onTrigger((hap, __, cps, begin) => {
+    ngindough(hap.value, begin, hap.duration / cps, cps, hap.whole?.begin.valueOf());
+  }, true);
+};
+
+export const ngindough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
+  const ac = getAudioContext();
+  const audioController = getSuperdoughAudioController();
+
+  let { stretch } = value;
+  if (stretch != null) {
+    //account for phase vocoder latency
+    const latency = 0.04;
+    t = t - latency;
+  }
+
+  if (typeof value !== 'object') {
+    throw new Error(
+      `expected hap.value to be an object, but got "${value}". Hint: append .note() or .s() to the end`,
+      'error',
+    );
+  }
+
+  value.duration = hapDuration;
+
+  // calculate absolute time
+  if (t < ac.currentTime) {
+    console.warn(
+      `[superdough]: cannot schedule sounds in the past (target: ${t.toFixed(2)}, now: ${ac.currentTime.toFixed(2)})`,
+    );
+    return;
+  }
+  // destructure
+  let {
+    s = sd.getDefaultValue('s'),
+    bank,
+    source,
+    gain = sd.getDefaultValue('gain'),
+    postgain = sd.getDefaultValue('postgain'),
+    density = sd.getDefaultValue('density'),
+    duckorbit,
+    duckonset,
+    duckattack,
+    duckdepth,
+    djf,
+    // filters
+    drive = 0.69,
+    release = 0,
+    //
+    dry,
+    shape,
+    shapevol = sd.getDefaultValue('shapevol'),
+    delay = sd.getDefaultValue('delay'),
+    delayfeedback = sd.getDefaultValue('delayfeedback'),
+    delaysync = sd.getDefaultValue('delaysync'),
+    delaytime,
+    orbit = sd.getDefaultValue('orbit'),
+    room,
+    roomfade,
+    roomlp,
+    roomdim,
+    roomsize,
+    ir,
+    irspeed,
+    irbegin,
+    i = sd.getDefaultValue('i'),
+    velocity = sd.getDefaultValue('velocity'),
+    analyze, // analyser wet
+    fft = sd.getDefaultValue('fft'), // fftSize 0 - 10
+  } = value;
+
+  delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
+
+  const orbitChannels = mapChannelNumbers(
+    sd.multiChannelOrbits && orbit > 0 ? [orbit * 2 - 1, orbit * 2] : sd.getDefaultValue('channels'),
+  );
+
+  const channels = value.channels != null ? mapChannelNumbers(value.channels) : orbitChannels;
+  const orbitBus = audioController.getOrbit(orbit, channels);
+  if (duckorbit != null) {
+    audioController.duck(duckorbit, t, duckonset, duckattack, duckdepth);
+  }
+
+  gain = sd.applyGainCurve(nanFallback(gain, 1));
+  postgain = sd.applyGainCurve(postgain);
+  shapevol = sd.applyGainCurve(shapevol);
+  distortvol = sd.applyGainCurve(distortvol);
+  delay = sd.applyGainCurve(delay);
+  velocity = sd.applyGainCurve(velocity);
+  tremolodepth = sd.applyGainCurve(tremolodepth);
+  gain *= velocity; // velocity currently only multiplies with gain. it might do other things in the future
+
+  const end = t + hapDuration;
+  const endWithRelease = end + release;
+  const chainID = Math.round(Math.random() * 1000000);
+
+  // oldest audio nodes will be destroyed if maximum polyphony is exceeded
+  for (let i = 0; i <= activeSoundSources.size - maxPolyphony; i++) {
+    const ch = activeSoundSources.entries().next();
+    const source = ch.value[1];
+    const chainID = ch.value[0];
+    const endTime = t + 0.25;
+    source?.node?.gain?.linearRampToValueAtTime(0, endTime);
+    source?.stop?.(endTime);
+    activeSoundSources.delete(chainID);
+  }
+
+  let audioNodes = [];
+
+  if (['-', '~', '_'].includes(s)) {
+    return;
+  }
+
+  if (bank && s) {
+    s = `${bank}_${s}`;
+    value.s = s;
+  }
+
+  // get source AudioNode
+  let sourceNode;
+  if (source) {
+    sourceNode = source(t, value, hapDuration, cps);
+  } else if (sd.getSound(s)) {
+    const { onTrigger } = sd.getSound(s);
+    const onEnded = () => {
+      audioNodes.forEach((n) => n?.disconnect());
+      activeSoundSources.delete(chainID);
+    };
+    const soundHandle = await onTrigger(t, value, onEnded, cps);
+
+    if (soundHandle) {
+      sourceNode = soundHandle.node;
+      activeSoundSources.set(chainID, soundHandle);
+    }
+  } else {
+    throw new Error(`sound ${s} not found! Is it loaded?`);
+  }
+  if (!sourceNode) {
+    // if onTrigger does not return anything, we will just silently skip
+    // this can be used for things like speed(0) in the sampler
+    return;
+  }
+
+  if (ac.currentTime > t) {
+    logger('[webaudio] skip hap: still loading', ac.currentTime - t);
+    return;
+  }
+  const chain = []; // audio nodes that will be connected to each other sequentially
+  chain.push(sourceNode);
+  stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch }));
+
+  console.log(value);
+
+  const ftype = getFilterType(value.ftype);
+
+  if (tremolosync != null) {
+    value.tremolo = cps * tremolosync;
+  }
+
+  if (value.wtPosSynced != null) {
+    value.wtPosRate /= cps;
+  }
+
+  if (value.wtWarpSynced != null) {
+    value.wtWarpRate /= cps;
+  }
+
+  for (const [key, val] of Object.entries(value)) {
+    let index = '';
+    if (key.includes('_')) index = '_' + key.split('_')[1];
+
+    if (key.startsWith('gain')) {
+      chain.push(gainNode(val));
+    } else if (key.startsWith('cutoff')) {
+      var lp = () =>
+        createFilter(
+          ac,
+          'lowpass',
+          val,
+          GetIndexedValue(value, 'resonance', index, sd.getDefaultValue('resonance')),
+          GetIndexedValue(value, 'lpattack', index, 0),
+          GetIndexedValue(value, 'lpdecay', index, 0),
+          GetIndexedValue(value, 'lpsustain', index, 0),
+          GetIndexedValue(value, 'lprelease', index, 0),
+          GetIndexedValue(value, 'lpenv', index, 0),
+          t,
+          end,
+          GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
+          ftype,
+          drive,
+        );
+      chain.push(lp());
+      if (ftype === '24db') {
+        chain.push(lp());
+      }
+    } else if (key.startsWith('hcutoff')) {
+      var hp = () =>
+        createFilter(
+          ac,
+          'highpass',
+          val,
+          GetIndexedValue(value, 'hresonance', index, sd.getDefaultValue('hresonance')),
+          GetIndexedValue(value, 'hpattack', index, 0),
+          GetIndexedValue(value, 'hpdecay', index, 0),
+          GetIndexedValue(value, 'hpsustain', index, 0),
+          GetIndexedValue(value, 'hprelease', index, 0),
+          GetIndexedValue(value, 'hpenv', index, 0),
+          t,
+          end,
+          GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
+        );
+      chain.push(hp());
+      if (ftype === '24db') {
+        chain.push(hp());
+      }
+    } else if (key.startsWith('bandf')) {
+      var bp = () =>
+        createFilter(
+          ac,
+          'bandpass',
+          val,
+          GetIndexedValue(value, 'bandq', index, sd.getDefaultValue('bandq')),
+          GetIndexedValue(value, 'bpattack', index, 0),
+          GetIndexedValue(value, 'bpdecay', index, 0),
+          GetIndexedValue(value, 'bpsustain', index, 0),
+          GetIndexedValue(value, 'bprelease', index, 0),
+          GetIndexedValue(value, 'bpenv', index, 0),
+          t,
+          end,
+          GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
+        );
+      chain.push(bp());
+      if (ftype === '24db') {
+        chain.push(bp());
+      }
+    } else if (key.startsWith('vowel')) {
+      var vowelFilter = ac.createVowelFilter(val);
+      chain.push(vowelFilter);
+    } else if (key.startsWith('coarse')) {
+      var coarse = GetIndexedValue(value, 'coarse', index, 0);
+
+      var ncoarse = getWorklet(ac, 'coarse-processor', { coarse });
+      chain.push(ncoarse);
+    } else if (key.startsWith('crush')) {
+      var crush = GetIndexedValue(value, 'crush', index, 0);
+
+      var ncrush = getWorklet(ac, 'crush-processor', { crush });
+      chain.push(ncrush);
+    } else if (key.startsWith('distort')) {
+      var distort = GetIndexedValue(value, 'distort', index, 0);
+      var distortvol = GetIndexedValue(value, 'distortvol', index, sd.getDefaultValue('distortvol'));
+      var distorttype = GetIndexedValue(value, 'distorttype', index, sd.getDefaultValue('distorttype'));
+
+      var ndistort = getDistortion(distort, distortvol, distorttype);
+      chain.push(ndistort);
+    } else if (key.startsWith('tremolo')) {
+      var tremolosync = GetIndexedValue(value, 'tremolosync', index, 0);
+      var tremolodepth = GetIndexedValue(value, 'tremolodepth', index, 1);
+      var tremoloskew = GetIndexedValue(value, 'tremoloskew', index, 0);
+      var tremolophase = GetIndexedValue(value, 'tremolophase', index, 0);
+      var tremoloshape = GetIndexedValue(value, 'tremoloshape', index, 0);
+
+      var tremoloGain = Math.max(1 - tremolodepth, 0);
+      var amGain = new GainNode(ac, { tremoloGain });
+      var time = cycle / cps;
+      var lfo = getLfo(ac, t, endWithRelease, {
+        skew: tremoloskew ?? (tremoloshape != null ? 0.5 : 1),
+        frequency: val,
+        depth: tremolodepth,
+        time,
+        dcoffset: 0,
+        shape: tremoloshape,
+        phaseoffset: tremolophase,
+        min: 0,
+        max: 1,
+        curve: 1.5,
+      });
+      lfo.connect(amGain.gain);
+      chain.push(amGain);
+    } else if (key.startsWith('compressorThreshold')) {
+      var compressorRatio = GetIndexedValue(value, 'compressorRatio', index, 0);
+      var compressorKnee = GetIndexedValue(value, 'compressorKnee', index, 0);
+      var compressorAttack = GetIndexedValue(value, 'compressorAttack', index, 0.001);
+      var compressorRelease = GetIndexedValue(value, 'compressorRelease', index, 0.001);
+      chain.push(getCompressor(ac, val, compressorRatio, compressorKnee, compressorAttack, compressorRelease));
+    } else if (key.startsWith('pan')) {
+      var panner = ac.createStereoPanner();
+      panner.pan.value = 2 * val - 1;
+      chain.push(panner);
+    } else if (key.startsWith('phaser')) {
+      var phaserdepth = GetIndexedValue(value, 'phaserdepth', index, sd.getDefaultValue('phaserdepth'));
+      var phasersweep = GetIndexedValue(value, 'phasersweep', index, 0);
+      var phasercenter = GetIndexedValue(value, 'phasercenter', index, 0);
+      var phaserFX = sd.getPhaser(t, endWithRelease, val, phaserdepth, phasercenter, phasersweep);
+      chain.push(phaserFX);
+    } else if (key.startsWith('djf')) {
+      var ndjf = getWorklet(ac, 'djf-processor', {});
+      const djfvalue = ndjf.parameters.get('value');
+      djfvalue.setValueAtTime(val, t);
+      chain.push(ndjf);
+    }
+  }
+
+  // last gain
+  const post = new GainNode(ac, { gain: postgain });
+  chain.push(post);
+
+  // delay
+  if (delay > 0 && delaytime > 0 && delayfeedback > 0) {
+    orbitBus.getDelay(delaytime, delayfeedback, t);
+    orbitBus.sendDelay(post, delay);
+  }
+  // reverb
+  if (room > 0) {
+    let roomIR;
+    if (ir !== undefined) {
+      let url;
+      let sample = sd.getSound(ir);
+      if (Array.isArray(sample)) {
+        url = sample.data.samples[i % sample.data.samples.length];
+      } else if (typeof sample === 'object') {
+        url = Object.values(sample.data.samples).flat()[i % Object.values(sample.data.samples).length];
+      }
+      roomIR = await loadBuffer(url, ac, ir, 0);
+    }
+    orbitBus.getReverb(roomsize, roomfade, roomlp, roomdim, roomIR, irspeed, irbegin);
+    orbitBus.sendReverb(post, room);
+  }
+
+  // analyser
+  if (analyze) {
+    const analyserNode = sd.getAnalyserById(analyze, 2 ** (fft + 5));
+    const analyserSend = effectSend(post, analyserNode, 1);
+    audioNodes.push(analyserSend);
+  }
+  if (dry != null) {
+    dry = sd.applyGainCurve(dry);
+    const dryGain = new GainNode(ac, { gain: dry });
+    chain.push(dryGain);
+    orbitBus.connectToOutput(dryGain);
+  } else {
+    orbitBus.connectToOutput(post);
+  }
+
+  // connect chain elements together
+  chain.slice(1).reduce((last, current) => last.connect(current), chain[0]);
+  audioNodes = audioNodes.concat(chain);
+};

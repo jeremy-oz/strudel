@@ -8,6 +8,7 @@ import * as strudel from '@strudel/core';
 import { superdough, getAudioContext, setLogger, doughTrigger, registerWorklet } from 'superdough';
 import './supradough.mjs';
 import { workletUrl } from 'supradough';
+import '../superdough/ngin.mjs'
 
 registerWorklet(workletUrl);
 
