@@ -14,7 +14,6 @@ import { getAudioContext } from './audioContext.mjs';
 import { SuperdoughAudioController } from './superdoughoutput.mjs';
 
 import * as sd from './superdough.mjs';
-import { getOscillator } from './synth.mjs';
 
 // Utility Functions
 
@@ -73,13 +72,13 @@ function GetIndexedValue(value, name, index, defaultValue) {
   return val;
 }
 
-Pattern.prototype.ngin = function () {
+Pattern.prototype.nginw = function () {
   return this.onTrigger((hap, __, cps, begin) => {
-    ngindough(hap.value, begin, hap.duration / cps, cps, hap.whole?.begin.valueOf());
+    nginwDsp(hap.value, begin, hap.duration / cps, cps, hap.whole?.begin.valueOf());
   }, true);
 };
 
-export const ngindough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
+export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
   const ac = getAudioContext();
   const audioController = getSuperdoughAudioController();
 

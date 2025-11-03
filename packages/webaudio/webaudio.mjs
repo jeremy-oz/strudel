@@ -8,7 +8,8 @@ import * as strudel from '@strudel/core';
 import { superdough, getAudioContext, setLogger, doughTrigger, registerWorklet } from 'superdough';
 import './supradough.mjs';
 import { workletUrl } from 'supradough';
-import '../superdough/ngin.mjs'
+import 'superdough/nginw.mjs'
+import { nginwDsp } from 'superdough/nginw.mjs';
 
 registerWorklet(workletUrl);
 
@@ -25,6 +26,10 @@ const hap2value = (hap) => {
 // TODO: refactor output callbacks to eliminate deadline
 export const webaudioOutput = (hap, _deadline, hapDuration, cps, t) => {
   return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
+};
+
+export const nginwOutput = (hap, _deadline, hapDuration, cps, t) => {
+  return nginwDsp(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
 };
 
 export function webaudioRepl(options = {}) {
