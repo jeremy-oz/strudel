@@ -5,72 +5,26 @@ import './feedbackdelay.mjs';
 import './reverb.mjs';
 import './vowel.mjs';
 import { nanFallback, _mod, cycleToSeconds } from './util.mjs';
-import workletsUrl from './worklets.mjs?audioworklet';
 import { createFilter, gainNode, getCompressor, getDistortion, getLfo, getWorklet, effectSend } from './helpers.mjs';
-import { map } from 'nanostores';
 import { logger } from './logger.mjs';
 import { loadBuffer } from './sampler.mjs';
 import { getAudioContext } from './audioContext.mjs';
-import { SuperdoughAudioController } from './superdoughoutput.mjs';
 
 import * as sd from './superdough.mjs';
 
-// Utility Functions
-
-let maxPolyphony = sd.DEFAULT_MAX_POLYPHONY;
-
 let controller;
-function getSuperdoughAudioController() {
-  if (controller == null) {
-    controller = new SuperdoughAudioController(getAudioContext());
-  }
-  return controller;
-}
-
-function mapChannelNumbers(channels) {
-  return (Array.isArray(channels) ? channels : [channels]).map((ch) => ch - 1);
-}
-
+let maxPolyphony = sd.DEFAULT_MAX_POLYPHONY;
 let activeSoundSources = new Map();
 
-function getFilterType(ftype) {
-  ftype = ftype ?? 0;
-  const filterTypes = ['12db', 'ladder', '24db'];
-  return typeof ftype === 'number' ? filterTypes[Math.floor(_mod(ftype, filterTypes.length))] : ftype;
-}
-
-function getPhaser(time, end, frequency = 1, depth = 0.5, centerFrequency = 1000, sweep = 2000) {
-  const ac = getAudioContext();
-  const lfoGain = getLfo(ac, time, end, { frequency, depth: sweep * 2 });
-
-  //filters
-  const numStages = 2; //num of filters in series
-  let fOffset = 0;
-  const filterChain = [];
-  for (let i = 0; i < numStages; i++) {
-    const filter = ac.createBiquadFilter();
-    filter.type = 'notch';
-    filter.gain.value = 1;
-    filter.frequency.value = centerFrequency + fOffset;
-    filter.Q.value = 2 - Math.min(Math.max(depth * 2, 0), 1.9);
-
-    lfoGain.connect(filter.detune);
-    fOffset += 282;
-    if (i > 0) {
-      filterChain[i - 1].connect(filter);
-    }
-    filterChain.push(filter);
-  }
-  return filterChain[filterChain.length - 1];
-}
-
-// Engine
+// Utility Functions
 
 function GetIndexedValue(value, name, index, defaultValue) {
   var val = value[name + index];
   if (val === undefined) val = defaultValue;
   return val;
 }
+
+// Engine
 
 Pattern.prototype.nginw = function () {
   return this.onTrigger((hap, __, cps, begin) => {
@@ -80,7 +34,7 @@ Pattern.prototype.nginw = function () {
 
 export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
   const ac = getAudioContext();
-  const audioController = getSuperdoughAudioController();
+  const audioController = sd.getSuperdoughAudioController();
 
   let { stretch } = value;
   if (stretch != null) {
@@ -117,7 +71,6 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     duckonset,
     duckattack,
     duckdepth,
-    djf,
     // filters
     drive = 0.69,
     release = 0,
@@ -146,11 +99,11 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
 
-  const orbitChannels = mapChannelNumbers(
+  const orbitChannels = sd.mapChannelNumbers(
     sd.multiChannelOrbits && orbit > 0 ? [orbit * 2 - 1, orbit * 2] : sd.getDefaultValue('channels'),
   );
 
-  const channels = value.channels != null ? mapChannelNumbers(value.channels) : orbitChannels;
+  const channels = value.channels != null ? sd.mapChannelNumbers(value.channels) : orbitChannels;
   const orbitBus = audioController.getOrbit(orbit, channels);
   if (duckorbit != null) {
     audioController.duck(duckorbit, t, duckonset, duckattack, duckdepth);
@@ -226,7 +179,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
 
   console.log(value);
 
-  const ftype = getFilterType(value.ftype);
+  const ftype = sd.getFilterType(value.ftype);
 
   if (tremolosync != null) {
     value.tremolo = cps * tremolosync;

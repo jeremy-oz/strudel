@@ -279,7 +279,7 @@ export async function initAudioOnFirstClick(options) {
 }
 
 let controller;
-function getSuperdoughAudioController() {
+export function getSuperdoughAudioController() {
   if (controller == null) {
     controller = new SuperdoughAudioController(getAudioContext());
   }
@@ -315,7 +315,7 @@ function getPhaser(time, end, frequency = 1, depth = 0.5, centerFrequency = 1000
   return filterChain[filterChain.length - 1];
 }
 
-function getFilterType(ftype) {
+export function getFilterType(ftype) {
   ftype = ftype ?? 0;
   const filterTypes = ['12db', 'ladder', '24db'];
   return typeof ftype === 'number' ? filterTypes[Math.floor(_mod(ftype, filterTypes.length))] : ftype;
@@ -362,7 +362,7 @@ export function resetGlobalEffects() {
 let activeSoundSources = new Map();
 //music programs/audio gear usually increments inputs/outputs from 1, we need to subtract 1 from the input because the webaudio API channels start at 0
 
-function mapChannelNumbers(channels) {
+export function mapChannelNumbers(channels) {
   return (Array.isArray(channels) ? channels : [channels]).map((ch) => ch - 1);
 }
 
