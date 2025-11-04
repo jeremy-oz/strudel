@@ -374,7 +374,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       processAudioParameter('distort', val, distortNode, t, value);
       processAudioParameter('postgain', GetIndexedValue(value, 'distortvol', index, distortvol), distortNode, t, value);
       chain.push(distortNode);
-    } else if (key.startsWith('tremolo')) {
+    } else if (key === 'tremolo' || key.startsWith('tremolo_')) {
       var tremolosync = GetIndexedValue(value, 'tremolosync', index, 0);
       var tremolodepth = GetIndexedValue(value, 'tremolodepth', index, 1);
       var tremoloskew = GetIndexedValue(value, 'tremoloskew', index, 0);
