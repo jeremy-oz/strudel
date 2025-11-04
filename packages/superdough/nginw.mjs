@@ -5,25 +5,10 @@ import './feedbackdelay.mjs';
 import './reverb.mjs';
 import './vowel.mjs';
 import { nanFallback, _mod, cycleToSeconds } from './util.mjs';
-import {
-  createFilter,
-  gainNode,
-  getCompressor,
-  getDistortion,
-  getLfo,
-  getWorklet,
-  effectSend,
-  getParamADSR,
-  getFrequencyFromValue,
-  getVibratoOscillator,
-  getPitchEnvelope,
-  applyFM,
-  getDistortionAlgorithm,
-} from './helpers.mjs';
+import { createFilter, gainNode, getCompressor, getDistortion, getLfo, getWorklet, effectSend } from './helpers.mjs';
 import { logger } from './logger.mjs';
 import { loadBuffer } from './sampler.mjs';
 import { getAudioContext } from './audioContext.mjs';
-// import { register } from '../core/pattern.mjs';
 
 import * as sd from './superdough.mjs';
 import { getNoiseMix } from './noise.mjs';
