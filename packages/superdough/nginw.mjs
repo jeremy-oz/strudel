@@ -100,21 +100,21 @@ export function processAudioParameter(name, val, node, t, value) {
   if (typeof val === 'string' && val.includes(',')) {
     var v = val.split(',');
     if (v[0] === 'lfo') {
-      var type = v[1];
+      var adsrtype = v[1];
       var freq = parseFloat(v[2]);
       var depth = parseFloat(v[3]);
       var offset = parseFloat(v[4]);
-      modulateParameterWithLfo(param, type, freq, depth, offset, t, value.duration);
+      modulateParameterWithLfo(param, adsrtype, freq, depth, offset, t, value.duration);
     }
     if (v[0] === 'adsr') {
-      var type = v[1];
+      var lfotype = v[1];
       var a = parseFloat(v[2]);
       var d = parseFloat(v[3]);
       var s = parseFloat(v[4]);
       var r = parseFloat(v[5]);
       var max = parseFloat(v[6]);
       var min = parseFloat(v[7]);
-      modulateParameterWithAdsr(param, type, a, d, s, r, max, min, t, value.duration);
+      modulateParameterWithAdsr(param, lfotype, a, d, s, r, max, min, t, value.duration);
     }
   } else {
     param.value = val;
