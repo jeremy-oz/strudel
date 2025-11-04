@@ -353,6 +353,10 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       if (ftype === '24db') {
         chain.push(bp());
       }
+    } else if (key.startsWith('djf')) {
+      var ndjf = getWorklet(ac, 'djf-processor', {});
+      processAudioParameter('value', val, ndjf, t, value);
+      chain.push(ndjf);
     } else if (key.startsWith('vowel')) {
       var vowelFilter = ac.createVowelFilter(val);
       chain.push(vowelFilter);
@@ -366,6 +370,16 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       var crushNode = getWorklet(ac, 'crush-processor', { crush });
       processAudioParameter('crush', val, crushNode, t, value);
       chain.push(crushNode);
+    } else if (key.startsWith('pan')) {
+      var panner = ac.createStereoPanner();
+      panner.pan.value = 2 * val - 1;
+      chain.push(panner);
+    } else if (key.startsWith('compressorThreshold')) {
+      var compressorRatio = GetIndexedValue(value, 'compressorRatio', index, 0);
+      var compressorKnee = GetIndexedValue(value, 'compressorKnee', index, 0);
+      var compressorAttack = GetIndexedValue(value, 'compressorAttack', index, 0.001);
+      var compressorRelease = GetIndexedValue(value, 'compressorRelease', index, 0.001);
+      chain.push(getCompressor(ac, val, compressorRatio, compressorKnee, compressorAttack, compressorRelease));
     } else if (key === 'distort' || key.startsWith('distort_')) {
       var distort = 0;
       var distortvol = sd.getDefaultValue('distortvol');
@@ -374,13 +388,18 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       processAudioParameter('distort', val, distortNode, t, value);
       processAudioParameter('postgain', GetIndexedValue(value, 'distortvol', index, distortvol), distortNode, t, value);
       chain.push(distortNode);
+    } else if (key === 'phaser' || key.startsWith('phaser_')) {
+      var phaserdepth = GetIndexedValue(value, 'phaserdepth', index);
+      var phasersweep = GetIndexedValue(value, 'phasersweep', index, 0);
+      var phasercenter = GetIndexedValue(value, 'phasercenter', index, 0);
+      var phaserFX = sd.getPhaser(t, endWithRelease, val, phaserdepth, phasercenter, phasersweep);
+      chain.push(phaserFX);
     } else if (key === 'tremolo' || key.startsWith('tremolo_')) {
       var tremolosync = GetIndexedValue(value, 'tremolosync', index, 0);
       var tremolodepth = GetIndexedValue(value, 'tremolodepth', index, 1);
       var tremoloskew = GetIndexedValue(value, 'tremoloskew', index, 0);
       var tremolophase = GetIndexedValue(value, 'tremolophase', index, 0);
       var tremoloshape = GetIndexedValue(value, 'tremoloshape', index, 0);
-
       var tremoloGain = Math.max(1 - tremolodepth, 0);
       var amGain = new GainNode(ac, { tremoloGain });
       var time = cycle / cps;
@@ -398,27 +417,6 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       });
       lfo.connect(amGain.gain);
       chain.push(amGain);
-    } else if (key.startsWith('compressorThreshold')) {
-      var compressorRatio = GetIndexedValue(value, 'compressorRatio', index, 0);
-      var compressorKnee = GetIndexedValue(value, 'compressorKnee', index, 0);
-      var compressorAttack = GetIndexedValue(value, 'compressorAttack', index, 0.001);
-      var compressorRelease = GetIndexedValue(value, 'compressorRelease', index, 0.001);
-      chain.push(getCompressor(ac, val, compressorRatio, compressorKnee, compressorAttack, compressorRelease));
-    } else if (key.startsWith('pan')) {
-      var panner = ac.createStereoPanner();
-      panner.pan.value = 2 * val - 1;
-      chain.push(panner);
-    } else if (key.startsWith('phaser')) {
-      var phaserdepth = GetIndexedValue(value, 'phaserdepth', index, sd.getDefaultValue('phaserdepth'));
-      var phasersweep = GetIndexedValue(value, 'phasersweep', index, 0);
-      var phasercenter = GetIndexedValue(value, 'phasercenter', index, 0);
-      var phaserFX = sd.getPhaser(t, endWithRelease, val, phaserdepth, phasercenter, phasersweep);
-      chain.push(phaserFX);
-    } else if (key.startsWith('djf')) {
-      var ndjf = getWorklet(ac, 'djf-processor', {});
-      const djfvalue = ndjf.parameters.get('value');
-      djfvalue.setValueAtTime(val, t);
-      chain.push(ndjf);
     }
   }
 
