@@ -17,6 +17,7 @@ import {
   getVibratoOscillator,
   getPitchEnvelope,
   applyFM,
+  getDistortionAlgorithm,
 } from './helpers.mjs';
 import { logger } from './logger.mjs';
 import { loadBuffer } from './sampler.mjs';
@@ -57,10 +58,9 @@ export function getOscillator(t, type, duration, frequency) {
 }
 
 export function processAudioParameter(name, val, node, t, value) {
-  // console.log(node):
-  // console.log("name: " + name + "| value: " + val);
+  // console.log('name: ' + name + '| value: ' + val);
+  // console.log(node);
   // console.log(node[name]);
-  // if (Array.isArray(val)) {
 
   var param;
   if (node.parameters !== undefined) {
@@ -359,20 +359,21 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     } else if (key.startsWith('coarse')) {
       var coarse = 0;
       var coarseNode = getWorklet(ac, 'coarse-processor', { coarse });
-      processAudioParameter('coarse', GetIndexedValue(value, 'coarse', index, 0), coarseNode, t, value);
+      processAudioParameter('coarse', val, coarseNode, t, value);
       chain.push(coarseNode);
     } else if (key.startsWith('crush')) {
-      var crush = GetIndexedValue(value, 'crush', index, 0);
-
-      var ncrush = getWorklet(ac, 'crush-processor', { crush });
-      chain.push(ncrush);
-    } else if (key.startsWith('distort')) {
-      var distort = GetIndexedValue(value, 'distort', index, 0);
-      var distortvol = GetIndexedValue(value, 'distortvol', index, sd.getDefaultValue('distortvol'));
+      var crush = 32;
+      var crushNode = getWorklet(ac, 'crush-processor', { crush });
+      processAudioParameter('crush', val, crushNode, t, value);
+      chain.push(crushNode);
+    } else if (key === 'distort' || key.startsWith('distort_')) {
+      var distort = 0;
+      var distortvol = sd.getDefaultValue('distortvol');
       var distorttype = GetIndexedValue(value, 'distorttype', index, sd.getDefaultValue('distorttype'));
-
-      var ndistort = getDistortion(distort, distortvol, distorttype);
-      chain.push(ndistort);
+      var distortNode = getDistortion(distort, distortvol, distorttype);
+      processAudioParameter('distort', val, distortNode, t, value);
+      processAudioParameter('postgain', GetIndexedValue(value, 'distortvol', index, distortvol), distortNode, t, value);
+      chain.push(distortNode);
     } else if (key.startsWith('tremolo')) {
       var tremolosync = GetIndexedValue(value, 'tremolosync', index, 0);
       var tremolodepth = GetIndexedValue(value, 'tremolodepth', index, 1);
