@@ -49,20 +49,27 @@ export function modulateParameterWithAdsr(param, type, a, d, s, r, max, min, t, 
     if (s == 0) s = 0.001;
     if (min == 0) min = 0.001;
     if (max == 0) max = 0.001;
-    param.exponentialRampToValueAtTime(max, t + a);
-    if (d > 0) param.exponentialRampToValueAtTime(max * s, t + a + d);
-    param.exponentialRampToValueAtTime(max * s, t + a + d);
-    if (r > 0) param.exponentialRampToValueAtTime(min, t + duration);
+    param.exponentialRampToValueAtTime(max + min, t + a);
+    if (d > 0) param.exponentialRampToValueAtTime(max * s + min, t + a + d);
+    param.exponentialRampToValueAtTime(max * s + min, t + a + d);
+    if (r > 0) {
+      param.exponentialRampToValueAtTime(max * s + min, t + duration - r);
+      param.exponentialRampToValueAtTime(min, t + duration);
+    }
   } else {
-    param.linearRampToValueAtTime(max, t + a);
-    if (d > 0) param.linearRampToValueAtTime(max * s, t + a + d);
-    param.linearRampToValueAtTime(max * s, t + a + d);
-    if (r > 0) param.linearRampToValueAtTime(min, t + duration);
+    param.linearRampToValueAtTime(max + min, t + a);
+    if (d > 0) param.linearRampToValueAtTime(max * s + min, t + a + d);
+    param.linearRampToValueAtTime(max * s + min, t + a + d);
+    if (r > 0) {
+      param.linearRampToValueAtTime(max * s + min, t + duration - r);
+      param.linearRampToValueAtTime(min, t + duration);
+    }
   }
 }
 
 export function modulateParameterWithLfo(param, type, freq, depth, offset, t, duration) {
   param.value = offset;
+  param.setValueAtTime(offset, t);
   var lfo = getOscillator(t, type, duration, freq);
   var lfoGain = gainNode(depth);
   lfo.node.connect(lfoGain);
@@ -82,24 +89,33 @@ export function processAudioParameter(name, val, node, t, value) {
     param = node[name];
   }
 
-  if (typeof val === 'string' && val.includes(',')) {
+  if (typeof val === 'string') {
+    var dur = value.duration;
+
     var v = val.split(',');
-    if (v[0] === 'lfo') {
-      var adsrtype = v[1];
+    if (v[0].startsWith('lfo')) {
+      var lfotype = v[1];
       var freq = parseFloat(v[2]);
       var depth = parseFloat(v[3]);
       var offset = parseFloat(v[4]);
-      modulateParameterWithLfo(param, adsrtype, freq, depth, offset, t, value.duration);
-    }
-    if (v[0] === 'adsr') {
-      var lfotype = v[1];
+      if (v[0].endsWith('s')) {
+        freq = freq / dur;
+      }
+      modulateParameterWithLfo(param, lfotype, freq, depth, offset, t, dur);
+    } else if (v[0].startsWith('adsr')) {
+      var adsrtype = v[1];
       var a = parseFloat(v[2]);
       var d = parseFloat(v[3]);
       var s = parseFloat(v[4]);
       var r = parseFloat(v[5]);
       var max = parseFloat(v[6]);
       var min = parseFloat(v[7]);
-      modulateParameterWithAdsr(param, lfotype, a, d, s, r, max, min, t, value.duration);
+      if (v[0].endsWith('s')) {
+        a = a * dur;
+        d = d * dur;
+        r = r * dur;
+      }
+      modulateParameterWithAdsr(param, adsrtype, a, d, s, r, max, min, t, dur);
     }
   } else {
     param.value = val;
