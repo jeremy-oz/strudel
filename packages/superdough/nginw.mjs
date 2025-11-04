@@ -13,6 +13,7 @@ import {
   getLfo,
   getWorklet,
   effectSend,
+  getParamADSR,
   getFrequencyFromValue,
   getVibratoOscillator,
   getPitchEnvelope,
@@ -45,7 +46,6 @@ export function getOscillator(t, type, duration, frequency) {
   o.type = type;
   o.frequency.value = frequency;
   o.start(t);
-
   return {
     node: o,
     stop: (time) => {
@@ -55,6 +55,33 @@ export function getOscillator(t, type, duration, frequency) {
       // envGain?.stop(time);
     },
   };
+}
+
+export function modulateParameterWithAdsr(param, type, a, d, s, r, max, min, t, duration) {
+  param.value = min;
+  param.setValueAtTime(min, t);
+  if (type.startsWith('exp')) {
+    if (s == 0) s = 0.001;
+    if (min == 0) min = 0.001;
+    if (max == 0) max = 0.001;
+    param.exponentialRampToValueAtTime(max, t + a);
+    if (d > 0) param.exponentialRampToValueAtTime(max * s, t + a + d);
+    param.exponentialRampToValueAtTime(max * s, t + a + d);
+    if (r > 0) param.exponentialRampToValueAtTime(min, t + duration);
+  } else {
+    param.linearRampToValueAtTime(max, t + a);
+    if (d > 0) param.linearRampToValueAtTime(max * s, t + a + d);
+    param.linearRampToValueAtTime(max * s, t + a + d);
+    if (r > 0) param.linearRampToValueAtTime(min, t + duration);
+  }
+}
+
+export function modulateParameterWithLfo(param, type, freq, depth, offset, t, duration) {
+  param.value = offset;
+  var lfo = getOscillator(t, type, duration, freq);
+  var lfoGain = gainNode(depth);
+  lfo.node.connect(lfoGain);
+  lfoGain.connect(param);
 }
 
 export function processAudioParameter(name, val, node, t, value) {
@@ -71,17 +98,23 @@ export function processAudioParameter(name, val, node, t, value) {
   }
 
   if (typeof val === 'string' && val.includes(',')) {
-    let v = val.split(',');
+    var v = val.split(',');
     if (v[0] === 'lfo') {
-      let lfoType = v[1];
-      let lfoFreq = v[2];
-      let lfoDepth = v[3];
-      let lfoOffset = v[4];
-      param.value = lfoOffset;
-      var lfo = getOscillator(t, lfoType, value.duration, lfoFreq);
-      var lfoGain = gainNode(lfoDepth);
-      lfo.node.connect(lfoGain);
-      lfoGain.connect(param);
+      var type = v[1];
+      var freq = parseFloat(v[2]);
+      var depth = parseFloat(v[3]);
+      var offset = parseFloat(v[4]);
+      modulateParameterWithLfo(param, type, freq, depth, offset, t, value.duration);
+    }
+    if (v[0] === 'adsr') {
+      var type = v[1];
+      var a = parseFloat(v[2]);
+      var d = parseFloat(v[3]);
+      var s = parseFloat(v[4]);
+      var r = parseFloat(v[5]);
+      var max = parseFloat(v[6]);
+      var min = parseFloat(v[7]);
+      modulateParameterWithAdsr(param, type, a, d, s, r, max, min, t, value.duration);
     }
   } else {
     param.value = val;
