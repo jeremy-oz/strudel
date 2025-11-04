@@ -9,6 +9,7 @@ import { createFilter, gainNode, getCompressor, getDistortion, getLfo, getWorkle
 import { logger } from './logger.mjs';
 import { loadBuffer } from './sampler.mjs';
 import { getAudioContext } from './audioContext.mjs';
+import { midiToFreq } from './util.mjs';
 
 import * as sd from './superdough.mjs';
 import { getNoiseMix } from './noise.mjs';
@@ -82,12 +83,18 @@ export function processAudioParameter(param, val, t, value) {
     var v = val.split(',');
     if (v[0].startsWith('lfo')) {
       var lfotype = v[1];
-      var freq = parseFloat(v[2]);
-      var depth = parseFloat(v[3]);
-      var offset = parseFloat(v[4]);
+
+      var freq = 0;
+      if (v[2].startsWith('n')) {
+        var f = v[2].slice(1);
+        freq = midiToFreq(parseFloat(f));
+      } else freq = parseFloat(v[2]);
       if (v[0].endsWith('s')) {
         freq = freq / dur;
       }
+
+      var depth = parseFloat(v[3]);
+      var offset = parseFloat(v[4]);
       modulateParameterWithLfo(param, lfotype, freq, depth, offset, t, dur);
     } else if (v[0].startsWith('adsr')) {
       var adsrtype = v[1];
