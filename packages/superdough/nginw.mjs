@@ -76,22 +76,9 @@ export function modulateParameterWithLfo(param, type, freq, depth, offset, t, du
   lfoGain.connect(param);
 }
 
-export function processAudioParameter(name, val, node, t, value) {
-  // console.log('name: ' + name + '| value: ' + val);
-  // console.log(node);
-  // console.log(node[name]);
-
-  var param;
-  if (node.parameters !== undefined) {
-    // console.log(node.parameters.get(name));
-    param = node.parameters.get(name);
-  } else {
-    param = node[name];
-  }
-
+export function processAudioParameter(param, val, t, value) {
   if (typeof val === 'string') {
     var dur = value.duration;
-
     var v = val.split(',');
     if (v[0].startsWith('lfo')) {
       var lfotype = v[1];
@@ -117,9 +104,7 @@ export function processAudioParameter(name, val, node, t, value) {
       }
       modulateParameterWithAdsr(param, adsrtype, a, d, s, r, max, min, t, dur);
     }
-  } else {
-    param.value = val;
-  }
+  } else param.value = val;
 }
 
 // Engine
@@ -292,15 +277,15 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
   }
 
   for (const [key, val] of Object.entries(value)) {
-    let index = '';
+    var index = '';
     if (key.includes('_')) index = '_' + key.split('_')[1];
 
     if (key.startsWith('gain')) {
       var gNode = gainNode(0);
-      processAudioParameter('gain', val, gNode, t, value);
+      processAudioParameter(gNode.gain, val, t, value);
       chain.push(gNode);
     } else if (key.startsWith('cutoff')) {
-      let lpNode = createFilter(
+      var lpNode = createFilter(
         ac,
         'lowpass',
         100,
@@ -316,14 +301,9 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
         ftype,
         drive,
       );
-      processAudioParameter('frequency', val, lpNode, t, value);
-      processAudioParameter(
-        'Q',
-        GetIndexedValue(value, 'resonance', index, sd.getDefaultValue('resonance')),
-        lpNode,
-        t,
-        value,
-      );
+      var resonance = GetIndexedValue(value, 'resonance', index, sd.getDefaultValue('resonance'));
+      processAudioParameter(lpNode.frequency, val, t, value);
+      processAudioParameter(lpNode.Q, resonance, t, value);
       // processAudioParameter('att', GetIndexedValue(value, 'lpattack', index, 0), lpNode, t, value);
       // processAudioParameter('dec', GetIndexedValue(value, 'lpdecay', index, 0), lpNode, t, value);
       // processAudioParameter('sus', GetIndexedValue(value, 'lpsustain', index, 0), lpNode, t, value);
@@ -349,14 +329,9 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
         end,
         undefined,
       );
-      processAudioParameter('frequency', val, hpNode, t, value);
-      processAudioParameter(
-        'Q',
-        GetIndexedValue(value, 'hresonance', index, sd.getDefaultValue('hresonance')),
-        hpNode,
-        t,
-        value,
-      );
+      var hresonance = GetIndexedValue(value, 'hresonance', index, sd.getDefaultValue('hresonance'));
+      processAudioParameter(hpNode.frequency, val, t, value);
+      processAudioParameter(hpNode.Q, hresonance, t, value);
       // GetIndexedValue(value, 'hpattack', index, 0),
       // GetIndexedValue(value, 'hpdecay', index, 0),
       // GetIndexedValue(value, 'hpsustain', index, 0),
@@ -389,7 +364,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       }
     } else if (key.startsWith('djf')) {
       var ndjf = getWorklet(ac, 'djf-processor', {});
-      processAudioParameter('value', val, ndjf, t, value);
+      processAudioParameter(ndjf.parameters.get('value'), val, t, value);
       chain.push(ndjf);
     } else if (key.startsWith('vowel')) {
       var vowelFilter = ac.createVowelFilter(val);
@@ -397,12 +372,12 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     } else if (key.startsWith('coarse')) {
       var coarse = 0;
       var coarseNode = getWorklet(ac, 'coarse-processor', { coarse });
-      processAudioParameter('coarse', val, coarseNode, t, value);
+      processAudioParameter(coarseNode.parameters.get('coarse'), val, t, value);
       chain.push(coarseNode);
     } else if (key.startsWith('crush')) {
       var crush = 32;
       var crushNode = getWorklet(ac, 'crush-processor', { crush });
-      processAudioParameter('crush', val, crushNode, t, value);
+      processAudioParameter(crushNode.parameters.get('crush'), val, t, value);
       chain.push(crushNode);
     } else if (key.startsWith('pan')) {
       var panner = ac.createStereoPanner();
@@ -419,8 +394,13 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       var distortvol = sd.getDefaultValue('distortvol');
       var distorttype = GetIndexedValue(value, 'distorttype', index, sd.getDefaultValue('distorttype'));
       var distortNode = getDistortion(distort, distortvol, distorttype);
-      processAudioParameter('distort', val, distortNode, t, value);
-      processAudioParameter('postgain', GetIndexedValue(value, 'distortvol', index, distortvol), distortNode, t, value);
+      processAudioParameter(distortNode.parameters.get('distort'), val, t, value);
+      processAudioParameter(
+        distortNode.parameters.get('postgain'),
+        GetIndexedValue(value, 'distortvol', index, distortvol),
+        t,
+        value,
+      );
       chain.push(distortNode);
     } else if (key === 'phaser' || key.startsWith('phaser_')) {
       var phaserdepth = GetIndexedValue(value, 'phaserdepth', index);
