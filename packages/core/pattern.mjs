@@ -1222,10 +1222,6 @@ export const pm = polymeter;
 // };
 // the magic happens in Pattern constructor. Keeping this in prototype enables adding methods from the outside (e.g. see tonal.ts)
 
-export function nmod(val) {
-  return reify(val).nmodparse(val);
-}
-
 // Elemental patterns
 
 /**
@@ -3628,4 +3624,8 @@ for (const name of distAlgoNames) {
     const argsPat = reify(args).fmap((v) => (Array.isArray(v) ? [...v, name] : [v, 1, name]));
     return this.distort(argsPat);
   };
+}
+
+export function nmod(val) {
+  return reify(val).nmodparse(val);
 }
