@@ -3642,8 +3642,8 @@ for (const name of distAlgoNames) {
  * @example
  * s("saw").note(36).gain(1).gain(nmod("lfo:sine:4:2:0")).webdrone()
  * @example
- * mod: s("saw").note(31.125).bus(2).busgain(1).postgain(0)
- * carrier: s("saw").note(31).gain(1).gain(nmod("bus:2:4:0"))
+ * mod: s("saw").note(31.125).bus(2).busgain(1).postgain(0).webdrone()
+ * carrier: s("saw").note(31).gain(1).gain(nmod("bus:2:4:0")).webdrone()
  */
 export function nmod(val) {
   return reify(val).nmodparse(val);
