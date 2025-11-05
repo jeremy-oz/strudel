@@ -291,6 +291,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
   let busGain;
   if (bus !== undefined) {
     busGain = new GainNode(ac, { gain: busgain });
+    audioNodes.push(busGain);
     const b = parseInt(bus);
     if (audioBusses[b] === undefined) audioBusses[b] = gainNode(1);
     busGain.connect(audioBusses[b]);
