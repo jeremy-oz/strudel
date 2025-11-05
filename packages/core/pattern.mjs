@@ -1018,7 +1018,7 @@ function _composeOp(a, b, func) {
     set: [(a, b) => b],
     keep: [(a) => a],
     keepif: [(a, b) => (b ? a : undefined)],
-    nmodparse: [(a, b) => b.toString().replace(':', ',')],
+    nmodparse: [(a, b) => b.toString().replaceAll(':', ',').toLowerCase()],
 
     // numerical functions
     /**
@@ -1221,7 +1221,6 @@ export const pm = polymeter;
 //   pr,
 // };
 // the magic happens in Pattern constructor. Keeping this in prototype enables adding methods from the outside (e.g. see tonal.ts)
-
 
 export function nmod(val) {
   return reify(val).nmodparse(val);
@@ -3165,11 +3164,11 @@ export const grow = register(
 
 /**
  * *Experimental*
- * 
- * Inserts a pattern into a list of patterns. On the first repetition it will be inserted at the end of the list, then moved backwards through the list 
- * on successive repetitions. The patterns are added together stepwise, with all repetitions taking place over a single cycle. Using `pace` to set the 
+ *
+ * Inserts a pattern into a list of patterns. On the first repetition it will be inserted at the end of the list, then moved backwards through the list
+ * on successive repetitions. The patterns are added together stepwise, with all repetitions taking place over a single cycle. Using `pace` to set the
  * number of steps per cycle is therefore usually recommended.
- * 
+ *
  * @return {Pattern}
  * @example
  * "[c g]".tour("e f", "e f g", "g f e c").note()
@@ -3192,10 +3191,10 @@ Pattern.prototype.tour = function (...many) {
 
 /**
  * *Experimental*
- * 
- * 'zips' together the steps of the provided patterns. This can create a long repetition, taking place over a single, dense cycle. 
+ *
+ * 'zips' together the steps of the provided patterns. This can create a long repetition, taking place over a single, dense cycle.
  * Using `pace` to set the number of steps per cycle is therefore usually recommended.
- * 
+ *
  * @returns {Pattern}
  * @example
  * zip("e f", "e f g", "g [f e] a f4 c").note()
