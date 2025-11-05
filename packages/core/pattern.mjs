@@ -3626,6 +3626,25 @@ for (const name of distAlgoNames) {
   };
 }
 
+/**
+ * used to modulate audio parameters at audiorate in the webdrone audio engine
+ * receives a string of parameters (which can be mininotation) separated by :
+ *
+ * can be used with many parameter types such as:
+ * - lfo:type:frequency:depth:offset
+ * - lfos:type:speed:depth:offset
+ * - adsr:type:attack:decay:sustain:release:depth:offset
+ * - adsrs:type:attackspeed:decayspeed:sustain:releasespeed:depth:offset
+ * - bus:id:depth:offset
+ * - orbit:id:depth:offset
+ *
+ * @name nmod
+ * @example
+ * s("saw").note(36).gain(1).gain(nmod("lfo:sine:4:2:0")).webdrone()
+ * @example
+ * mod: s("saw").note(31.125).bus(2).busgain(1).postgain(0)
+ * carrier: s("saw").note(31).gain(1).gain(nmod("bus:2:4:0"))
+ */
 export function nmod(val) {
   return reify(val).nmodparse(val);
 }

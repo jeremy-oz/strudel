@@ -1,5 +1,5 @@
-import { Pattern } from '@strudel/core';
-import { registerControl } from '@strudel/core';
+import { Pattern } from '../core';
+import { registerControl } from '../core';
 import './superdough.mjs';
 import './feedbackdelay.mjs';
 import './reverb.mjs';
