@@ -8,8 +8,8 @@ import * as strudel from '@strudel/core';
 import { superdough, getAudioContext, setLogger, doughTrigger, registerWorklet } from 'superdough';
 import './supradough.mjs';
 import { workletUrl } from 'supradough';
-import 'superdough/nginw.mjs'
-import { nginwDsp } from 'superdough/nginw.mjs';
+import 'superdough/webdrone.mjs';
+import { webdroneAudio } from 'superdough/webdrone.mjs';
 
 registerWorklet(workletUrl);
 
@@ -28,8 +28,8 @@ export const webaudioOutput = (hap, _deadline, hapDuration, cps, t) => {
   return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
 };
 
-export const nginwOutput = (hap, _deadline, hapDuration, cps, t) => {
-  return nginwDsp(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
+export const webdroneOutput = (hap, _deadline, hapDuration, cps, t) => {
+  return webdroneAudio(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
 };
 
 export function webaudioRepl(options = {}) {

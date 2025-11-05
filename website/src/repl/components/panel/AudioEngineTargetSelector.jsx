@@ -10,7 +10,7 @@ export function AudioEngineTargetSelector({ target, onChange, isDisabled }) {
   const options = new Map([
     [audioEngineTargets.webaudio, audioEngineTargets.webaudio],
     [audioEngineTargets.osc, audioEngineTargets.osc],
-    [audioEngineTargets.nginw, audioEngineTargets.nginw],
+    [audioEngineTargets.webdrone, audioEngineTargets.webdrone],
   ]);
   return (
     <div className=" flex flex-col gap-1">

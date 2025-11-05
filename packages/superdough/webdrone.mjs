@@ -139,13 +139,13 @@ export function processAudioParameter(param, val, t, value) {
 
 // Engine
 
-Pattern.prototype.nginw = function () {
+Pattern.prototype.webdrone = function () {
   return this.onTrigger((hap, __, cps, begin) => {
-    nginwDsp(hap.value, begin, hap.duration / cps, cps, hap.whole?.begin.valueOf());
+    webdroneAudio(hap.value, begin, hap.duration / cps, cps, hap.whole?.begin.valueOf());
   }, true);
 };
 
-export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
+export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
   const ac = getAudioContext();
   const audioController = sd.getSuperdoughAudioController();
 
