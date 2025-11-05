@@ -15,14 +15,18 @@ export function unionWithObj(a, b, func) {
   }
 
   // Duplicate Similar Keys
-  let obj = Object.entries(b)[0];
-  if (Object.keys(a).includes(obj[0])) {
-    for (var i = 2; i < 1000; i++) {
-      var rename = obj[0] + '_' + i;
-      if (!Object.keys(a).includes(rename)) {
-        b[rename] = b[obj[0]];
-        delete b[obj[0]];
-        break;
+  let entries = Object.entries(b);
+  for (let i = 0; i < entries.length; i++) {
+    let keys = Object.keys(a);
+    let obj = entries[i];
+    if (keys.includes(obj[0])) {
+      for (var iter = 2; i < 1000; iter++) {
+        var rename = obj[0] + '_' + iter;
+        if (!keys.includes(rename)) {
+          b[rename] = b[obj[0]];
+          delete b[obj[0]];
+          break;
+        }
       }
     }
   }
