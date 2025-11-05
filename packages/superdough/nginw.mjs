@@ -126,16 +126,10 @@ export function processAudioParameter(param, val, t, value) {
       modulateParameterWithAdsr(param, adsrtype, a, d, s, r, max, min, t, dur);
     } else if (v[0].startsWith('bus')) {
       let busId = parseInt(v[1]);
-      let nodes = [];
-      activeSoundSources.forEach((value) => {
-        if (value.bus === busId) nodes.push(value.post);
-      });
-      if (nodes.length > 0) {
-        var busNode = gainNode(1);
-        for (let i = 0; i < nodes.length; i++) nodes[i].connect(busNode);
+      if (audioBusses[busId] !== undefined) {
         let depth = v[2];
         let offset = v[3];
-        modulateParameterWithNode(param, busNode, depth, offset, t);
+        modulateParameterWithNode(param, audioBusses[busId], depth, offset, t);
       }
     }
   } else param.value = val;
@@ -264,7 +258,6 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
 
   // get source AudioNode
   let sourceNode;
-  let soundHandle;
   if (source) {
     sourceNode = source(t, value, hapDuration, cps);
   } else if (sd.getSound(s)) {
@@ -273,10 +266,9 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       audioNodes.forEach((n) => n?.disconnect());
       activeSoundSources.delete(chainID);
     };
-    soundHandle = await onTrigger(t, value, onEnded, cps);
+    const soundHandle = await onTrigger(t, value, onEnded, cps);
 
     if (soundHandle) {
-      if (bus !== undefined) soundHandle.bus = bus;
       sourceNode = soundHandle.node;
       activeSoundSources.set(chainID, soundHandle);
     }
@@ -295,7 +287,11 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
   }
 
   const post = new GainNode(ac, { gain: postgain });
-  soundHandle.post = post;
+  if (bus !== undefined) {
+    const b = parseInt(bus);
+    if (audioBusses[b] === undefined) audioBusses[b] = gainNode(1);
+    post.connect(audioBusses[b]);
+  }
 
   const chain = []; // audio nodes that will be connected to each other sequentially
   chain.push(sourceNode);
