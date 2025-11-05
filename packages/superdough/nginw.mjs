@@ -24,6 +24,7 @@ let activeSoundSources = new Map();
 // controls
 
 export const { bus } = registerControl('bus');
+export const { busgain } = registerControl('busgain');
 
 // Utility Functions
 
@@ -207,6 +208,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     analyze, // analyser wet
     fft = sd.getDefaultValue('fft'), // fftSize 0 - 10
     bus,
+    busgain = 1,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
@@ -286,11 +288,11 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     return;
   }
 
-  const post = new GainNode(ac, { gain: postgain });
+  const busGain = new GainNode(ac, { gain: busgain });
   if (bus !== undefined) {
     const b = parseInt(bus);
     if (audioBusses[b] === undefined) audioBusses[b] = gainNode(1);
-    post.connect(audioBusses[b]);
+    busGain.connect(audioBusses[b]);
   }
 
   const chain = []; // audio nodes that will be connected to each other sequentially
@@ -471,13 +473,18 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     }
   }
 
+  const chainSum = gainNode(1);
+  chain.push(chainSum);
+  chainSum.connect(busGain);
+
   // last gain
-  chain.push(post);
+  const postGain = new GainNode(ac, { gain: postgain });
+  chain.push(postGain);
 
   // delay
   if (delay > 0 && delaytime > 0 && delayfeedback > 0) {
     orbitBus.getDelay(delaytime, delayfeedback, t);
-    orbitBus.sendDelay(post, delay);
+    orbitBus.sendDelay(postGain, delay);
   }
   // reverb
   if (room > 0) {
@@ -493,13 +500,13 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       roomIR = await loadBuffer(url, ac, ir, 0);
     }
     orbitBus.getReverb(roomsize, roomfade, roomlp, roomdim, roomIR, irspeed, irbegin);
-    orbitBus.sendReverb(post, room);
+    orbitBus.sendReverb(postGain, room);
   }
 
   // analyser
   if (analyze) {
     const analyserNode = sd.getAnalyserById(analyze, 2 ** (fft + 5));
-    const analyserSend = effectSend(post, analyserNode, 1);
+    const analyserSend = effectSend(postGain, analyserNode, 1);
     audioNodes.push(analyserSend);
   }
   if (dry != null) {
@@ -508,7 +515,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     chain.push(dryGain);
     orbitBus.connectToOutput(dryGain);
   } else {
-    orbitBus.connectToOutput(post);
+    orbitBus.connectToOutput(postGain);
   }
 
   // connect chain elements together
