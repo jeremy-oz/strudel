@@ -98,7 +98,6 @@ export function processAudioParameter(param, val, t, value) {
     var v = val.split(',');
     if (v[0].startsWith('lfo')) {
       var lfotype = v[1];
-
       var freq = 0;
       if (v[2].startsWith('n')) {
         var f = v[2].slice(1);
@@ -107,7 +106,6 @@ export function processAudioParameter(param, val, t, value) {
       if (v[0].endsWith('s')) {
         freq = freq / dur;
       }
-
       var depth = parseFloat(v[3]);
       var offset = parseFloat(v[4]);
       modulateParameterWithLfo(param, lfotype, freq, depth, offset, t, dur);
@@ -131,7 +129,15 @@ export function processAudioParameter(param, val, t, value) {
         let depth = v[2];
         let offset = v[3];
         modulateParameterWithNode(param, audioBusses[busId], depth, offset, t);
-      }
+      } else console.warn('Audio bus ' + busId + ' is undefined.');
+    } else if (v[0].startsWith('orb')) {
+      const audioController = sd.getSuperdoughAudioController();
+      let orbitId = parseInt(v[1]);
+      if (audioController.nodes[orbitId] !== undefined) {
+        let depth = v[2];
+        let offset = v[3];
+        modulateParameterWithNode(param, audioController.nodes[orbitId].output, depth, offset, t);
+      } else console.warn('Orbit ' + orbitId + ' is undefined.');
     }
   } else param.value = val;
 }
