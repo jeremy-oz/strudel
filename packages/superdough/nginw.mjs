@@ -1,4 +1,5 @@
 import { Pattern } from '@strudel/core';
+import { registerControl } from '@strudel/core';
 import './superdough.mjs';
 
 import './feedbackdelay.mjs';
@@ -16,8 +17,13 @@ import { getNoiseMix } from './noise.mjs';
 import { waveformN } from './synth.mjs';
 
 let controller;
+let audioBusses = new Object();
 let maxPolyphony = sd.DEFAULT_MAX_POLYPHONY;
 let activeSoundSources = new Map();
+
+// controls
+
+export const { bus } = registerControl('bus');
 
 // Utility Functions
 
@@ -77,6 +83,14 @@ export function modulateParameterWithLfo(param, type, freq, depth, offset, t, du
   lfoGain.connect(param);
 }
 
+export function modulateParameterWithNode(param, node, depth, offset, t) {
+  param.value = offset;
+  param.setValueAtTime(offset, t);
+  var nodeGain = gainNode(depth);
+  node.connect(nodeGain);
+  nodeGain.connect(param);
+}
+
 export function processAudioParameter(param, val, t, value) {
   if (typeof val === 'string') {
     var dur = value.duration;
@@ -110,6 +124,19 @@ export function processAudioParameter(param, val, t, value) {
         r = r * dur;
       }
       modulateParameterWithAdsr(param, adsrtype, a, d, s, r, max, min, t, dur);
+    } else if (v[0].startsWith('bus')) {
+      let busId = parseInt(v[1]);
+      let nodes = [];
+      activeSoundSources.forEach((value) => {
+        if (value.bus === busId) nodes.push(value.post);
+      });
+      if (nodes.length > 0) {
+        var busNode = gainNode(1);
+        for (let i = 0; i < nodes.length; i++) nodes[i].connect(busNode);
+        let depth = v[2];
+        let offset = v[3];
+        modulateParameterWithNode(param, busNode, depth, offset, t);
+      }
     }
   } else param.value = val;
 }
@@ -185,6 +212,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     velocity = sd.getDefaultValue('velocity'),
     analyze, // analyser wet
     fft = sd.getDefaultValue('fft'), // fftSize 0 - 10
+    bus,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
@@ -236,6 +264,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
 
   // get source AudioNode
   let sourceNode;
+  let soundHandle;
   if (source) {
     sourceNode = source(t, value, hapDuration, cps);
   } else if (sd.getSound(s)) {
@@ -244,9 +273,10 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
       audioNodes.forEach((n) => n?.disconnect());
       activeSoundSources.delete(chainID);
     };
-    const soundHandle = await onTrigger(t, value, onEnded, cps);
+    soundHandle = await onTrigger(t, value, onEnded, cps);
 
     if (soundHandle) {
+      if (bus !== undefined) soundHandle.bus = bus;
       sourceNode = soundHandle.node;
       activeSoundSources.set(chainID, soundHandle);
     }
@@ -263,11 +293,15 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     logger('[webaudio] skip hap: still loading', ac.currentTime - t);
     return;
   }
+
+  const post = new GainNode(ac, { gain: postgain });
+  soundHandle.post = post;
+
   const chain = []; // audio nodes that will be connected to each other sequentially
   chain.push(sourceNode);
   stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch }));
 
-  console.log(value);
+  // console.log(value);
 
   const ftype = sd.getFilterType(value.ftype);
 
@@ -442,7 +476,6 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
   }
 
   // last gain
-  const post = new GainNode(ac, { gain: postgain });
   chain.push(post);
 
   // delay
