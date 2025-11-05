@@ -23,7 +23,7 @@ let activeSoundSources = new Map();
 
 // controls
 
-export const { bus, b } = registerControl('bus', 'b');
+export const { bus } = registerControl('bus');
 export const { busgain, bgain } = registerControl('busgain', 'bgain');
 
 // Utility Functions
