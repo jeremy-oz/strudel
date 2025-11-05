@@ -58,16 +58,18 @@ export function parseControlsFromHap(hap, cps) {
 
 const collator = new ClockCollator({});
 
-export async function oscTrigger(hap, currentTime, cps = 1, targetTime) {
+export async function plainoscTrigger(hap, currentTime, cps = 1, targetTime) {
   const ws = await connect();
   const controls = parseControlsFromHap(hap, cps);
   const keyvals = Object.entries(controls).flat();
   const ts = collator.calculateTimestamp(currentTime, targetTime) * 1000;
   const msg = { address: '/dirt/play', args: keyvals, timestamp: ts };
+  console.log('ping');
+
   ws.send(JSON.stringify(msg));
 }
 
-export async function superdirtTrigger(hap, currentTime, cps = 1, targetTime) {
+export async function oscTrigger(hap, currentTime, cps = 1, targetTime) {
   const ws = await connect();
   const controls = parseControlsFromHap(hap, cps);
   const ts = collator.calculateTimestamp(currentTime, targetTime) * 1000;
@@ -93,6 +95,9 @@ export async function superdirtTrigger(hap, currentTime, cps = 1, targetTime) {
       delete controls[k];
     }
   }
+  if (!isNaN(controls.note)) {
+    controls.note -= 60;
+  }
 
   if (hap.hasOnset()) {
     const keyvals = Object.entries(controls).flat();
@@ -109,6 +114,6 @@ export async function superdirtTrigger(hap, currentTime, cps = 1, targetTime) {
  * @memberof Pattern
  * @returns Pattern
  */
-export const plainosc = register('plainosc', (pat) => pat.onTrigger(oscTrigger));
-export const superdirt = register('superdirt', (pat) => pat._processParts().onTrigger(superdirtTrigger));
-export const osc = register('osc', (pat) => pat._processParts().onTrigger(superdirtTrigger));
+export const plainosc = register('plainosc', (pat) => pat.onTrigger(plainoscTrigger));
+export const superdirt = register('superdirt', (pat) => pat._processParts().onTrigger(oscTrigger));
+export const osc = register('osc', (pat) => pat._processParts().onTrigger(oscTrigger));

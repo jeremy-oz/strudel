@@ -302,5 +302,40 @@ export const settps = (_tps) => (tps = _tps);
 export const open = signal((t) => t.min(1));
 export const close = signal((t) => Fraction(1).sub(t).max(0));
 
+export const shrinkRepeat = register(
+  'shrinkRepeat',
+  function (amount, times, pat) {
+    if (!pat.hasSteps) {
+      return nothing;
+    }
+
+    const list = pat.shrinklist(amount);
+    list.push(nothing);
+    const result = stepcat(...list.map((x) => stepcat(x, sound('cp -')).extend(times)));
+    return result;
+  },
+  true,
+  false,
+  (x) => x.stepJoin(),
+);
+
+export const growRepeat = register(
+  'growRepeat',
+  function (amount, times, pat) {
+    if (!pat.hasSteps) {
+      return nothing;
+    }
+
+    const list = pat.shrinklist(amount);
+    list.push(nothing);
+    list.reverse();
+    const result = stepcat(...list.map((x) => stepcat(x, sound('cp -')).extend(times)));
+    return result;
+  },
+  true,
+  false,
+  (x) => x.stepJoin(),
+);
+
 yaxmidi();
 //yaxserial();
