@@ -1,7 +1,6 @@
 import { Pattern } from '@strudel/core';
 import { registerControl } from '@strudel/core';
 import './superdough.mjs';
-
 import './feedbackdelay.mjs';
 import './reverb.mjs';
 import './vowel.mjs';
@@ -11,12 +10,8 @@ import { logger } from './logger.mjs';
 import { loadBuffer } from './sampler.mjs';
 import { getAudioContext } from './audioContext.mjs';
 import { midiToFreq } from './util.mjs';
-
 import * as sd from './superdough.mjs';
-import { getNoiseMix } from './noise.mjs';
-import { waveformN } from './synth.mjs';
 
-let controller;
 let audioBusses = new Object();
 let maxPolyphony = sd.DEFAULT_MAX_POLYPHONY;
 let activeSoundSources = new Map();
