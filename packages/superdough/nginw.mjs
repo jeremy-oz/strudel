@@ -125,7 +125,7 @@ export function processAudioParameter(param, val, t, value) {
         r = r * dur;
       }
       modulateParameterWithAdsr(param, adsrtype, a, d, s, r, max, min, t, dur);
-    } else if (v[0].startsWith('b')) {
+    } else if (v[0].startsWith('bus')) {
       let busId = parseInt(v[1]);
       if (audioBusses[busId] !== undefined) {
         let depth = v[2];
