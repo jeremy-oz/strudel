@@ -109,5 +109,6 @@ export async function superdirtTrigger(hap, currentTime, cps = 1, targetTime) {
  * @memberof Pattern
  * @returns Pattern
  */
-export const osc = register('osc', (pat) => pat.onTrigger(oscTrigger));
+export const plainosc = register('plainosc', (pat) => pat.onTrigger(oscTrigger));
 export const superdirt = register('superdirt', (pat) => pat._processParts().onTrigger(superdirtTrigger));
+export const osc = register('osc', (pat) => pat._processParts().onTrigger(superdirtTrigger));

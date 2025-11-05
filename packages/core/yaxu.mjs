@@ -44,6 +44,7 @@ const resetClock = function () {
   // TODO is there a cleaner way?
   window.strudelMirror.stop();
   cyclestate.jog = 0;
+  reset_timelines();
   window.strudelMirror.evaluate();
 };
 
@@ -128,29 +129,73 @@ export const yaxmidi = function () {
           cyclestate.jog = 0;
           jogDisableUntil = Date.now() + 2000;
           break;
+        case 29: // M
+          cyclestate.active = 'm';
+          reset_timelines();
+          window.strudelMirror.evaluate();
+          // resetClock();
+          break;
+        case 15: // N
+          cyclestate.active = 'n';
+          reset_timelines();
+          window.strudelMirror.evaluate();
+          // resetClock();
+          break;
+        case 17: // O
+          cyclestate.active = 'o';
+          reset_timelines();
+          window.strudelMirror.evaluate();
+          // resetClock();
+          break;
+        case 27: // P
+          cyclestate.active = 'p';
+          reset_timelines();
+          window.strudelMirror.evaluate();
+          // resetClock();
+          break;
         case 36: // Q
-          cyclestate.timeline = !cyclestate.timeline;
-          cyclestate.i--;
-          resetClock();
-          tap();
+          cyclestate.active = 'q';
+          reset_timelines();
+          window.strudelMirror.evaluate();
           break;
         case 21: // R
-          cyclestate.timeline = !cyclestate.timeline;
-          resetClock();
-          tap();
+          cyclestate.active = 'r';
+          reset_timelines();
+          window.strudelMirror.evaluate();
           break;
         case 18: // S
-          cyclestate.timeline = !cyclestate.timeline;
-          cyclestate.i++;
-          resetClock();
-          tap();
+          cyclestate.active = 's';
+          reset_timelines();
+          window.strudelMirror.evaluate();
           break;
         case 32: // T
-          cyclestate.timeline++;
-          cyclestate.i = 0;
-          resetClock();
-          tap();
+          cyclestate.active = 't';
+          reset_timelines();
+          window.strudelMirror.evaluate();
           break;
+        // case 36: // Q
+        //   cyclestate.timeline = !cyclestate.timeline;
+        //   cyclestate.i--;
+        //   resetClock();
+        //   tap();
+        //   break;
+        // case 21: // R
+        //   cyclestate.timeline = !cyclestate.timeline;
+        //   resetClock();
+        //   tap();
+        //   break;
+        // case 18: // S
+        //   cyclestate.timeline = !cyclestate.timeline;
+        //   cyclestate.i++;
+        //   resetClock();
+        //   tap();
+        //   break;
+        // case 32: // T
+        //   cyclestate.timeline++;
+        //   cyclestate.i = 0;
+        //   resetClock();
+        //   tap();
+        //   break;
         case 37: // U
           cyclestate.timeline = !cyclestate.timeline;
           cyclestate.i--;
@@ -224,6 +269,13 @@ export const yaxmidi = function () {
     }
   };
 };
+
+export const activate = register('activate', function (pat) {
+  return new Pattern(function (state) {
+    // console.log(cyclestate.active, state.controls['id']);
+    return !cyclestate.active || state.controls['id'] === cyclestate.active ? pat.query(state) : [];
+  });
+});
 
 // nudges in seconds
 // Can't use state.controls._cps here because the queries in the draw for highlights etc doesn't have that metadata yet
