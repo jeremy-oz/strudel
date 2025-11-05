@@ -23,8 +23,8 @@ let activeSoundSources = new Map();
 
 // controls
 
-export const { bus } = registerControl('bus');
-export const { busgain } = registerControl('busgain');
+export const { bus, b } = registerControl('bus', 'b');
+export const { busgain, bgain } = registerControl('busgain', 'bgain');
 
 // Utility Functions
 
@@ -125,7 +125,7 @@ export function processAudioParameter(param, val, t, value) {
         r = r * dur;
       }
       modulateParameterWithAdsr(param, adsrtype, a, d, s, r, max, min, t, dur);
-    } else if (v[0].startsWith('bus')) {
+    } else if (v[0].startsWith('b')) {
       let busId = parseInt(v[1]);
       if (audioBusses[busId] !== undefined) {
         let depth = v[2];
@@ -288,6 +288,8 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     return;
   }
 
+  console.log(value);
+
   let busGain;
   if (bus !== undefined) {
     busGain = new GainNode(ac, { gain: busgain });
@@ -300,8 +302,6 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
   const chain = []; // audio nodes that will be connected to each other sequentially
   chain.push(sourceNode);
   stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch }));
-
-  // console.log(value);
 
   const ftype = sd.getFilterType(value.ftype);
 
