@@ -288,8 +288,9 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
     return;
   }
 
-  const busGain = new GainNode(ac, { gain: busgain });
+  let busGain;
   if (bus !== undefined) {
+    busGain = new GainNode(ac, { gain: busgain });
     const b = parseInt(bus);
     if (audioBusses[b] === undefined) audioBusses[b] = gainNode(1);
     busGain.connect(audioBusses[b]);
@@ -475,7 +476,7 @@ export const nginwDsp = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) =>
 
   const chainSum = gainNode(1);
   chain.push(chainSum);
-  chainSum.connect(busGain);
+  if (busGain !== undefined) chainSum.connect(busGain);
 
   // last gain
   const postGain = new GainNode(ac, { gain: postgain });
