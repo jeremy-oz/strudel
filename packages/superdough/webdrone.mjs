@@ -21,10 +21,6 @@ let activeSoundSources = new Map();
 export const { bus } = registerControl('bus');
 export const { busgain, bgain } = registerControl('busgain', 'bgain');
 
-export function nmod(val) {
-  return val.toString().replaceAll(':', ',').toLowerCase();
-}
-
 // Utility Functions
 
 export function GetIndexedValue(value, name, index, defaultValue) {
