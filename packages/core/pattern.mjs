@@ -3669,3 +3669,27 @@ export const nlfoparse = register('nlfoparse', (type, frequency, depth, offset, 
   s += offset;
   return pat.set(s);
 });
+
+export function nadsr(type, attack, decay, sustain, release, depth, offset) {
+  let s = 'adsr:';
+  s += type + ':';
+  s += attack + ':';
+  s += decay + ':';
+  s += sustain + ':';
+  s += release + ':';
+  s += depth + ':';
+  s += offset;
+  return reify(s).nadsrparse(type, attack, decay, sustain, release, depth, offset);
+}
+
+export const nadsrparse = register('nadsrparse', (type, attack, decay, sustain, release, depth, offset, pat) => {
+  let s = 'adsr,';
+  s += type + ',';
+  s += attack + ',';
+  s += decay + ',';
+  s += sustain + ',';
+  s += release + ',';
+  s += depth + ',';
+  s += offset;
+  return pat.set(s);
+});
