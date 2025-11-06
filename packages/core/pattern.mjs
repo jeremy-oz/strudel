@@ -3652,7 +3652,7 @@ export const nmodparse = register('nmodparse', (val, pat) => {
   return pat.set(val.toString().replaceAll(':', ',').toLowerCase());
 });
 
-export function nlfo(type, frequency, depth, offset) {
+export function nlfo(type = 'sine', frequency = 100, depth = 2, offset = 1) {
   let s = 'lfo:';
   s += type + ':';
   s += frequency + ':';
@@ -3670,7 +3670,7 @@ export const nlfoparse = register('nlfoparse', (type, frequency, depth, offset, 
   return pat.set(s);
 });
 
-export function nadsr(type, attack, decay, sustain, release, depth, offset) {
+export function nadsr(type = 'exp', attack = 0, decay = 0.25, sustain = 0, release = 0, depth = 1, offset = 0) {
   let s = 'adsr:';
   s += type + ':';
   s += attack + ':';
