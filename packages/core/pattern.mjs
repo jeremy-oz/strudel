@@ -1018,7 +1018,6 @@ function _composeOp(a, b, func) {
     set: [(a, b) => b],
     keep: [(a) => a],
     keepif: [(a, b) => (b ? a : undefined)],
-    nmodparse: [(a, b) => b.toString().replaceAll(':', ',').toLowerCase()],
 
     // numerical functions
     /**
@@ -3648,3 +3647,25 @@ for (const name of distAlgoNames) {
 export function nmod(val) {
   return reify(val).nmodparse(val);
 }
+
+export const nmodparse = register('nmodparse', (val, pat) => {
+  return pat.set(val.toString().replaceAll(':', ',').toLowerCase());
+});
+
+export function nlfo(type, frequency, depth, offset) {
+  let s = 'lfo:';
+  s += type + ':';
+  s += frequency + ':';
+  s += depth + ':';
+  s += offset;
+  return reify(s).nlfoparse(type, frequency, depth, offset);
+}
+
+export const nlfoparse = register('nlfoparse', (type, frequency, depth, offset, pat) => {
+  let s = 'lfo,';
+  s += type + ',';
+  s += frequency + ',';
+  s += depth + ',';
+  s += offset;
+  return pat.set(s);
+});
