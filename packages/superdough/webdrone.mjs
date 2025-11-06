@@ -1,5 +1,6 @@
 import { Pattern } from '../core';
 import { registerControl } from '../core';
+import { setWebdroneActive } from '../core';
 import './superdough.mjs';
 import './feedbackdelay.mjs';
 import './reverb.mjs';
@@ -140,6 +141,7 @@ export function processAudioParameter(param, val, t, value) {
 // Engine
 
 Pattern.prototype.webdrone = function () {
+  setWebdroneActive(true);
   return this.onTrigger((hap, __, cps, begin) => {
     webdroneAudio(hap.value, begin, hap.duration / cps, cps, hap.whole?.begin.valueOf());
   }, true);

@@ -6,6 +6,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { curry } from './util.mjs';
 import { logger } from './logger.mjs';
+import { webdroneActive } from './util.mjs';
 
 export function unionWithObj(a, b, func) {
   if (b?.value !== undefined && Object.keys(b).length === 1) {
@@ -14,18 +15,20 @@ export function unionWithObj(a, b, func) {
     return a;
   }
 
-  // Duplicate Similar Keys
-  let entries = Object.entries(b);
-  for (let i = 0; i < entries.length; i++) {
-    let keys = Object.keys(a);
-    let obj = entries[i];
-    if (keys.includes(obj[0])) {
-      for (var iter = 2; i < 1000; iter++) {
-        var rename = obj[0] + '_' + iter;
-        if (!keys.includes(rename)) {
-          b[rename] = b[obj[0]];
-          delete b[obj[0]];
-          break;
+  if (webdroneActive) {
+    // Duplicate Similar Keys
+    let entries = Object.entries(b);
+    for (let i = 0; i < entries.length; i++) {
+      let keys = Object.keys(a);
+      let obj = entries[i];
+      if (keys.includes(obj[0])) {
+        for (var iter = 2; i < 1000; iter++) {
+          var rename = obj[0] + '_' + iter;
+          if (!keys.includes(rename)) {
+            b[rename] = b[obj[0]];
+            delete b[obj[0]];
+            break;
+          }
         }
       }
     }

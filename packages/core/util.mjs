@@ -501,3 +501,9 @@ export function stringifyValues(value, compact = false) {
       : JSON.stringify(value)
     : value;
 }
+
+export let webdroneActive = false;
+
+export function setWebdroneActive(val) {
+  webdroneActive = val;
+}
