@@ -3653,43 +3653,34 @@ export const nmodparse = register('nmodparse', (val, pat) => {
 });
 
 export function nlfo(type = 'sine', frequency = 100, depth = 2, offset = 1) {
-  let s = 'lfo:';
-  s += type + ':';
-  s += frequency + ':';
-  s += depth + ':';
-  s += offset;
-  return reify(s).nlfoparse(type, frequency, depth, offset);
+  type = reify(type);
+  frequency = reify(frequency);
+  depth = reify(depth);
+  offset = reify(offset);
+  return type.innerBind((t) =>
+    frequency.innerBind((f) =>
+      depth.innerBind((de) => offset.innerBind((of) => pure(['lfo', t, f, de, of].join(',')))),
+    ),
+  );
 }
-
-export const nlfoparse = register('nlfoparse', (type, frequency, depth, offset, pat) => {
-  let s = 'lfo,';
-  s += type + ',';
-  s += frequency + ',';
-  s += depth + ',';
-  s += offset;
-  return pat.set(s);
-});
 
 export function nadsr(type = 'exp', attack = 0, decay = 0.25, sustain = 0, release = 0, depth = 1, offset = 0) {
-  let s = 'adsr:';
-  s += type + ':';
-  s += attack + ':';
-  s += decay + ':';
-  s += sustain + ':';
-  s += release + ':';
-  s += depth + ':';
-  s += offset;
-  return reify(s).nadsrparse(type, attack, decay, sustain, release, depth, offset);
+  type = reify(type);
+  attack = reify(attack);
+  decay = reify(decay);
+  sustain = reify(sustain);
+  release = reify(release);
+  depth = reify(depth);
+  offset = reify(offset);
+  return type.innerBind((t) =>
+    attack.innerBind((a) =>
+      decay.innerBind((d) =>
+        sustain.innerBind((s) =>
+          release.innerBind((r) =>
+            depth.innerBind((de) => offset.innerBind((of) => pure(['adsr', t, a, d, s, r, de, of].join(',')))),
+          ),
+        ),
+      ),
+    ),
+  );
 }
-
-export const nadsrparse = register('nadsrparse', (type, attack, decay, sustain, release, depth, offset, pat) => {
-  let s = 'adsr,';
-  s += type + ',';
-  s += attack + ',';
-  s += decay + ',';
-  s += sustain + ',';
-  s += release + ',';
-  s += depth + ',';
-  s += offset;
-  return pat.set(s);
-});
