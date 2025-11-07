@@ -310,10 +310,13 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
 
   let busGain;
   if (bus !== undefined) {
-    busGain = new GainNode(ac, { gain: busgain });
+    busGain = gainNode(busgain);
     audioNodes.push(busGain);
     const b = parseInt(bus);
-    if (audioBusses[b] === undefined) audioBusses[b] = gainNode(1);
+    if (audioBusses[b] === undefined) {
+      audioBusses[b] = gainNode(1);
+      audioNodes.push(audioBusses[b]);
+    }
     busGain.connect(audioBusses[b]);
   }
 
