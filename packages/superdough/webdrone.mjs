@@ -30,7 +30,7 @@ export function GetIndexedValue(value, name, index, defaultValue) {
   return val;
 }
 
-export function getOscillator(t, type, duration, frequency) {
+export function getOscillator(t, type, frequency) {
   let o = getAudioContext().createOscillator();
   o.type = type;
   o.frequency.value = frequency;
@@ -71,10 +71,10 @@ export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, offset
   }
 }
 
-export function modulateParameterWithLfo(param, type, freq, depth, offset, t, duration, audioNodes) {
+export function modulateParameterWithLfo(param, type, freq, depth, offset, t, audioNodes) {
   param.value = offset;
   param.setValueAtTime(offset, t);
-  var lfo = getOscillator(t, type, duration, freq);
+  var lfo = getOscillator(t, type, freq);
   var lfoGain = gainNode(depth);
   lfo.node.connect(lfoGain);
   lfoGain.connect(param);
@@ -105,7 +105,7 @@ export function processAudioParameter(param, val, t, value, audioNodes) {
       const depth = parseFloat(v[3]);
       const offset = parseFloat(v[4]);
       if (v[5] >= 0.5) freq = freq / dur;
-      modulateParameterWithLfo(param, lfotype, freq, depth, offset, t, dur, audioNodes);
+      modulateParameterWithLfo(param, lfotype, freq, depth, offset, t, audioNodes);
     } else if (v[0].startsWith('adsr')) {
       const adsrtype = v[1];
       var a = parseFloat(v[2]);
@@ -344,50 +344,51 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       processAudioParameter(gNode.gain, val, t, value, audioNodes);
       chain.push(gNode);
     } else if (key.startsWith('cutoff')) {
-      var lpNode = createFilter(
-        ac,
-        'lowpass',
-        100,
-        1,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        t,
-        end,
-        undefined,
-        ftype,
-        drive,
-      );
+      var lpNode;
+      if (typeof val === 'string') {
+        lpNode = createFilter(
+          ac,
+          'lowpass',
+          100,
+          1,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          t,
+          end,
+          undefined,
+          ftype,
+          drive,
+        );
+        processAudioParameter(lpNode.frequency, val, t, value, audioNodes);
+      } else {
+        lpNode = createFilter(
+          ac,
+          'lowpass',
+          val,
+          1,
+          GetIndexedValue(value, 'lpattack', index, 0),
+          GetIndexedValue(value, 'lpdecay', index, 0),
+          GetIndexedValue(value, 'lpsustain', index, 0),
+          GetIndexedValue(value, 'lprelease', index, 0),
+          GetIndexedValue(value, 'lpenv', index, 0),
+          t,
+          end,
+          GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
+          ftype,
+          drive,
+        );
+      }
       var resonance = GetIndexedValue(value, 'resonance', index, sd.getDefaultValue('resonance'));
-      processAudioParameter(lpNode.frequency, val, t, value, audioNodes);
       processAudioParameter(lpNode.Q, resonance, t, value, audioNodes);
-      // processAudioParameter('att', GetIndexedValue(value, 'lpattack', index, 0), lpNode, t, value, audioNodes);
-      // processAudioParameter('dec', GetIndexedValue(value, 'lpdecay', index, 0), lpNode, t, value, audioNodes);
-      // processAudioParameter('sus', GetIndexedValue(value, 'lpsustain', index, 0), lpNode, t, value, audioNodes);
-      // processAudioParameter('rel', GetIndexedValue(value, 'lprelease', index, 0), lpNode, t, value, audioNodes);
-      // processAudioParameter('fenv', GetIndexedValue(value, 'lpenv', index, 0), lpNode, t, value, audioNodes);
-      // processAudioParameter('fanchor', GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')), lpNode, t, value, audioNodes);
       chain.push(lpNode);
       if (ftype === '24db') {
         chain.push(lpNode);
       }
     } else if (key.startsWith('hcutoff')) {
-      var hpNode = createFilter(
-        ac,
-        'highpass',
-        100,
-        1,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        t,
-        end,
-        undefined,
-      );
+      var hpNode = createFilter(ac, 'highpass', 100, 1, null, null, null, null, null, t, end, null);
       var hresonance = GetIndexedValue(value, 'hresonance', index, sd.getDefaultValue('hresonance'));
       processAudioParameter(hpNode.frequency, val, t, value, audioNodes);
       processAudioParameter(hpNode.Q, hresonance, t, value, audioNodes);
