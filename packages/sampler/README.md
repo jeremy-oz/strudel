@@ -23,10 +23,10 @@ PORT=5555 npx @strudel/sampler # changes port
 
 ## static json
 
-when running with `--json`, you will simply get the json logged back:
+when running with `--json`, will simply generate a strudel.json file and adds it to the current directory:
 
 ```sh
-npx --yes @strudel/sampler --json > strudel.json
+npx --yes @strudel/sampler --json
 ```
 
 this is useful if you want to create a sample pack from the current folder.

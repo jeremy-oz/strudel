@@ -40,7 +40,7 @@ async function getFilesInDirectory(directory) {
   return files;
 }
 
-async function getBanks(directory, flat = false) {
+async function getBanks(directory, flat = false, baseUrl = `http://localhost:5432`) {
   let files = await getFilesInDirectory(directory);
   let banks = {};
   directory = directory.split(sep).join('/');
@@ -54,7 +54,7 @@ async function getBanks(directory, flat = false) {
     banks[bank].push(subDir);
     return subDir;
   });
-  banks._base = `http://localhost:5432`;
+  banks._base = baseUrl;
   return { banks, files };
 }
 
@@ -85,10 +85,25 @@ function getInput(query) {
 
 let directory = getArgValue('--dir') || process.cwd();
 directory = resolve(directory);
+
 if (args.includes('--json')) {
-  const { banks } = await getBanks(directory, getArgValue('--flat'));
+  let hosturl = await getInput('Enter hosted URL: ');
+  const githubregex = /github\.com\/([^/]+)\/([^/]+)/;
+  const githubparams = hosturl.match(githubregex);
+
+  if (githubparams) {
+    const username = githubparams[1];
+    const repo = githubparams[2];
+
+    hosturl = `https://raw.githubusercontent.com/${username}/${repo}/main/`;
+
+    console.log('Reformatted Github URL to: ', hosturl);
+  }
+
+  const { banks } = await getBanks(directory, getArgValue('--flat'), hosturl);
   const json = JSON.stringify(banks);
   const outFile = resolve(directory, 'strudel.json');
+
   if (existsSync(outFile)) {
     const answer = await getInput(`Warning: File already exists at ${outFile}. Overwrite? (y/N): `);
     if (answer.toLowerCase() !== 'y') {
@@ -96,8 +111,10 @@ if (args.includes('--json')) {
       process.exit(0);
     }
   }
+
   writeFileSync(outFile, json, 'utf8');
   console.log(`Wrote json to ${outFile}`);
+  process.exit(0);
 }
 
 console.log(
