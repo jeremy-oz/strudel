@@ -46,27 +46,27 @@ export function getOscillator(t, type, duration, frequency) {
   };
 }
 
-export function modulateParameterWithAdsr(param, type, a, d, s, r, max, min, t, duration) {
-  param.value = min;
-  param.setValueAtTime(min, t);
+export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, offset, t, duration) {
+  param.value = offset;
+  param.setValueAtTime(offset, t);
   if (type.startsWith('exp')) {
     if (s == 0) s = 0.001;
-    if (min == 0) min = 0.001;
-    if (max == 0) max = 0.001;
-    param.exponentialRampToValueAtTime(max + min, t + a);
-    if (d > 0) param.exponentialRampToValueAtTime(max * s + min, t + a + d);
-    param.exponentialRampToValueAtTime(max * s + min, t + a + d);
+    if (offset == 0) offset = 0.001;
+    if (depth == 0) depth = 0.001;
+    param.exponentialRampToValueAtTime(depth + offset, t + a);
+    if (d > 0) param.exponentialRampToValueAtTime(depth * s + offset, t + a + d);
+    param.exponentialRampToValueAtTime(depth * s + offset, t + a + d);
     if (r > 0) {
-      param.exponentialRampToValueAtTime(max * s + min, t + duration - r);
-      param.exponentialRampToValueAtTime(min, t + duration);
+      param.exponentialRampToValueAtTime(depth * s + offset, t + duration - r);
+      param.exponentialRampToValueAtTime(offset, t + duration);
     }
   } else {
-    param.linearRampToValueAtTime(max + min, t + a);
-    if (d > 0) param.linearRampToValueAtTime(max * s + min, t + a + d);
-    param.linearRampToValueAtTime(max * s + min, t + a + d);
+    param.linearRampToValueAtTime(depth + offset, t + a);
+    if (d > 0) param.linearRampToValueAtTime(depth * s + offset, t + a + d);
+    param.linearRampToValueAtTime(depth * s + offset, t + a + d);
     if (r > 0) {
-      param.linearRampToValueAtTime(max * s + min, t + duration - r);
-      param.linearRampToValueAtTime(min, t + duration);
+      param.linearRampToValueAtTime(depth * s + offset, t + duration - r);
+      param.linearRampToValueAtTime(offset, t + duration);
     }
   }
 }
@@ -93,35 +93,33 @@ export function modulateParameterWithNode(param, node, depth, offset, t, audioNo
 
 export function processAudioParameter(param, val, t, value, audioNodes) {
   if (typeof val === 'string') {
-    var dur = value.duration;
-    var v = val.split(',');
+    const dur = value.duration;
+    const v = val.split(',');
     if (v[0].startsWith('lfo')) {
-      var lfotype = v[1];
+      const lfotype = v[1];
       var freq = 0;
       if (v[2].startsWith('n')) {
         var f = v[2].slice(1);
         freq = midiToFreq(parseFloat(f));
       } else freq = parseFloat(v[2]);
-      if (v[0].endsWith('s')) {
-        freq = freq / dur;
-      }
-      var depth = parseFloat(v[3]);
-      var offset = parseFloat(v[4]);
+      const depth = parseFloat(v[3]);
+      const offset = parseFloat(v[4]);
+      if (v[5] >= 0.5) freq = freq / dur;
       modulateParameterWithLfo(param, lfotype, freq, depth, offset, t, dur, audioNodes);
     } else if (v[0].startsWith('adsr')) {
-      var adsrtype = v[1];
+      const adsrtype = v[1];
       var a = parseFloat(v[2]);
       var d = parseFloat(v[3]);
-      var s = parseFloat(v[4]);
+      const s = parseFloat(v[4]);
       var r = parseFloat(v[5]);
-      var max = parseFloat(v[6]);
-      var min = parseFloat(v[7]);
-      if (v[0].endsWith('s')) {
+      const depth = parseFloat(v[6]);
+      const offset = parseFloat(v[7]);
+      if (v[8] >= 0.5) {
         a = a * dur;
         d = d * dur;
         r = r * dur;
       }
-      modulateParameterWithAdsr(param, adsrtype, a, d, s, r, max, min, t, dur);
+      modulateParameterWithAdsr(param, adsrtype, a, d, s, r, depth, offset, t, dur);
     } else if (v[0].startsWith('bus')) {
       let busId = parseInt(v[1]);
       if (audioBusses[busId] !== undefined) {
@@ -252,6 +250,8 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     source?.stop?.(endTime);
     activeSoundSources.delete(chainID);
   }
+
+  console.log(value);
 
   let audioNodes = [];
 

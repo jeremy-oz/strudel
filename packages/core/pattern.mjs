@@ -3652,19 +3652,31 @@ export const nmodparse = register('nmodparse', (val, pat) => {
   return pat.set(val.toString().replaceAll(':', ',').toLowerCase());
 });
 
-export function nlfo(type = 'sine', frequency = 100, depth = 2, offset = 1) {
+export function nlfo(type = 'sine', frequency = 4, depth = 2, offset = 1, sync = 0) {
   type = reify(type);
   frequency = reify(frequency);
   depth = reify(depth);
   offset = reify(offset);
+  sync = reify(sync);
   return type.innerBind((t) =>
     frequency.innerBind((f) =>
-      depth.innerBind((de) => offset.innerBind((of) => pure(['lfo', t, f, de, of].join(',')))),
+      depth.innerBind((de) =>
+        offset.innerBind((of) => sync.innerBind((sy) => pure(['lfo', t, f, de, of, sy].join(',')))),
+      ),
     ),
   );
 }
 
-export function nadsr(type = 'exp', attack = 0, decay = 0.25, sustain = 0, release = 0, depth = 1, offset = 0) {
+export function nadsr(
+  type = 'exp',
+  attack = 0,
+  decay = 0.25,
+  sustain = 0,
+  release = 0,
+  depth = 1,
+  offset = 0,
+  sync = 0,
+) {
   type = reify(type);
   attack = reify(attack);
   decay = reify(decay);
@@ -3672,12 +3684,15 @@ export function nadsr(type = 'exp', attack = 0, decay = 0.25, sustain = 0, relea
   release = reify(release);
   depth = reify(depth);
   offset = reify(offset);
+  sync = reify(sync);
   return type.innerBind((t) =>
     attack.innerBind((a) =>
       decay.innerBind((d) =>
         sustain.innerBind((s) =>
           release.innerBind((r) =>
-            depth.innerBind((de) => offset.innerBind((of) => pure(['adsr', t, a, d, s, r, de, of].join(',')))),
+            depth.innerBind((de) =>
+              offset.innerBind((of) => sync.innerBind((sy) => pure(['adsr', t, a, d, s, r, de, of, sy].join(',')))),
+            ),
           ),
         ),
       ),
