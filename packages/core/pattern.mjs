@@ -3699,3 +3699,17 @@ export function nadsr(
     ),
   );
 }
+
+export function nbus(id, depth = 2, offset = 1) {
+  id = reify(id);
+  depth = reify(depth);
+  offset = reify(offset);
+  return id.innerBind((i) => depth.innerBind((de) => offset.innerBind((of) => pure(['bus', i, de, of].join(',')))));
+}
+
+export function norb(id, depth = 2, offset = 1) {
+  id = reify(id);
+  depth = reify(depth);
+  offset = reify(offset);
+  return id.innerBind((i) => depth.innerBind((de) => offset.innerBind((of) => pure(['orb', i, de, of].join(',')))));
+}
