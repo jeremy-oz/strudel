@@ -213,6 +213,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     fft = sd.getDefaultValue('fft'), // fftSize 0 - 10
     bus,
     busgain = 1,
+    cut,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
@@ -264,6 +265,16 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     value.s = s;
   }
 
+  if (cut !== undefined) {
+    activeSoundSources.forEach((ch, id) => {
+      if (ch.cut !== undefined && ch.cut === cut) {
+        ch?.node?.gain?.setValueAtTime(0, t);
+        ch?.stop?.(t);
+        activeSoundSources.delete(id);
+      }
+    });
+  }
+
   // get source AudioNode
   let sourceNode;
   if (source) {
@@ -277,6 +288,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     const soundHandle = await onTrigger(t, value, onEnded, cps);
 
     if (soundHandle) {
+      if (value.cut !== undefined) soundHandle.cut = value.cut;
       sourceNode = soundHandle.node;
       activeSoundSources.set(chainID, soundHandle);
     }
