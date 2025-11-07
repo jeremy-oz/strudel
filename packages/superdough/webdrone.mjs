@@ -388,16 +388,41 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
         chain.push(lpNode);
       }
     } else if (key.startsWith('hcutoff')) {
-      var hpNode = createFilter(ac, 'highpass', 100, 1, null, null, null, null, null, t, end, null);
+      var hpNode;
+      if (typeof val === 'string') {
+        hpNode = createFilter(
+          ac,
+          'highpass',
+          100,
+          1,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          t,
+          end,
+          undefined,
+        );
+        processAudioParameter(hpNode.frequency, val, t, value, audioNodes);
+      } else {
+        hpNode = createFilter(
+          ac,
+          'highpass',
+          val,
+          1,
+          GetIndexedValue(value, 'hpattack', index, 0),
+          GetIndexedValue(value, 'hpdecay', index, 0),
+          GetIndexedValue(value, 'hpsustain', index, 0),
+          GetIndexedValue(value, 'hprelease', index, 0),
+          GetIndexedValue(value, 'hpenv', index, 0),
+          t,
+          end,
+          GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
+        );
+      }
       var hresonance = GetIndexedValue(value, 'hresonance', index, sd.getDefaultValue('hresonance'));
-      processAudioParameter(hpNode.frequency, val, t, value, audioNodes);
       processAudioParameter(hpNode.Q, hresonance, t, value, audioNodes);
-      // GetIndexedValue(value, 'hpattack', index, 0),
-      // GetIndexedValue(value, 'hpdecay', index, 0),
-      // GetIndexedValue(value, 'hpsustain', index, 0),
-      // GetIndexedValue(value, 'hprelease', index, 0),
-      // GetIndexedValue(value, 'hpenv', index, 0),
-      // GetIndexedValue(value, 'fanchor', index, sd.getDefaultValue('fanchor')),
       chain.push(hpNode);
       if (ftype === '24db') {
         chain.push(hpNode);
