@@ -95,6 +95,10 @@ export async function oscTrigger(hap, currentTime, cps = 1, targetTime) {
       delete controls[k];
     }
   }
+  if ('clip' in controls) {
+    controls['legato'] = controls['clip'];
+    delete controls['clip'];
+  }
   if (!isNaN(controls.note)) {
     controls.note -= 60;
   }

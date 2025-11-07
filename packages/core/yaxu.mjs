@@ -233,6 +233,7 @@ export const yaxmidi = function () {
             window.onnote(noteNumber, velocity);
           }
       }
+      console.log('unhandled note: ', noteNumber);
     }
   };
   const cc = function (ccn, ccv) {
@@ -335,6 +336,20 @@ export const growRepeat = register(
   true,
   false,
   (x) => x.stepJoin(),
+);
+
+const d = register('d', (pat) => pat.fshift(293.665));
+
+export const morphs = register(
+  'morphs',
+  (from, to, pat) =>
+    pat
+      .color('white')
+      .struct(morph(from, to, open.slow(8)))
+      .withHap((hap) =>
+        hap.whole.begin.cyclePos() == 0 ? hap.withValue((v) => ({ ...v, n: 1, color: 'yellow' })) : hap,
+      ),
+  false,
 );
 
 yaxmidi();
