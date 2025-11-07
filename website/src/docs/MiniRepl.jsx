@@ -25,6 +25,8 @@ export function MiniRepl({
   onTrigger,
   punchcard,
   punchcardLabels = true,
+  cyclewheel,
+  cyclewheelLabels = true,
   claviature,
   claviatureLabels,
   maxHeight,
@@ -34,12 +36,15 @@ export function MiniRepl({
 }) {
   const code = tunes ? tunes[0] : tune;
   const id = useMemo(() => s4(), []);
-  const shouldShowCanvas = !!punchcard;
+  const shouldShowCanvas = !!punchcard || !!cyclewheel;
   const canvasId = shouldShowCanvas ? useMemo(() => `canvas-${id}`, [id]) : null;
-  autodraw = !!punchcard || !!claviature || !!autodraw;
-  drawTime = (drawTime ?? punchcard) ? [0, 4] : [-2, 2];
+  autodraw = !!punchcard || !!cyclewheel || !!claviature || !!autodraw;
+  drawTime = (drawTime ?? punchcard ?? cyclewheel) ? [0, 4] : [-2, 2];
   if (claviature) {
     drawTime = [0, 0];
+  }
+  if (cyclewheel) {
+    drawTime = [0, 1]; // Only show one cycle for cyclewheel
   }
   const [activeNotes, setActiveNotes] = useState([]);
 
@@ -72,6 +77,9 @@ export function MiniRepl({
         }
         if (punchcard) {
           pat = pat.punchcard({ labels: !!punchcardLabels });
+        }
+        if (cyclewheel) {
+          pat = pat.cyclewheel({ showLabels: !!cyclewheelLabels });
         }
         return pat;
       },
