@@ -1,0 +1,100 @@
+---
+title: 'Cycle Wheel Visualization'
+layout: '../../layouts/MainLayout.astro'
+---
+
+import { MiniRepl } from '../../docs/MiniRepl';
+
+# Cycle Wheel Visualization
+
+The **cyclewheel** visualization displays your patterns as a circular wheel, making it easy to see how events are distributed within a cycle.
+
+## Basic Usage
+
+Add `.cyclewheel()` to any pattern:
+
+<MiniRepl
+  client:idle
+  cyclewheel={true}
+  canvasHeight={400}
+  tune={`s("bd hh sd hh")`}
+/>
+
+## How it works
+
+The cycle wheel shows:
+- **Colored sections** for each event in the cycle
+- **Section size** proportional to event duration
+- **Rotating ray** showing current playback position
+- **Labels** displaying event content (optional)
+
+## Examples
+
+### Simple Rhythm
+
+<MiniRepl
+  client:idle
+  cyclewheel={true}
+  cyclewheelLabels={true}
+  canvasHeight={400}
+  tune={`s("bd hh*3 sd hh")`}
+/>
+
+### Euclidean Rhythm
+
+<MiniRepl
+  client:idle
+  cyclewheel={true}
+  canvasHeight={400}
+  tune={`s("bd(3,8) sd(5,8)")`}
+/>
+
+### With Notes
+
+<MiniRepl
+  client:idle
+  cyclewheel={true}
+  canvasHeight={400}
+  tune={`note("c2 [e2 g2]*2 a2")
+.s("sawtooth")
+.lpf(800)`}
+/>
+
+## Options
+
+You can customize the visualization:
+
+```javascript
+s("bd hh sd").cyclewheel({
+  radiusRatio: 0.8,          // Wheel size (0-1)
+  innerRatio: 0.3,           // Inner circle size (0-1)
+  showLabels: true,          // Show event labels
+  showPlayhead: true,        // Show rotating ray
+  backgroundColor: 'transparent',
+  playheadColor: '#ffffff',
+  centerColor: '#1a1a1a',
+  borderColor: '#333',
+  borderWidth: 2
+})
+```
+
+## Alias
+
+You can also use `circleview()` as an alias:
+
+```javascript
+s("bd hh sd hh").circleview()
+```
+
+## Educational Use
+
+The cycle wheel is particularly useful for:
+- **Teaching**: Helps beginners understand cycle structure visually
+- **Pattern exploration**: Quickly see how different operators affect timing
+- **Live coding**: Visual feedback during performances
+
+## See Also
+
+- [pianoroll](/learn/pianoroll) - Scrolling timeline visualization
+- [spiral](/learn/spiral) - Spiral pattern visualization
+- [Cycles](/learn/cycles) - Understanding Strudel's time system
