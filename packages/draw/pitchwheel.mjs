@@ -132,13 +132,14 @@ export function pitchwheel({
  */
 Pattern.prototype.pitchwheel = function (options = {}) {
   let { ctx = getDrawContext(), id = 1 } = options;
-  return this.tag(id).onPaint((_, time, haps) =>
+  const painter = (_, time, haps) =>
     pitchwheel({
       ...options,
       time,
       ctx,
       haps: haps.filter((hap) => hap.isActive(time)),
       id,
-    }),
-  );
+    });
+  painter.vizType = 'pitchwheel';
+  return this.tag(id).onPaint(painter);
 };

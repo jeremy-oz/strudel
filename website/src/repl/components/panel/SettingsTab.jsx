@@ -113,6 +113,7 @@ export function SettingsTab({ started }) {
     isTabIndentationEnabled,
     isMultiCursorEnabled,
     patternAutoStart,
+    isCockpitMode,
   } = useSettings();
   const shouldAlwaysSync = isUdels();
   const canChangeAudioDevice = AudioContext.prototype.setSinkId != null;
@@ -211,13 +212,22 @@ export function SettingsTab({ started }) {
           items={{ codemirror: 'Codemirror', vim: 'Vim', emacs: 'Emacs', vscode: 'VSCode' }}
         ></ButtonGroup>
       </FormItem>
-      <FormItem label="Panel Position">
-        <ButtonGroup
-          value={panelPosition}
-          onChange={(value) => settingsMap.setKey('panelPosition', value)}
-          items={{ bottom: 'Bottom', right: 'Right' }}
-        ></ButtonGroup>
+      <FormItem label="Cockpit Mode (split screen with visualizations)">
+        <Checkbox
+          label="Enable Cockpit Mode"
+          onChange={(cbEvent) => settingsMap.setKey('isCockpitMode', cbEvent.target.checked)}
+          value={isCockpitMode}
+        />
       </FormItem>
+      {!isCockpitMode && (
+        <FormItem label="Panel Position">
+          <ButtonGroup
+            value={panelPosition}
+            onChange={(value) => settingsMap.setKey('panelPosition', value)}
+            items={{ bottom: 'Bottom', right: 'Right' }}
+          ></ButtonGroup>
+        </FormItem>
+      )}
       <FormItem label="Open Panel on:                       ">
         <ButtonGroup
           value={togglePanelTrigger}

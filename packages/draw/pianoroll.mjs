@@ -82,22 +82,18 @@ Pattern.prototype.pianoroll = function (options = {}) {
   let from = -cycles * playhead;
   let to = cycles * (1 - playhead);
   const inFrame = (hap, t) => (!hideNegative || hap.whole.begin >= 0) && hap.isWithinTime(t + from, t + to);
-  this.draw(
-    (haps, time) => {
-      __pianoroll({
-        ...options,
-        time,
-        ctx,
-        haps: haps.filter((hap) => inFrame(hap, time)),
-      });
-    },
-    {
-      lookbehind: from - overscan,
-      lookahead: to + overscan,
-      id,
-    },
-  );
-  return this;
+
+  const painter = (paintCtx, time, haps) => {
+    __pianoroll({
+      ...options,
+      time,
+      ctx: paintCtx,
+      haps: haps.filter((hap) => inFrame(hap, time)),
+    });
+  };
+  painter.vizType = 'pianoroll';
+
+  return this.onPaint(painter);
 };
 
 export function pianoroll(arg) {
@@ -285,10 +281,12 @@ export function getDrawOptions(drawTime, options = {}) {
   return { fold: 1, ...options, cycles, playhead };
 }
 
-export const getPunchcardPainter =
-  (options = {}) =>
-  (ctx, time, haps, drawTime) =>
+export const getPunchcardPainter = (options = {}) => {
+  const painter = (ctx, time, haps, drawTime) =>
     __pianoroll({ ctx, time, haps, ...getDrawOptions(drawTime, options) });
+  painter.vizType = 'punchcard';
+  return painter;
+};
 
 Pattern.prototype.punchcard = function (options) {
   return this.onPaint(getPunchcardPainter(options));

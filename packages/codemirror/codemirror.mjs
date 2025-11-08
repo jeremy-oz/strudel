@@ -276,7 +276,35 @@ export class StrudelMirror {
     document.addEventListener('repl-toggle-comment', this.onToggleComment);
   }
   draw(haps, time, painters) {
-    painters?.forEach((painter) => painter(this.drawContext, time, haps, this.drawTime));
+    // Check if cockpit mode is enabled and cockpit canvases are available
+    const isCockpitMode = this.cockpitCanvases && Object.keys(this.cockpitCanvases).length > 0;
+
+    if (isCockpitMode) {
+      // Hide the main background canvas in cockpit mode
+      if (this.drawContext?.canvas) {
+        this.drawContext.canvas.style.display = 'none';
+      }
+
+      // Cockpit mode: route each painter to its corresponding canvas
+      painters?.forEach((painter) => {
+        const vizType = painter.vizType;
+        if (vizType && this.cockpitCanvases[vizType]) {
+          const canvas = this.cockpitCanvases[vizType];
+          const ctx = canvas.cockpitContext || canvas.getContext('2d', { willReadFrequently: true });
+          if (!canvas.cockpitContext) {
+            canvas.cockpitContext = ctx;
+          }
+          painter(ctx, time, haps, this.drawTime);
+        }
+        // Note: In cockpit mode, we don't draw to the default canvas at all
+      });
+    } else {
+      // Normal mode: show the main canvas and use it for all painters
+      if (this.drawContext?.canvas) {
+        this.drawContext.canvas.style.display = '';
+      }
+      painters?.forEach((painter) => painter(this.drawContext, time, haps, this.drawTime));
+    }
   }
   async drawFirstFrame() {
     if (!this.onDraw) {

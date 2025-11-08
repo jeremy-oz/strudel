@@ -50,6 +50,7 @@ export const defaultSettings = {
   isCSSAnimationDisabled: false,
   maxPolyphony: 128,
   multiChannelOrbits: false,
+  isCockpitMode: false,
 };
 
 let search = null;
@@ -96,6 +97,7 @@ export function useSettings() {
     isPanelOpen: parseBoolean(state.isPanelOpen),
     userPatterns: userPatterns,
     multiChannelOrbits: parseBoolean(state.multiChannelOrbits),
+    isCockpitMode: parseBoolean(state.isCockpitMode),
     patternAutoStart: isUdels()
       ? false
       : state.patternAutoStart === undefined
@@ -109,6 +111,7 @@ export const setPanelPinned = (bool) => settingsMap.setKey('isPanelPinned', bool
 export const setIsPanelOpened = (bool) => settingsMap.setKey('isPanelOpen', bool);
 
 export const setIsZen = (active) => settingsMap.setKey('isZen', !!active);
+export const setIsCockpitMode = (active) => settingsMap.setKey('isCockpitMode', !!active);
 
 const patternSetting = (key) =>
   register(key, (value, pat) =>

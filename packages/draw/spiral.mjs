@@ -153,5 +153,7 @@ function drawSpiral(options) {
  * ._spiral({ steady: .96 })
  */
 Pattern.prototype.spiral = function (options = {}) {
-  return this.onPaint((ctx, time, haps, drawTime) => drawSpiral({ ctx, time, haps, drawTime, ...options }));
+  const painter = (ctx, time, haps, drawTime) => drawSpiral({ ctx, time, haps, drawTime, ...options });
+  painter.vizType = 'spiral';
+  return this.onPaint(painter);
 };
