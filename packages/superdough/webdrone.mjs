@@ -1,6 +1,3 @@
-import { Pattern } from '../core';
-import { registerControl } from '../core';
-import { setWebdroneActive } from '../core';
 import './superdough.mjs';
 import './feedbackdelay.mjs';
 import './reverb.mjs';
@@ -16,11 +13,6 @@ import * as sd from './superdough.mjs';
 let audioBusses = new Object();
 let maxPolyphony = sd.DEFAULT_MAX_POLYPHONY;
 let activeSoundSources = new Map();
-
-// controls
-
-export const { bus } = registerControl('bus');
-export const { busgain, bgain } = registerControl('busgain', 'bgain');
 
 // Utility Functions
 
@@ -141,13 +133,6 @@ export function processAudioParameter(param, val, t, value, audioNodes) {
 
 // Engine
 
-Pattern.prototype.webdrone = function () {
-  setWebdroneActive(true);
-  return this.onTrigger((hap, __, cps, begin) => {
-    webdroneAudio(hap.value, begin, hap.duration / cps, cps, hap.whole?.begin.valueOf());
-  }, true);
-};
-
 export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
   const ac = getAudioContext();
   const audioController = sd.getSuperdoughAudioController();
@@ -252,7 +237,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     activeSoundSources.delete(chainID);
   }
 
-  console.log(value);
+  // console.log(value);
 
   let audioNodes = [];
 

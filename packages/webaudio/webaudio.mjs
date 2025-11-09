@@ -10,6 +10,7 @@ import './supradough.mjs';
 import { workletUrl } from 'supradough';
 import 'superdough/webdrone.mjs';
 import { webdroneAudio } from 'superdough/webdrone.mjs';
+import { setWebdroneActive } from '@strudel/core';
 
 registerWorklet(workletUrl);
 
@@ -43,4 +44,11 @@ export function webaudioRepl(options = {}) {
 
 Pattern.prototype.dough = function () {
   return this.onTrigger(doughTrigger, 1);
+};
+
+Pattern.prototype.webdrone = function () {
+  setWebdroneActive(true);
+  return this.onTrigger((hap, __, cps, begin) => {
+    webdroneAudio(hap.value, begin, hap.duration / cps, cps, hap.whole?.begin.valueOf());
+  }, true);
 };
