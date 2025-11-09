@@ -51,6 +51,7 @@ export const defaultSettings = {
   maxPolyphony: 128,
   multiChannelOrbits: false,
   isCockpitMode: false,
+  isCockpitPopout: false,
 };
 
 let search = null;
@@ -98,6 +99,7 @@ export function useSettings() {
     userPatterns: userPatterns,
     multiChannelOrbits: parseBoolean(state.multiChannelOrbits),
     isCockpitMode: parseBoolean(state.isCockpitMode),
+    isCockpitPopout: parseBoolean(state.isCockpitPopout),
     patternAutoStart: isUdels()
       ? false
       : state.patternAutoStart === undefined

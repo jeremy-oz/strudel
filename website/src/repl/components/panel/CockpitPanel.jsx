@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
  * CockpitPanel - A visualization dashboard that displays multiple canvas-based visualizations
  * in a grid layout. Each visualization type (cyclewheel, pianoroll, spiral, etc.) gets its own canvas.
  */
-export function CockpitPanel({ context }) {
+export function CockpitPanel({ context, isPopout = false }) {
   const canvasRefs = useRef({});
   const containerRef = useRef(null);
   const [visualizations, setVisualizations] = useState([]);
@@ -83,7 +83,7 @@ export function CockpitPanel({ context }) {
           <div className="text-6xl mb-4">🎛️</div>
           <h3 className="text-xl font-bold mb-2">Cockpit Mode</h3>
           <p className="text-sm">
-            Ajoutez des visualisations à votre code pour les voir apparaître ici :
+            Add visualizations to your code to see them appear here:
           </p>
           <ul className="text-sm mt-4 space-y-1 text-left max-w-md mx-auto">
             <li className="font-mono text-blue-400">.cyclewheel()</li>
@@ -96,10 +96,15 @@ export function CockpitPanel({ context }) {
     );
   }
 
+  // Adjust styling based on whether we're in a popup or in-panel
+  const containerClassName = isPopout
+    ? "w-screen h-screen bg-background p-4 overflow-auto"
+    : "h-full w-full p-4 overflow-auto";
+
   return (
     <div
       ref={containerRef}
-      className="h-full min-w-[min(600px,80vw)] max-w-[min(600px,80vw)] bg-background border-l border-lineHighlight p-4 overflow-auto"
+      className={containerClassName}
       style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',

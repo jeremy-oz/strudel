@@ -114,6 +114,7 @@ export function SettingsTab({ started }) {
     isMultiCursorEnabled,
     patternAutoStart,
     isCockpitMode,
+    isCockpitPopout,
   } = useSettings();
   const shouldAlwaysSync = isUdels();
   const canChangeAudioDevice = AudioContext.prototype.setSinkId != null;
@@ -219,6 +220,15 @@ export function SettingsTab({ started }) {
           value={isCockpitMode}
         />
       </FormItem>
+      {isCockpitMode && (
+        <FormItem label="Cockpit in Separate Window">
+          <Checkbox
+            label="Open cockpit in a separate window (for multi-screen setup)"
+            onChange={(cbEvent) => settingsMap.setKey('isCockpitPopout', cbEvent.target.checked)}
+            value={isCockpitPopout}
+          />
+        </FormItem>
+      )}
       {!isCockpitMode && (
         <FormItem label="Panel Position">
           <ButtonGroup

@@ -8,6 +8,8 @@ import { SoundsTab } from './SoundsTab';
 import { useLogger } from '../useLogger';
 import { WelcomeTab } from './WelcomeTab';
 import { PatternsTab } from './PatternsTab';
+import { CockpitPanel } from './CockpitPanel';
+import { CockpitPopout } from './CockpitPopout';
 import { ChevronLeftIcon, XMarkIcon } from '@heroicons/react/16/solid';
 
 const TAURI = typeof window !== 'undefined' && window.__TAURI__;
@@ -75,16 +77,22 @@ export function VerticalPanel({ context }) {
   );
 }
 
-const tabNames = {
-  welcome: 'intro',
-  patterns: 'patterns',
-  sounds: 'sounds',
-  reference: 'reference',
-  console: 'console',
-  settings: 'settings',
-};
-if (TAURI) {
-  tabNames.files = 'files';
+function getTabNames(isCockpitMode) {
+  const tabs = {
+    welcome: 'intro',
+    patterns: 'patterns',
+    sounds: 'sounds',
+    reference: 'reference',
+    console: 'console',
+    settings: 'settings',
+  };
+  if (TAURI) {
+    tabs.files = 'files';
+  }
+  if (isCockpitMode) {
+    tabs.cockpit = 'cockpit';
+  }
+  return tabs;
 }
 
 function PanelNav({ children, className, settings, ...props }) {
@@ -116,6 +124,9 @@ function PanelNav({ children, className, settings, ...props }) {
 }
 
 function PanelContent({ context, tab }) {
+  const { isCockpitMode, isCockpitPopout } = useSettings();
+  const tabNames = getTabNames(isCockpitMode);
+
   useLogger();
   switch (tab) {
     case tabNames.patterns:
@@ -130,6 +141,8 @@ function PanelContent({ context, tab }) {
       return <SettingsTab started={context.started} />;
     case tabNames.files:
       return <FilesTab />;
+    case tabNames.cockpit:
+      return isCockpitPopout ? <CockpitPopout context={context} /> : <CockpitPanel context={context} />;
     default:
       return <WelcomeTab context={context} />;
   }
@@ -151,6 +164,9 @@ function PanelTab({ label, isSelected, onClick }) {
   );
 }
 function Tabs({ setTab, tab, className }) {
+  const { isCockpitMode } = useSettings();
+  const tabNames = getTabNames(isCockpitMode);
+
   return (
     <div className={cx('flex select-none max-w-full overflow-auto pb-2', className)}>
       {Object.keys(tabNames).map((key) => {
