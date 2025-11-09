@@ -5,16 +5,16 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import * as strudel from '@strudel/core';
-import { superdough, getAudioContext, setLogger, doughTrigger, registerWorklet } from 'superdough';
-import './supradough.mjs';
-import { workletUrl } from 'supradough';
-import 'superdough/webdrone.mjs';
-import { webdroneAudio } from 'superdough/webdrone.mjs';
+import { superdough, getAudioContext, setLogger, doughTrigger } from 'superdough';
+const { Pattern, logger, repl } = strudel;
+
+// import './supradough.mjs';
+// import { workletUrl } from 'supradough';
+
+import { webdroneAudio } from './webdrone.mjs';
 import { setWebdroneActive } from '@strudel/core';
 
-registerWorklet(workletUrl);
-
-const { Pattern, logger, repl } = strudel;
+// registerWorklet(workletUrl);
 
 setLogger(logger);
 
@@ -29,10 +29,6 @@ export const webaudioOutput = (hap, _deadline, hapDuration, cps, t) => {
   return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
 };
 
-export const webdroneOutput = (hap, _deadline, hapDuration, cps, t) => {
-  return webdroneAudio(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
-};
-
 export function webaudioRepl(options = {}) {
   options = {
     getTime: () => getAudioContext().currentTime,
@@ -44,6 +40,10 @@ export function webaudioRepl(options = {}) {
 
 Pattern.prototype.dough = function () {
   return this.onTrigger(doughTrigger, 1);
+};
+
+export const webdroneOutput = (hap, _deadline, hapDuration, cps, t) => {
+  return webdroneAudio(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
 };
 
 Pattern.prototype.webdrone = function () {
