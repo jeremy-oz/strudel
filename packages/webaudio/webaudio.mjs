@@ -5,16 +5,16 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import * as strudel from '@strudel/core';
-import { superdough, getAudioContext, setLogger, doughTrigger } from 'superdough';
+import { superdough, getAudioContext, setLogger, doughTrigger, registerWorklet } from 'superdough';
 const { Pattern, logger, repl } = strudel;
 
-// import './supradough.mjs';
-// import { workletUrl } from 'supradough';
+import './supradough.mjs';
+import { workletUrl } from 'supradough';
 
 import { webdroneAudio } from './webdrone.mjs';
 import { setWebdroneActive } from '@strudel/core';
 
-// registerWorklet(workletUrl);
+registerWorklet(workletUrl);
 
 setLogger(logger);
 
