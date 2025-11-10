@@ -2587,6 +2587,7 @@ export const scrub = register(
 
 // Webdrone
 
+export const { nmod } = registerControl('nmod');
 export const { bus } = registerControl('bus');
 export const { busgain, bgain } = registerControl('busgain', 'bgain');
 

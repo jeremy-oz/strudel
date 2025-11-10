@@ -16,17 +16,20 @@ export function unionWithObj(a, b, func) {
   }
 
   if (webdroneActive) {
-    // Duplicate Similar Keys
-    let entries = Object.entries(b);
-    for (let i = 0; i < entries.length; i++) {
-      let keys = Object.keys(a);
-      let obj = entries[i];
-      if (keys.includes(obj[0])) {
-        for (var iter = 2; i < 1000; iter++) {
-          var rename = obj[0] + '_' + iter;
-          if (!keys.includes(rename)) {
-            b[rename] = b[obj[0]];
-            delete b[obj[0]];
+    let key = Object.keys(a);
+    let obj = Object.keys(b)[0];
+
+    if (obj === 'nmod') {
+      let rename = obj + ':' + key[key.length - 1];
+      b[rename] = b[obj];
+      delete b[obj];
+    } else {
+      if (key.includes(obj)) {
+        for (let iteration = 2; iteration < 1000; iteration++) {
+          let rename = obj + '_' + iteration;
+          if (!key.includes(rename)) {
+            b[rename] = b[obj];
+            delete b[obj];
             break;
           }
         }

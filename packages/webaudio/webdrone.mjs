@@ -10,7 +10,7 @@ import { getSound } from 'superdough';
 import { getFilterType } from 'superdough';
 import { getAnalyserById } from 'superdough';
 import { SuperdoughAudioController } from 'superdough';
-import { midiToFreq, nanFallback, cycleToSeconds } from 'superdough/util.mjs';
+import { midiToFreq, nanFallback, cycleToSeconds, pickAndRename } from 'superdough/util.mjs';
 
 let audioBusses = {};
 let maxPolyphony = DEFAULT_MAX_POLYPHONY;
@@ -78,9 +78,8 @@ export function getOscillator(t, type, frequency) {
   };
 }
 
-export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, offset, t, duration) {
-  param.value = offset;
-  param.setValueAtTime(offset, t);
+export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, t, duration) {
+  let offset = param.value;
   if (type.startsWith('exp')) {
     if (s == 0) s = 0.001;
     if (offset == 0) offset = 0.001;
@@ -103,9 +102,7 @@ export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, offset
   }
 }
 
-export function modulateParameterWithLfo(param, type, freq, depth, offset, t, audioNodes) {
-  param.value = offset;
-  param.setValueAtTime(offset, t);
+export function modulateParameterWithLfo(param, type, freq, depth, t, audioNodes) {
   var lfo = getOscillator(t, type, freq);
   var lfoGain = gainNode(depth);
   lfo.node.connect(lfoGain);
@@ -114,17 +111,16 @@ export function modulateParameterWithLfo(param, type, freq, depth, offset, t, au
   audioNodes.push(lfoGain);
 }
 
-export function modulateParameterWithNode(param, node, depth, offset, t, audioNodes) {
-  param.value = offset;
-  param.setValueAtTime(offset, t);
+export function modulateParameterWithNode(param, node, depth, t, audioNodes) {
   var nodeGain = gainNode(depth);
   node.connect(nodeGain);
   nodeGain.connect(param);
   audioNodes.push(nodeGain);
 }
 
-export function processAudioParameter(param, val, t, value, audioNodes) {
-  if (typeof val === 'string') {
+export function processModulation(key, param, t, value, audioNodes) {
+  let val = value['nmod:' + key];
+  if (val !== undefined) {
     const dur = value.duration;
     const v = val.split(',');
     if (v[0].startsWith('lfo')) {
@@ -135,9 +131,8 @@ export function processAudioParameter(param, val, t, value, audioNodes) {
         freq = midiToFreq(parseFloat(f));
       } else freq = parseFloat(v[2]);
       const depth = parseFloat(v[3]);
-      const offset = parseFloat(v[4]);
-      if (v[5] >= 0.5) freq = freq / dur;
-      modulateParameterWithLfo(param, lfotype, freq, depth, offset, t, audioNodes);
+      if (v[4] >= 0.5) freq = freq / dur;
+      modulateParameterWithLfo(param, lfotype, freq, depth, t, audioNodes);
     } else if (v[0].startsWith('adsr')) {
       const adsrtype = v[1];
       var a = parseFloat(v[2]);
@@ -145,30 +140,27 @@ export function processAudioParameter(param, val, t, value, audioNodes) {
       const s = parseFloat(v[4]);
       var r = parseFloat(v[5]);
       const depth = parseFloat(v[6]);
-      const offset = parseFloat(v[7]);
-      if (v[8] >= 0.5) {
+      if (v[7] >= 0.5) {
         a = a * dur;
         d = d * dur;
         r = r * dur;
       }
-      modulateParameterWithAdsr(param, adsrtype, a, d, s, r, depth, offset, t, dur);
+      modulateParameterWithAdsr(param, adsrtype, a, d, s, r, depth, t, dur);
     } else if (v[0].startsWith('bus')) {
       let busId = parseInt(v[1]);
       if (audioBusses[busId] !== undefined) {
         let depth = v[2];
-        let offset = v[3];
-        modulateParameterWithNode(param, audioBusses[busId], depth, offset, t, audioNodes);
+        modulateParameterWithNode(param, audioBusses[busId], depth, t, audioNodes);
       } else console.warn('Audio bus ' + busId + ' is undefined.');
     } else if (v[0].startsWith('orb')) {
       const audioController = getSuperdoughAudioController();
       let orbitId = parseInt(v[1]);
       if (audioController.nodes[orbitId] !== undefined) {
         let depth = v[2];
-        let offset = v[3];
-        modulateParameterWithNode(param, audioController.nodes[orbitId].output, depth, offset, t, audioNodes);
+        modulateParameterWithNode(param, audioController.nodes[orbitId].output, depth, t, audioNodes);
       } else console.warn('Orbit ' + orbitId + ' is undefined.');
     }
-  } else param.value = val;
+  }
 }
 
 // Engine
@@ -277,7 +269,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     activeSoundSources.delete(chainID);
   }
 
-  // console.log(value);
+  console.log(value);
 
   let audioNodes = [];
 
@@ -366,131 +358,98 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
   for (const [key, val] of Object.entries(value)) {
     var index = '';
     if (key.includes('_')) index = '_' + key.split('_')[1];
-
     if (key.startsWith('gain')) {
-      var gNode = gainNode(0);
-      processAudioParameter(gNode.gain, val, t, value, audioNodes);
+      var gNode = gainNode(val);
+      processModulation(key, gNode.gain, t, value, audioNodes);
       chain.push(gNode);
     } else if (key.startsWith('cutoff')) {
-      var lpNode;
-      if (typeof val === 'string') {
-        lpNode = createFilter(
-          ac,
-          'lowpass',
-          100,
-          1,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          t,
-          end,
-          undefined,
-          ftype,
-          drive,
-        );
-        processAudioParameter(lpNode.frequency, val, t, value, audioNodes);
-      } else {
-        lpNode = createFilter(
-          ac,
-          'lowpass',
-          val,
-          1,
-          GetIndexedValue(value, 'lpattack', index, 0),
-          GetIndexedValue(value, 'lpdecay', index, 0),
-          GetIndexedValue(value, 'lpsustain', index, 0),
-          GetIndexedValue(value, 'lprelease', index, 0),
-          GetIndexedValue(value, 'lpenv', index, 0),
-          t,
-          end,
-          GetIndexedValue(value, 'fanchor', index, getDefaultValue('fanchor')),
-          ftype,
-          drive,
-        );
-      }
-      var resonance = GetIndexedValue(value, 'resonance', index, getDefaultValue('resonance'));
-      processAudioParameter(lpNode.Q, resonance, t, value, audioNodes);
-      chain.push(lpNode);
-      if (ftype === '24db') {
-        chain.push(lpNode);
-      }
+      const lpParams = {};
+      lpParams.frequency = val;
+      lpParams.q = GetIndexedValue(value, 'resonance', index, undefined);
+      lpParams.attack = GetIndexedValue(value, 'lpattack', index, undefined);
+      lpParams.decay = GetIndexedValue(value, 'lpdecay', index, undefined);
+      lpParams.sustain = GetIndexedValue(value, 'lpsustain', index, undefined);
+      lpParams.release = GetIndexedValue(value, 'lprelease', index, undefined);
+      lpParams.env = GetIndexedValue(value, 'lpenv', index, undefined);
+      lpParams.anchor = GetIndexedValue(value, 'fanchor', index, undefined);
+      lpParams.model = GetIndexedValue(value, 'ftype', index, ftype);
+      lpParams.drive = GetIndexedValue(value, 'drive', index, drive);
+      lpParams.rate = GetIndexedValue(value, 'lprate', index, undefined);
+      lpParams.sync = GetIndexedValue(value, 'lpsync', index, undefined);
+      lpParams.depth = GetIndexedValue(value, 'lpdepth', index, undefined);
+      lpParams.shape = GetIndexedValue(value, 'lpshape', index, undefined);
+      lpParams.dcoffset = GetIndexedValue(value, 'lpdc', index, undefined);
+      lpParams.skew = GetIndexedValue(value, 'lpskew', index, undefined);
+      lpParams.type = 'lowpass';
+      let lp = createFilter(ac, t, end, lpParams, cps);
+      processModulation(key, lp.frequency, t, value, audioNodes);
+      processModulation('resonance' + index, lp.Q, t, value, audioNodes);
+      chain.push(lp);
+      // if (ftype === '24db') chain.push(lp);
     } else if (key.startsWith('hcutoff')) {
-      var hpNode;
-      if (typeof val === 'string') {
-        hpNode = createFilter(
-          ac,
-          'highpass',
-          100,
-          1,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          t,
-          end,
-          undefined,
-        );
-        processAudioParameter(hpNode.frequency, val, t, value, audioNodes);
-      } else {
-        hpNode = createFilter(
-          ac,
-          'highpass',
-          val,
-          1,
-          GetIndexedValue(value, 'hpattack', index, 0),
-          GetIndexedValue(value, 'hpdecay', index, 0),
-          GetIndexedValue(value, 'hpsustain', index, 0),
-          GetIndexedValue(value, 'hprelease', index, 0),
-          GetIndexedValue(value, 'hpenv', index, 0),
-          t,
-          end,
-          GetIndexedValue(value, 'fanchor', index, getDefaultValue('fanchor')),
-        );
-      }
-      var hresonance = GetIndexedValue(value, 'hresonance', index, getDefaultValue('hresonance'));
-      processAudioParameter(hpNode.Q, hresonance, t, value, audioNodes);
-      chain.push(hpNode);
-      if (ftype === '24db') {
-        chain.push(hpNode);
-      }
+      const hpParams = {};
+      hpParams.frequency = val;
+      hpParams.q = GetIndexedValue(value, 'hresonance', index, undefined);
+      hpParams.attack = GetIndexedValue(value, 'hpattack', index, undefined);
+      hpParams.decay = GetIndexedValue(value, 'hpdecay', index, undefined);
+      hpParams.sustain = GetIndexedValue(value, 'hpsustain', index, undefined);
+      hpParams.release = GetIndexedValue(value, 'hprelease', index, undefined);
+      hpParams.env = GetIndexedValue(value, 'hpenv', index, undefined);
+      hpParams.anchor = GetIndexedValue(value, 'fanchor', index, undefined);
+      hpParams.model = GetIndexedValue(value, 'ftype', index, ftype);
+      hpParams.drive = GetIndexedValue(value, 'drive', index, drive);
+      hpParams.rate = GetIndexedValue(value, 'hprate', index, undefined);
+      hpParams.sync = GetIndexedValue(value, 'hpsync', index, undefined);
+      hpParams.depth = GetIndexedValue(value, 'hpdepth', index, undefined);
+      hpParams.shape = GetIndexedValue(value, 'hpshape', index, undefined);
+      hpParams.dcoffset = GetIndexedValue(value, 'hpdc', index, undefined);
+      hpParams.skew = GetIndexedValue(value, 'hpskew', index, undefined);
+      hpParams.type = 'highpass';
+      let hp = createFilter(ac, t, end, hpParams, cps);
+      processModulation(key, hp.frequency, t, value, audioNodes);
+      processModulation('hresonance' + index, hp.Q, t, value, audioNodes);
+      chain.push(hp);
+      // if (ftype === '24db') chain.push(lp);
     } else if (key.startsWith('bandf')) {
-      var bp = () =>
-        createFilter(
-          ac,
-          'bandpass',
-          val,
-          GetIndexedValue(value, 'bandq', index, getDefaultValue('bandq')),
-          GetIndexedValue(value, 'bpattack', index, 0),
-          GetIndexedValue(value, 'bpdecay', index, 0),
-          GetIndexedValue(value, 'bpsustain', index, 0),
-          GetIndexedValue(value, 'bprelease', index, 0),
-          GetIndexedValue(value, 'bpenv', index, 0),
-          t,
-          end,
-          GetIndexedValue(value, 'fanchor', index, getDefaultValue('fanchor')),
-        );
-      chain.push(bp());
-      if (ftype === '24db') {
-        chain.push(bp());
-      }
-    } else if (key.startsWith('djf')) {
-      var ndjf = getWorklet(ac, 'djf-processor', {});
-      processAudioParameter(ndjf.parameters.get('value'), val, t, value, audioNodes);
-      chain.push(ndjf);
+      const bpParams = {};
+      bpParams.frequency = val;
+      bpParams.q = GetIndexedValue(value, 'bandq', index, undefined);
+      bpParams.attack = GetIndexedValue(value, 'bpattack', index, undefined);
+      bpParams.decay = GetIndexedValue(value, 'bpdecay', index, undefined);
+      bpParams.sustain = GetIndexedValue(value, 'bpsustain', index, undefined);
+      bpParams.release = GetIndexedValue(value, 'bprelease', index, undefined);
+      bpParams.env = GetIndexedValue(value, 'bpenv', index, undefined);
+      bpParams.anchor = GetIndexedValue(value, 'fanchor', index, undefined);
+      bpParams.model = GetIndexedValue(value, 'ftype', index, ftype);
+      bpParams.drive = GetIndexedValue(value, 'drive', index, drive);
+      bpParams.rate = GetIndexedValue(value, 'bprate', index, undefined);
+      bpParams.sync = GetIndexedValue(value, 'bpsync', index, undefined);
+      bpParams.depth = GetIndexedValue(value, 'bpdepth', index, undefined);
+      bpParams.shape = GetIndexedValue(value, 'bpshape', index, undefined);
+      bpParams.dcoffset = GetIndexedValue(value, 'bpdc', index, undefined);
+      bpParams.skew = GetIndexedValue(value, 'bpskew', index, undefined);
+      bpParams.type = 'bandpass';
+      let bp = createFilter(ac, t, end, bpParams, cps);
+      processModulation(key, bp.frequency, t, value, audioNodes);
+      processModulation('hresonance' + index, bp.Q, t, value, audioNodes);
+      chain.push(bp);
+      // if (ftype === '24db') chain.push(lp);
+      // } else if (key.startsWith('djf')) {
+      //   var ndjf = getWorklet(ac, 'djf-processor', {});
+      //   processModulation(ndjf.parameters.get('value'), val, t, value, audioNodes);
+      //   chain.push(ndjf);
     } else if (key.startsWith('vowel')) {
       var vowelFilter = ac.createVowelFilter(val);
       chain.push(vowelFilter);
     } else if (key.startsWith('coarse')) {
-      var coarse = 0;
+      var coarse = val;
       var coarseNode = getWorklet(ac, 'coarse-processor', { coarse });
-      processAudioParameter(coarseNode.parameters.get('coarse'), val, t, value, audioNodes);
+      processModulation(key, coarseNode.parameters.get('coarse'), t, value, audioNodes);
       chain.push(coarseNode);
     } else if (key.startsWith('crush')) {
-      var crush = 32;
+      var crush = val;
       var crushNode = getWorklet(ac, 'crush-processor', { crush });
-      processAudioParameter(crushNode.parameters.get('crush'), val, t, value, audioNodes);
+      processModulation(key, crushNode.parameters.get('crush'), t, value, audioNodes);
       chain.push(crushNode);
     } else if (key.startsWith('pan')) {
       var panner = ac.createStereoPanner();
@@ -503,18 +462,12 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       var compressorRelease = GetIndexedValue(value, 'compressorRelease', index, 0.001);
       chain.push(getCompressor(ac, val, compressorRatio, compressorKnee, compressorAttack, compressorRelease));
     } else if (key === 'distort' || key.startsWith('distort_')) {
-      var distort = 0;
-      var distortvol = getDefaultValue('distortvol');
+      var distort = val;
+      var distortvol = GetIndexedValue(value, 'distortvol', index, getDefaultValue('distortvol'));
       var distorttype = GetIndexedValue(value, 'distorttype', index, getDefaultValue('distorttype'));
       var distortNode = getDistortion(distort, distortvol, distorttype);
-      processAudioParameter(distortNode.parameters.get('distort'), val, t, value, audioNodes);
-      processAudioParameter(
-        distortNode.parameters.get('postgain'),
-        GetIndexedValue(value, 'distortvol', index, distortvol),
-        t,
-        value,
-        audioNodes,
-      );
+      processModulation(key, distortNode.parameters.get('distort'), t, value, audioNodes);
+      processModulation('distortvol' + index, distortNode.parameters.get('postgain'), t, value, audioNodes);
       chain.push(distortNode);
     } else if (key === 'phaser' || key.startsWith('phaser_')) {
       var phaserdepth = GetIndexedValue(value, 'phaserdepth', index);

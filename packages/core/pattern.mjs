@@ -3625,74 +3625,30 @@ for (const name of distAlgoNames) {
   };
 }
 
-/**
- * used to modulate audio parameters at audiorate in the webdrone audio engine
- * receives a string of parameters (which can be mininotation) separated by :
- *
- * can be used with many parameter types such as:
- * - lfo:type:frequency:depth:offset
- * - lfos:type:speed:depth:offset
- * - adsr:type:attack:decay:sustain:release:depth:offset
- * - adsrs:type:attackspeed:decayspeed:sustain:releasespeed:depth:offset
- * - bus:id:depth:offset
- * - orbit:id:depth:offset
- *
- * @name nmod
- * @example
- * s("saw").note(36).gain(1).gain(nmod("lfo:sine:4:2:0")).webdrone()
- * @example
- * mod: s("saw").note(31.125).bus(2).busgain(1).postgain(0).webdrone()
- * carrier: s("saw").note(31).gain(1).gain(nmod("bus:2:4:0")).webdrone()
- */
-export function nmod(val) {
-  return reify(val).nmodparse(val);
-}
-
-export const nmodparse = register('nmodparse', (val, pat) => {
-  return pat.set(val.toString().replaceAll(':', ',').toLowerCase());
-});
-
-export function nlfo(type = 'sine', frequency = 4, depth = 2, offset = 1, sync = 0) {
+export function nlfo(type = 'sine', frequency = 4, depth = 2, sync = 0) {
   type = reify(type);
   frequency = reify(frequency);
   depth = reify(depth);
-  offset = reify(offset);
   sync = reify(sync);
   return type.innerBind((t) =>
-    frequency.innerBind((f) =>
-      depth.innerBind((de) =>
-        offset.innerBind((of) => sync.innerBind((sy) => pure(['lfo', t, f, de, of, sy].join(',')))),
-      ),
-    ),
+    frequency.innerBind((f) => depth.innerBind((de) => sync.innerBind((sy) => pure(['lfo', t, f, de, sy].join(','))))),
   );
 }
 
-export function nadsr(
-  type = 'exp',
-  attack = 0,
-  decay = 0.25,
-  sustain = 0,
-  release = 0,
-  depth = 1,
-  offset = 0,
-  sync = 0,
-) {
+export function nadsr(type = 'exp', attack = 0, decay = 0.25, sustain = 0, release = 0, depth = 1, sync = 0) {
   type = reify(type);
   attack = reify(attack);
   decay = reify(decay);
   sustain = reify(sustain);
   release = reify(release);
   depth = reify(depth);
-  offset = reify(offset);
   sync = reify(sync);
   return type.innerBind((t) =>
     attack.innerBind((a) =>
       decay.innerBind((d) =>
         sustain.innerBind((s) =>
           release.innerBind((r) =>
-            depth.innerBind((de) =>
-              offset.innerBind((of) => sync.innerBind((sy) => pure(['adsr', t, a, d, s, r, de, of, sy].join(',')))),
-            ),
+            depth.innerBind((de) => sync.innerBind((sy) => pure(['adsr', t, a, d, s, r, de, sy].join(',')))),
           ),
         ),
       ),
@@ -3700,16 +3656,14 @@ export function nadsr(
   );
 }
 
-export function nbus(id, depth = 2, offset = 1) {
+export function nbus(id, depth = 2) {
   id = reify(id);
   depth = reify(depth);
-  offset = reify(offset);
-  return id.innerBind((i) => depth.innerBind((de) => offset.innerBind((of) => pure(['bus', i, de, of].join(',')))));
+  return id.innerBind((i) => depth.innerBind((de) => pure(['bus', i, de].join(','))));
 }
 
-export function norb(id, depth = 2, offset = 1) {
+export function norb(id, depth = 2) {
   id = reify(id);
   depth = reify(depth);
-  offset = reify(offset);
-  return id.innerBind((i) => depth.innerBind((de) => offset.innerBind((of) => pure(['orb', i, de, of].join(',')))));
+  return id.innerBind((i) => depth.innerBind((de) => pure(['orb', i, de].join(','))));
 }
