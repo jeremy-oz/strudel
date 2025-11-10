@@ -431,7 +431,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       bpParams.type = 'bandpass';
       let bp = createFilter(ac, t, end, bpParams, cps);
       processModulation(key, bp.frequency, t, value, audioNodes);
-      processModulation('hresonance' + index, bp.Q, t, value, audioNodes);
+      processModulation('bandq' + index, bp.Q, t, value, audioNodes);
       chain.push(bp);
       // if (ftype === '24db') chain.push(lp);
       // } else if (key.startsWith('djf')) {
