@@ -209,8 +209,6 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     release = 0,
     //
     dry,
-    shape,
-    shapevol = getDefaultValue('shapevol'),
     delay = getDefaultValue('delay'),
     delayfeedback = getDefaultValue('delayfeedback'),
     delaysync = getDefaultValue('delaysync'),
@@ -487,6 +485,13 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       processModulation(key, distortNode.parameters.get('distort'), t, value, audioNodes);
       processModulation('distortvol' + index, distortNode.parameters.get('postgain'), t, value, audioNodes);
       chain.push(distortNode);
+    } else if (key === 'shape' || key.startsWith('shape_')) {
+      var shape = val;
+      var shapevol = GetIndexedValue(value, 'shapevol', index, getDefaultValue('shapevol'));
+      var shapeNode = getWorklet(ac, 'shape-processor', { shape, postgain: shapevol });
+      processModulation(key, shapeNode.parameters.get('distort'), t, value, audioNodes);
+      processModulation('shapevol' + index, shapeNode.parameters.get('postgain'), t, value, audioNodes);
+      chain.push(shapeNode);
     } else if (key === 'phaser' || key.startsWith('phaser_')) {
       var phaserdepth = GetIndexedValue(value, 'phaserdepth', index);
       var phasersweep = GetIndexedValue(value, 'phasersweep', index, 0);
