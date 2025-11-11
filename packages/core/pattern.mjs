@@ -3631,7 +3631,7 @@ export function nlfo(type = 'sine', frequency = 4, depth = 2, sync = 0) {
   depth = reify(depth);
   sync = reify(sync);
   return type.innerBind((t) =>
-    frequency.innerBind((f) => depth.innerBind((de) => sync.innerBind((sy) => pure(['lfo', t, f, de, sy].join(','))))),
+    frequency.innerBind((f) => depth.innerBind((de) => sync.innerBind((sy) => pure(['lfo', t, f, de, sy])))),
   );
 }
 
@@ -3648,7 +3648,7 @@ export function nadsr(type = 'exp', attack = 0, decay = 0.25, sustain = 0, relea
       decay.innerBind((d) =>
         sustain.innerBind((s) =>
           release.innerBind((r) =>
-            depth.innerBind((de) => sync.innerBind((sy) => pure(['adsr', t, a, d, s, r, de, sy].join(',')))),
+            depth.innerBind((de) => sync.innerBind((sy) => pure(['adsr', t, a, d, s, r, de, sy]))),
           ),
         ),
       ),
@@ -3659,11 +3659,11 @@ export function nadsr(type = 'exp', attack = 0, decay = 0.25, sustain = 0, relea
 export function nbus(id, depth = 2) {
   id = reify(id);
   depth = reify(depth);
-  return id.innerBind((i) => depth.innerBind((de) => pure(['bus', i, de].join(','))));
+  return id.innerBind((i) => depth.innerBind((de) => pure(['bus', i, de])));
 }
 
 export function norb(id, depth = 2) {
   id = reify(id);
   depth = reify(depth);
-  return id.innerBind((i) => depth.innerBind((de) => pure(['orb', i, de].join(','))));
+  return id.innerBind((i) => depth.innerBind((de) => pure(['orb', i, de])));
 }

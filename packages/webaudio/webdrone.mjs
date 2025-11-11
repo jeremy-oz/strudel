@@ -120,43 +120,54 @@ export function modulateParameterWithNode(param, node, depth, t, audioNodes) {
 
 export function processModulation(key, param, t, value, audioNodes) {
   let val = value['nmod:' + key];
-  if (val !== undefined) {
+  if (Array.isArray(val)) {
     const dur = value.duration;
-    const v = val.split(',');
-    if (v[0].startsWith('lfo')) {
-      const lfotype = v[1];
+    if (val[0].startsWith('lfo')) {
+      const lfotype = val[1];
       var freq = 0;
-      if (v[2].startsWith('n')) {
-        var f = v[2].slice(1);
-        freq = midiToFreq(parseFloat(f));
-      } else freq = parseFloat(v[2]);
-      const depth = parseFloat(v[3]);
-      if (v[4] >= 0.5) freq = freq / dur;
+      if (val[2].toString().startsWith('n')) {
+        if (val[2] === 'n' || val[2].startsWith('nm') || val[2].startsWith('nf')) {
+          if (value.note !== undefined) {
+            let note = value.note;
+            if (val[2].startsWith('nm') && val[2].length > 2) note += parseFloat(val[2].slice(2));
+            freq = midiToFreq(note);
+          } else if (value.freq !== undefined) {
+            freq = value.freq;
+          }
+          if (val[2].startsWith('nf') && val[2].length > 2) freq += parseFloat(val[2].slice(2));
+        } else {
+          var f = val[2].slice(1);
+          freq = midiToFreq(parseFloat(f));
+        }
+      } else freq = parseFloat(val[2]);
+
+      const depth = parseFloat(val[3]);
+      if (val[4] >= 0.5) freq = freq / dur;
       modulateParameterWithLfo(param, lfotype, freq, depth, t, audioNodes);
-    } else if (v[0].startsWith('adsr')) {
-      const adsrtype = v[1];
-      var a = parseFloat(v[2]);
-      var d = parseFloat(v[3]);
-      const s = parseFloat(v[4]);
-      var r = parseFloat(v[5]);
-      const depth = parseFloat(v[6]);
-      if (v[7] >= 0.5) {
+    } else if (val[0].startsWith('adsr')) {
+      const adsrtype = val[1];
+      var a = parseFloat(val[2]);
+      var d = parseFloat(val[3]);
+      const s = parseFloat(val[4]);
+      var r = parseFloat(val[5]);
+      const depth = parseFloat(val[6]);
+      if (val[7] >= 0.5) {
         a = a * dur;
         d = d * dur;
         r = r * dur;
       }
       modulateParameterWithAdsr(param, adsrtype, a, d, s, r, depth, t, dur);
-    } else if (v[0].startsWith('bus')) {
-      let busId = parseInt(v[1]);
+    } else if (val[0].startsWith('bus')) {
+      let busId = parseInt(val[1]);
       if (audioBusses[busId] !== undefined) {
-        let depth = v[2];
+        let depth = val[2];
         modulateParameterWithNode(param, audioBusses[busId], depth, t, audioNodes);
       } else console.warn('Audio bus ' + busId + ' is undefined.');
-    } else if (v[0].startsWith('orb')) {
+    } else if (val[0].startsWith('orb')) {
       const audioController = getSuperdoughAudioController();
-      let orbitId = parseInt(v[1]);
+      let orbitId = parseInt(val[1]);
       if (audioController.nodes[orbitId] !== undefined) {
-        let depth = v[2];
+        let depth = val[2];
         modulateParameterWithNode(param, audioController.nodes[orbitId].output, depth, t, audioNodes);
       } else console.warn('Orbit ' + orbitId + ' is undefined.');
     }
