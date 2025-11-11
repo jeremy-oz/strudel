@@ -73,45 +73,8 @@ export const codemirrorSettings = persistentAtom('codemirror-settings', defaultS
   decode: JSON.parse,
 });
 
-/**
- * Detecta o bloco de código atual baseado na posição do cursor.
- * Um bloco é definido como um conjunto de linhas não-vazias separadas por linhas vazias.
- */
-function getCurrentBlock(editor) {
-  const state = editor.state;
-  const doc = state.doc;
-  const selection = state.selection.main;
-  const currentLine = doc.lineAt(selection.from);
-
-  // Se há seleção, retorna o texto selecionado
-  if (selection.from !== selection.to) {
-    return doc.sliceString(selection.from, selection.to);
-  }
-
-  // Encontrar início do bloco (linha vazia acima ou início do documento)
-  let startLine = currentLine.number;
-  while (startLine > 1) {
-    const line = doc.line(startLine - 1);
-    if (line.text.trim() === '') break;
-    startLine--;
-  }
-
-  // Encontrar fim do bloco (linha vazia abaixo ou fim do documento)
-  let endLine = currentLine.number;
-  while (endLine < doc.lines) {
-    const line = doc.line(endLine + 1);
-    if (line.text.trim() === '') break;
-    endLine++;
-  }
-
-  // Extrair o texto do bloco
-  const startPos = doc.line(startLine).from;
-  const endPos = doc.line(endLine).to;
-  return doc.sliceString(startPos, endPos);
-}
-
 // https://codemirror.net/docs/guide/
-export function initEditor({ initialCode = '', onChange, onEvaluate, onEvaluateBlock, onStop, root, mondo }) {
+export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, root, mondo }) {
   const settings = codemirrorSettings.get();
   const initialSettings = Object.keys(compartments).map((key) =>
     compartments[key].of(extensions[key](parseBooleans(settings[key]))),
@@ -146,10 +109,6 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onEvaluateB
           {
             key: 'Alt-Enter',
             run: () => onEvaluate?.(),
-          },
-          {
-            key: 'Shift-Enter',
-            run: () => onEvaluateBlock?.(),
           },
           {
             key: 'Ctrl-.',
@@ -266,7 +225,6 @@ export class StrudelMirror {
         }
       },
       onEvaluate: () => this.evaluate(),
-      onEvaluateBlock: () => this.evaluateBlock(),
       onStop: () => this.stop(),
       mondo: replOptions.mondo,
     });
@@ -330,7 +288,7 @@ export class StrudelMirror {
       await this.repl.evaluate(this.code, false);
       this.drawer.invalidate(this.repl.scheduler, -0.001);
       // draw at -0.001 to avoid haps at 0 to be visualized as active
-      // this.onDraw?.(this.drawer.visibleHaps, -0.001, this.drawer.painters);
+      this.onDraw?.(this.drawer.visibleHaps, -0.001, this.drawer.painters);
     } catch (err) {
       console.warn('first frame could not be painted');
     }
@@ -338,19 +296,6 @@ export class StrudelMirror {
   async evaluate() {
     this.flash();
     await this.repl.evaluate(this.code);
-  }
-  /**
-   * Avalia apenas o bloco de código atual (onde está o cursor)
-   * ou o texto selecionado, sem fazer hush dos patterns anteriores.
-   */
-  async evaluateBlock() {
-    const block = getCurrentBlock(this.editor);
-    if (!block || block.trim() === '') {
-      console.warn('No block to evaluate');
-      return;
-    }
-    this.flash();
-    await this.repl.evaluate(block, true, false);
   }
   async stop() {
     this.repl.scheduler.stop();
