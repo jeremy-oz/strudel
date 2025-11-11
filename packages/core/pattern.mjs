@@ -1019,6 +1019,63 @@ function _composeOp(a, b, func) {
     keep: [(a) => a],
     keepif: [(a, b) => (b ? a : undefined)],
 
+    // webdrone
+    nfreq: [
+      (a, b) => {
+        if (typeof a[0] === 'object') a[0].freq = b;
+        return a;
+      },
+    ],
+
+    ndepth: [
+      (a, b) => {
+        if (typeof a[0] === 'object') a[0].depth = b;
+        return a;
+      },
+    ],
+
+    ntype: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].type = b;
+        return a;
+      },
+    ],
+
+    natt: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].attack = b;
+        return a;
+      },
+    ],
+
+    ndec: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].decay = b;
+        return a;
+      },
+    ],
+
+    nsus: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].sustain = b;
+        return a;
+      },
+    ],
+
+    nrel: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].release = b;
+        return a;
+      },
+    ],
+
+    nsync: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].sync = b;
+        return a;
+      },
+    ],
+
     // numerical functions
     /**
      *
@@ -3623,47 +3680,4 @@ for (const name of distAlgoNames) {
     const argsPat = reify(args).fmap((v) => (Array.isArray(v) ? [...v, name] : [v, 1, name]));
     return this.distort(argsPat);
   };
-}
-
-export function nlfo(type = 'sine', frequency = 4, depth = 2, sync = 0) {
-  type = reify(type);
-  frequency = reify(frequency);
-  depth = reify(depth);
-  sync = reify(sync);
-  return type.innerBind((t) =>
-    frequency.innerBind((f) => depth.innerBind((de) => sync.innerBind((sy) => pure(['lfo', t, f, de, sy])))),
-  );
-}
-
-export function nadsr(type = 'exp', attack = 0, decay = 0.25, sustain = 0, release = 0, depth = 1, sync = 0) {
-  type = reify(type);
-  attack = reify(attack);
-  decay = reify(decay);
-  sustain = reify(sustain);
-  release = reify(release);
-  depth = reify(depth);
-  sync = reify(sync);
-  return type.innerBind((t) =>
-    attack.innerBind((a) =>
-      decay.innerBind((d) =>
-        sustain.innerBind((s) =>
-          release.innerBind((r) =>
-            depth.innerBind((de) => sync.innerBind((sy) => pure(['adsr', t, a, d, s, r, de, sy]))),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-export function nbus(id, depth = 2) {
-  id = reify(id);
-  depth = reify(depth);
-  return id.innerBind((i) => depth.innerBind((de) => pure(['bus', i, de])));
-}
-
-export function norb(id, depth = 2) {
-  id = reify(id);
-  depth = reify(depth);
-  return id.innerBind((i) => depth.innerBind((de) => pure(['orb', i, de])));
 }

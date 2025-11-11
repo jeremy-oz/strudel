@@ -4,7 +4,7 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { Pattern, register, reify } from './pattern.mjs';
+import { Pattern, pure, register, reify } from './pattern.mjs';
 
 export function createParam(names) {
   let isMulti = Array.isArray(names);
@@ -2591,3 +2591,70 @@ export const { nmod } = registerControl('nmod');
 export const { bus } = registerControl('bus');
 export const { busgain, bgain } = registerControl('busgain', 'bgain');
 
+export function nlfo(depth = 1, frequency = 1, type = 'sine', sync = 0) {
+  type = reify(type);
+  frequency = reify(frequency);
+  depth = reify(depth);
+  sync = reify(sync);
+  return type.innerBind((t) =>
+    frequency.innerBind((f) =>
+      depth.innerBind((de) =>
+        sync.innerBind((sy) => {
+          let lfo = {};
+          lfo.program = 'lfo';
+          lfo.type = t;
+          lfo.freq = f;
+          lfo.depth = de;
+          lfo.sync = sy;
+          return pure([lfo]);
+        }),
+      ),
+    ),
+  );
+}
+
+export function nenv(depth = 1, attack = 0, decay = 0.25, sustain = 0, release = 0, type = 'exp', sync = 0) {
+  type = reify(type);
+  attack = reify(attack);
+  decay = reify(decay);
+  sustain = reify(sustain);
+  release = reify(release);
+  depth = reify(depth);
+  sync = reify(sync);
+  return type.innerBind((t) =>
+    attack.innerBind((a) =>
+      decay.innerBind((d) =>
+        sustain.innerBind((s) =>
+          release.innerBind((r) =>
+            depth.innerBind((de) =>
+              sync.innerBind((sy) => {
+                let env = {};
+                env.program = 'env';
+                env.type = t;
+                env.attack = a;
+                env.decay = d;
+                env.sustain = s;
+                env.release = r;
+                env.depth = de;
+                env.sync = sy;
+                return pure([env]);
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+export function nbus(id, depth = 2) {
+  id = reify(id);
+  depth = reify(depth);
+  return id.innerBind((i) => depth.innerBind((de) => pure(['bus', i, de])));
+}
+
+export function norb(id, depth = 2) {
+  id = reify(id);
+  depth = reify(depth);
+  return id.innerBind((i) => depth.innerBind((de) => pure(['orb', i, de])));
+}
