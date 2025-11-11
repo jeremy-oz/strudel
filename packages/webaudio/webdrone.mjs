@@ -127,9 +127,9 @@ export function processModulation(key, param, t, value, audioNodes) {
     let recursiveModulation = '';
     for (let count = 0; count < i; count++) recursiveModulation += 'nmod:';
     let val = value[recursiveModulation + key];
-    if (i > 1) param = modulations[modulations.length - 1];
-
     if (Array.isArray(val)) {
+      if (i > 1) param = modulations[modulations.length - 1];
+      if (param === undefined) continue;
       const dur = value.duration;
       if (val[0].startsWith('lfo')) {
         const lfotype = val[1];
