@@ -1019,63 +1019,6 @@ function _composeOp(a, b, func) {
     keep: [(a) => a],
     keepif: [(a, b) => (b ? a : undefined)],
 
-    // webdrone
-    nfreq: [
-      (a, b) => {
-        if (typeof a[0] === 'object') a[0].freq = b;
-        return a;
-      },
-    ],
-
-    ndepth: [
-      (a, b) => {
-        if (typeof a[0] === 'object') a[0].depth = b;
-        return a;
-      },
-    ],
-
-    ntype: [
-      (a, b) => {
-        if (typeof a === 'object') a[0].type = b;
-        return a;
-      },
-    ],
-
-    natt: [
-      (a, b) => {
-        if (typeof a === 'object') a[0].attack = b;
-        return a;
-      },
-    ],
-
-    ndec: [
-      (a, b) => {
-        if (typeof a === 'object') a[0].decay = b;
-        return a;
-      },
-    ],
-
-    nsus: [
-      (a, b) => {
-        if (typeof a === 'object') a[0].sustain = b;
-        return a;
-      },
-    ],
-
-    nrel: [
-      (a, b) => {
-        if (typeof a === 'object') a[0].release = b;
-        return a;
-      },
-    ],
-
-    nsync: [
-      (a, b) => {
-        if (typeof a === 'object') a[0].sync = b;
-        return a;
-      },
-    ],
-
     // numerical functions
     /**
      *
@@ -1143,6 +1086,63 @@ function _composeOp(a, b, func) {
 
     //  bitwise ops
     func: [(a, b) => b(a)],
+
+    // webdrone
+    nfreq: [
+      (a, b) => {
+        if (typeof a[0] === 'object') a[0].freq = b;
+        return a;
+      },
+    ],
+
+    ndepth: [
+      (a, b) => {
+        if (typeof a[0] === 'object') a[0].depth = b;
+        return a;
+      },
+    ],
+
+    ntype: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].type = b;
+        return a;
+      },
+    ],
+
+    natt: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].attack = b;
+        return a;
+      },
+    ],
+
+    ndec: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].decay = b;
+        return a;
+      },
+    ],
+
+    nsus: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].sustain = b;
+        return a;
+      },
+    ],
+
+    nrel: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].release = b;
+        return a;
+      },
+    ],
+
+    nsync: [
+      (a, b) => {
+        if (typeof a === 'object') a[0].sync = b;
+        return a;
+      },
+    ],
   };
 
   const hows = ['In', 'Out', 'Mix', 'Squeeze', 'SqueezeOut', 'Reset', 'Restart', 'Poly'];

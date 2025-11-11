@@ -78,7 +78,7 @@ export function getOscillator(t, type, frequency) {
   };
 }
 
-export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, t, duration) {
+export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, t, duration, audioNodes) {
   let offset = param.value;
   if (type.startsWith('exp')) {
     if (s == 0) s = 0.001;
@@ -100,6 +100,7 @@ export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, t, dur
       param.linearRampToValueAtTime(offset, t + duration);
     }
   }
+  return param;
 }
 
 export function modulateParameterWithLfo(param, type, freq, depth, t, audioNodes) {
