@@ -9,8 +9,8 @@ import { applyGainCurve } from 'superdough';
 import { getSound } from 'superdough';
 import { getFilterType } from 'superdough';
 import { getAnalyserById } from 'superdough';
-import { SuperdoughAudioController } from 'superdough';
-import { midiToFreq, nanFallback, cycleToSeconds, pickAndRename } from 'superdough/util.mjs';
+import { getSuperdoughAudioController } from 'superdough';
+import { midiToFreq, nanFallback, cycleToSeconds } from 'superdough/util.mjs';
 
 let audioBusses = {};
 let maxPolyphony = DEFAULT_MAX_POLYPHONY;
@@ -19,14 +19,6 @@ let activeSoundSources = new Map();
 export let multiChannelOrbits = false;
 export function setMultiChannelOrbits(bool) {
   multiChannelOrbits = bool == true;
-}
-
-let controller;
-export function getSuperdoughAudioController() {
-  if (controller == null) {
-    controller = new SuperdoughAudioController(getAudioContext());
-  }
-  return controller;
 }
 
 export function getPhaser(time, end, frequency = 1, depth = 0.5, centerFrequency = 1000, sweep = 2000) {
