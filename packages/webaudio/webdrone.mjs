@@ -451,11 +451,11 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
         processModulation('bpskew' + index, bp.lfo.parameters.get('skew'), t, value, audioNodes);
       }
       chain.push(bp);
-      // if (ftype === '24db') chain.push(lp);
-      // } else if (key.startsWith('djf')) {
-      //   var ndjf = getWorklet(ac, 'djf-processor', {});
-      //   processModulation(ndjf.parameters.get('value'), val, t, value, audioNodes);
-      //   chain.push(ndjf);
+      // if (ftype === '24db') chain.push(bp);
+    } else if (key.startsWith('djf')) {
+      var ndjf = getWorklet(ac, 'djf-processor', {});
+      processModulation(ndjf.parameters.get('value'), val, t, value, audioNodes);
+      chain.push(ndjf);
     } else if (key.startsWith('vowel')) {
       var vowelFilter = ac.createVowelFilter(val);
       chain.push(vowelFilter);
