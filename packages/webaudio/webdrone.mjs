@@ -131,14 +131,9 @@ export function processModulation(key, param, t, value, audioNodes) {
             let note = value.note;
             if (val[2].startsWith('nm') && val[2].length > 2) note += parseFloat(val[2].slice(2));
             freq = midiToFreq(note);
-          } else if (value.freq !== undefined) {
-            freq = value.freq;
-          }
+          } else if (value.freq !== undefined) freq = value.freq;
           if (val[2].startsWith('nf') && val[2].length > 2) freq += parseFloat(val[2].slice(2));
-        } else {
-          var f = val[2].slice(1);
-          freq = midiToFreq(parseFloat(f));
-        }
+        } else freq = midiToFreq(parseFloat(val[2].slice(1)));
       } else freq = parseFloat(val[2]);
 
       const depth = parseFloat(val[3]);
