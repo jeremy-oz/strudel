@@ -1095,6 +1095,27 @@ function _composeOp(a, b, func) {
       },
     ],
 
+    nnote: [
+      (a, b) => {
+        if(typeof a[0] === 'object') a[0].note = b;
+        return a;
+      },
+    ],
+
+    naddfreq: [
+      (a, b) => {
+        if(typeof a[0] === 'object') a[0].addfreq = b;
+        return a;
+      },
+    ],
+
+    naddnote: [
+      (a, b) => {
+        if(typeof a[0] === 'object') a[0].addnote = b;
+        return a;
+      },
+    ],
+
     ndepth: [
       (a, b) => {
         if (typeof a[0] === 'object') a[0].depth = b;

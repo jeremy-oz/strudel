@@ -95,20 +95,16 @@ export function processModulation(key, param, t, value, audioNodes) {
       let v = val[0];
       if (v.program === 'lfo') {
         const lfotype = v.type;
-        var freq = 0;
-        if (v.freq.toString().startsWith('n')) {
-          if (v.freq === 'n' || v.freq.startsWith('nm') || v.freq.startsWith('nf')) {
-            if (value.note !== undefined) {
-              let note = value.note;
-              if (v.freq.startsWith('nm') && v.freq.length > 2) note += parseFloat(v.freq.slice(2));
-              freq = midiToFreq(note);
-            } else if (value.freq !== undefined) {
-              freq = value.freq;
-              if (v.freq.startsWith('nm') && v.freq.length > 2) freq += parseFloat(v.freq.slice(2));
-            }
-            if (v.freq.startsWith('nf') && v.freq.length > 2) freq += parseFloat(v.freq.slice(2));
-          } else freq = midiToFreq(parseFloat(v.freq.slice(1)));
-        } else freq = parseFloat(v.freq);
+
+        var freq = parseFloat(v.freq);
+        var note;
+        if (v.note !== undefined) note = v.note;
+        if (v.addnote !== undefined) {
+          if (note === undefined) note = value.note;
+          if (note !== undefined) note += parseFloat(v.addnote);
+        }
+        if (note !== undefined) freq = midiToFreq(note);
+        if (v.addfreq !== undefined) freq += parseFloat(v.addfreq);
 
         const depth = parseFloat(v.depth);
         if (v.sync >= 0.5) freq = freq / dur;
