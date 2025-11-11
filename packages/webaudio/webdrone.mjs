@@ -9,42 +9,12 @@ import { applyGainCurve } from 'superdough';
 import { getSound } from 'superdough';
 import { getFilterType } from 'superdough';
 import { getAnalyserById } from 'superdough';
-import { getSuperdoughAudioController } from 'superdough';
 import { midiToFreq, nanFallback, cycleToSeconds } from 'superdough/util.mjs';
+import * as sd from 'superdough';
 
 let audioBusses = {};
 let maxPolyphony = DEFAULT_MAX_POLYPHONY;
 let activeSoundSources = new Map();
-
-export let multiChannelOrbits = false;
-export function setMultiChannelOrbits(bool) {
-  multiChannelOrbits = bool == true;
-}
-
-export function getPhaser(time, end, frequency = 1, depth = 0.5, centerFrequency = 1000, sweep = 2000) {
-  const ac = getAudioContext();
-  const lfoGain = getLfo(ac, time, end, { frequency, depth: sweep * 2 });
-
-  //filters
-  const numStages = 2; //num of filters in series
-  let fOffset = 0;
-  const filterChain = [];
-  for (let i = 0; i < numStages; i++) {
-    const filter = ac.createBiquadFilter();
-    filter.type = 'notch';
-    filter.gain.value = 1;
-    filter.frequency.value = centerFrequency + fOffset;
-    filter.Q.value = 2 - Math.min(Math.max(depth * 2, 0), 1.9);
-
-    lfoGain.connect(filter.detune);
-    fOffset += 282;
-    if (i > 0) {
-      filterChain[i - 1].connect(filter);
-    }
-    filterChain.push(filter);
-  }
-  return filterChain[filterChain.length - 1];
-}
 
 // Utility Functions
 
@@ -115,14 +85,12 @@ export function modulateParameterWithNode(param, node, depth, t, audioNodes) {
 
 export function processModulation(key, param, t, value, audioNodes) {
   let modulations = [];
-
   for (let i = 1; i < 100; i++) {
     let recursiveModulation = '';
     for (let count = 0; count < i; count++) recursiveModulation += 'nmod:';
     let val = value[recursiveModulation + key];
     if (Array.isArray(val)) {
       if (i > 1) param = modulations[modulations.length - 1];
-      if (param === undefined) continue;
       const dur = value.duration;
       let v = val[0];
       if (v.program === 'lfo') {
@@ -168,7 +136,7 @@ export function processModulation(key, param, t, value, audioNodes) {
           modulations.push(m);
         } else console.warn('Audio bus ' + busId + ' is undefined.');
       } else if (v.program === 'orb') {
-        const audioController = getSuperdoughAudioController();
+        const audioController = sd.getSuperdoughAudioController();
         let orbitId = parseInt(v.id);
         if (audioController.nodes[orbitId] !== undefined) {
           let depth = v.depth;
@@ -184,7 +152,7 @@ export function processModulation(key, param, t, value, audioNodes) {
 
 export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
   const ac = getAudioContext();
-  const audioController = getSuperdoughAudioController();
+  const audioController = sd.getSuperdoughAudioController();
 
   let { stretch } = value;
   if (stretch != null) {
@@ -251,7 +219,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
 
   const orbitChannels = mapChannelNumbers(
-    multiChannelOrbits && orbit > 0 ? [orbit * 2 - 1, orbit * 2] : getDefaultValue('channels'),
+    sd.multiChannelOrbits && orbit > 0 ? [orbit * 2 - 1, orbit * 2] : getDefaultValue('channels'),
   );
 
   const channels = value.channels != null ? mapChannelNumbers(value.channels) : orbitChannels;
@@ -286,7 +254,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
 
   // console.log(value);
 
-  let audioNodes = [];
+  var audioNodes = [];
 
   if (['-', '~', '_'].includes(s)) {
     return;
@@ -314,7 +282,10 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
   } else if (getSound(s)) {
     const { onTrigger } = getSound(s);
     const onEnded = () => {
-      audioNodes.forEach((n) => n?.disconnect());
+      audioNodes.forEach((n) => {
+        n?.disconnect();
+        n?.stop?.(t);
+      });
       activeSoundSources.delete(chainID);
     };
     const soundHandle = await onTrigger(t, value, onEnded, cps);
@@ -513,7 +484,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       var phaserdepth = GetIndexedValue(value, 'phaserdepth', index);
       var phasersweep = GetIndexedValue(value, 'phasersweep', index, 0);
       var phasercenter = GetIndexedValue(value, 'phasercenter', index, 0);
-      var phaserFX = getPhaser(t, endWithRelease, val, phaserdepth, phasercenter, phasersweep);
+      var phaserFX = sd.getPhaser(t, endWithRelease, val, phaserdepth, phasercenter, phasersweep);
       chain.push(phaserFX);
     } else if (key === 'tremolo' || key.startsWith('tremolo_')) {
       var tremolosync = GetIndexedValue(value, 'tremolosync', index, 0);
