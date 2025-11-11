@@ -384,6 +384,12 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       let lp = createFilter(ac, t, end, lpParams, cps);
       processModulation(key, lp.frequency, t, value, audioNodes);
       processModulation('resonance' + index, lp.Q, t, value, audioNodes);
+      if (lp.lfo !== undefined) {
+        processModulation('lprate' + index, lp.lfo.parameters.get('frequency'), t, value, audioNodes);
+        processModulation('lpdepth' + index, lp.lfo.parameters.get('depth'), t, value, audioNodes);
+        processModulation('lpdc' + index, lp.lfo.parameters.get('dcoffset'), t, value, audioNodes);
+        processModulation('lpskew' + index, lp.lfo.parameters.get('skew'), t, value, audioNodes);
+      }
       chain.push(lp);
       // if (ftype === '24db') chain.push(lp);
     } else if (key.startsWith('hcutoff')) {
@@ -408,8 +414,14 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       let hp = createFilter(ac, t, end, hpParams, cps);
       processModulation(key, hp.frequency, t, value, audioNodes);
       processModulation('hresonance' + index, hp.Q, t, value, audioNodes);
+      if (hp.lfo !== undefined) {
+        processModulation('hprate' + index, hp.lfo.parameters.get('frequency'), t, value, audioNodes);
+        processModulation('hpdepth' + index, hp.lfo.parameters.get('depth'), t, value, audioNodes);
+        processModulation('hpdc' + index, hp.lfo.parameters.get('dcoffset'), t, value, audioNodes);
+        processModulation('hpskew' + index, hp.lfo.parameters.get('skew'), t, value, audioNodes);
+      }
       chain.push(hp);
-      // if (ftype === '24db') chain.push(lp);
+      // if (ftype === '24db') chain.push(hp);
     } else if (key.startsWith('bandf')) {
       const bpParams = {};
       bpParams.frequency = val;
@@ -432,6 +444,12 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       let bp = createFilter(ac, t, end, bpParams, cps);
       processModulation(key, bp.frequency, t, value, audioNodes);
       processModulation('bandq' + index, bp.Q, t, value, audioNodes);
+      if (bp.lfo !== undefined) {
+        processModulation('bpprate' + index, bp.lfo.parameters.get('frequency'), t, value, audioNodes);
+        processModulation('bpdepth' + index, bp.lfo.parameters.get('depth'), t, value, audioNodes);
+        processModulation('bpdc' + index, bp.lfo.parameters.get('dcoffset'), t, value, audioNodes);
+        processModulation('bpskew' + index, bp.lfo.parameters.get('skew'), t, value, audioNodes);
+      }
       chain.push(bp);
       // if (ftype === '24db') chain.push(lp);
       // } else if (key.startsWith('djf')) {

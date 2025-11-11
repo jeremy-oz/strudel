@@ -239,7 +239,7 @@ export function createFilter(context, start, end, params, cps) {
     rate = cps * sync;
   }
   const lfoValues = { depth, dcoffset, skew, shape, frequency: rate };
-  getParamLfo(context, frequencyParam, start, end, lfoValues);
+  filter.lfo = getParamLfo(context, frequencyParam, start, end, lfoValues);
   return filter;
 }
 
