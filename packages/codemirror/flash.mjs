@@ -14,7 +14,13 @@ export const flashField = StateField.define({
             const mark = Decoration.mark({
               attributes: { style: `background-color: rgba(255,255,255, .4); filter: invert(10%)` },
             });
-            flash = Decoration.set([mark.range(0, tr.newDoc.length)]);
+            // Se e.value é um objeto com from/to, usa o range customizado
+            if (typeof e.value === 'object' && e.value.from !== undefined && e.value.to !== undefined) {
+              flash = Decoration.set([mark.range(e.value.from, e.value.to)]);
+            } else {
+              // Caso contrário, destaca o documento inteiro (comportamento padrão)
+              flash = Decoration.set([mark.range(0, tr.newDoc.length)]);
+            }
           } else {
             flash = Decoration.set([]);
           }
@@ -29,8 +35,8 @@ export const flashField = StateField.define({
   provide: (f) => EditorView.decorations.from(f),
 });
 
-export const flash = (view, ms = 200) => {
-  view.dispatch({ effects: setFlash.of(true) });
+export const flash = (view, ms = 200, range = null) => {
+  view.dispatch({ effects: setFlash.of(range || true) });
   setTimeout(() => {
     view.dispatch({ effects: setFlash.of(false) });
   }, ms);
