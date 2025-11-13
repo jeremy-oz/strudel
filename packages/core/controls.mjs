@@ -2599,9 +2599,6 @@ export const { busgain, bgain } = registerControl('busgain', 'bgain');
  */
 export const { nmod } = registerControl('nmod');
 
-export const { nmod: nfm } = registerControl(['nmod:nfm'], 'nfmparse');
-register('nfm', (val, pat) => pat.nfmparse(pure([val])));
-
 export function nlfo(depth = 1, frequency = 1, type = 'sine', sync = 0) {
   type = reify(type);
   frequency = reify(frequency);
