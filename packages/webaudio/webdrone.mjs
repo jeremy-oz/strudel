@@ -207,8 +207,8 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     velocity = getDefaultValue('velocity'),
     analyze, // analyser wet
     fft = getDefaultValue('fft'), // fftSize 0 - 10
-    bus,
-    busgain = 1,
+    abus,
+    abusgain = 1,
     cut,
     nfreqmod,
     djf,
@@ -315,10 +315,10 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
   console.log(value);
 
   let busGain;
-  if (bus !== undefined) {
-    busGain = gainNode(busgain);
+  if (abus !== undefined) {
+    busGain = gainNode(abusgain);
     audioNodes.push(busGain);
-    const b = parseInt(bus);
+    const b = parseInt(abus);
     if (audioBusses[b] === undefined) {
       audioBusses[b] = gainNode(1);
       audioNodes.push(audioBusses[b]);
