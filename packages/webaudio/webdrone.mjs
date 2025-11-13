@@ -24,13 +24,14 @@ export function GetIndexedValue(value, name, index, defaultValue) {
   return val;
 }
 
-export function getOscillator(t, type, frequency) {
+export function getModulator(t, type, frequency) {
   let o = getAudioContext().createOscillator();
   o.type = type;
   o.frequency.value = frequency;
   o.start(t);
   return {
     node: o,
+    frequency: o.frequency,
     stop: (time) => {
       o.stop(time);
     },
@@ -66,7 +67,7 @@ export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, t, dur
 }
 
 export function modulateParameterWithLfo(param, type, freq, depth, t, audioNodes) {
-  var lfo = getOscillator(t, type, freq);
+  var lfo = getModulator(t, type, freq);
   var lfoGain = gainNode(depth);
   lfo.node.connect(lfoGain);
   lfoGain.connect(param);
@@ -85,11 +86,13 @@ export function modulateParameterWithNode(param, node, depth, t, audioNodes) {
 
 export function processModulation(key, param, t, value, audioNodes) {
   let modulations = [];
-  for (let i = 1; i < 100; i++) {
+  let maxRecursion = 100;
+  for (let i = 1; i < maxRecursion; i++) {
     let recursiveModulation = '';
     for (let count = 0; count < i; count++) recursiveModulation += 'nmod:';
     let val = value[recursiveModulation + key];
     if (Array.isArray(val)) {
+      // console.log(val);
       if (i > 1) param = modulations[modulations.length - 1];
       const dur = value.duration;
       let v = val[0];
@@ -272,6 +275,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
   }
 
   // get source AudioNode
+  let soundHandle;
   let sourceNode;
   if (source) {
     sourceNode = source(t, value, hapDuration, cps);
@@ -284,7 +288,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       });
       activeSoundSources.delete(chainID);
     };
-    const soundHandle = await onTrigger(t, value, onEnded, cps);
+    soundHandle = await onTrigger(t, value, onEnded, cps);
 
     if (soundHandle) {
       if (value.cut !== undefined) soundHandle.cut = value.cut;
@@ -303,6 +307,10 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
   if (ac.currentTime > t) {
     logger('[webaudio] skip hap: still loading', ac.currentTime - t);
     return;
+  }
+
+  if (value['nmod:nfm'] !== undefined) {
+    processModulation('nfm', soundHandle.frequency, t, value, audioNodes);
   }
 
   // console.log(value);

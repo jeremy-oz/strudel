@@ -70,6 +70,7 @@ export function registerSynthSounds() {
         stop(envEnd);
         return {
           node,
+          frequency: sound.frequency,
           stop: (endTime) => {
             stop(endTime);
           },
@@ -475,6 +476,7 @@ export function getOscillator(s, t, value) {
 
   return {
     node: noiseMix?.node || o,
+    frequency: o.frequency,
     stop: (time) => {
       fmModulator.stop(time);
       vibratoOscillator?.stop(time);
