@@ -86,8 +86,7 @@ export function modulateParameterWithNode(param, node, depth, t, audioNodes) {
 
 export function processModulation(key, param, t, value, audioNodes) {
   let modulations = [];
-  let maxRecursion = 100;
-  for (let i = 1; i < maxRecursion; i++) {
+  for (let i = 1; i < 100; i++) {
     let recursiveModulation = '';
     for (let count = 0; count < i; count++) recursiveModulation += 'nmod:';
     let val = value[recursiveModulation + key];
@@ -213,6 +212,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     bus,
     busgain = 1,
     cut,
+    fmi,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
@@ -309,11 +309,11 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     return;
   }
 
-  if (value['nmod:nfm'] !== undefined) {
-    processModulation('nfm', soundHandle.frequency, t, value, audioNodes);
+  if (fmi !== undefined) {
+    processModulation('fmi', soundHandle.frequency, t, value, audioNodes);
   }
 
-  // console.log(value);
+  console.log(value);
 
   let busGain;
   if (bus !== undefined) {
