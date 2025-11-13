@@ -2587,8 +2587,8 @@ export const scrub = register(
 
 // webdrone
 
-export const { abus } = registerControl('bus');
-export const { abusgain } = registerControl('busgain');
+export const { abus } = registerControl('abus');
+export const { abusgain } = registerControl('abusgain');
 
 /**
  * Audio Engine: webdrone
