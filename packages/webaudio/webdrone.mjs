@@ -212,7 +212,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     bus,
     busgain = 1,
     cut,
-    fmi,
+    nfreqmod,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
@@ -309,8 +309,8 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     return;
   }
 
-  if (fmi !== undefined) {
-    processModulation('fmi', soundHandle.frequency, t, value, audioNodes);
+  if (nfreqmod !== undefined) {
+    processModulation('nfreqmod', soundHandle.frequency, t, value, audioNodes);
   }
 
   console.log(value);
