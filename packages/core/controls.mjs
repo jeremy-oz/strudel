@@ -2664,11 +2664,11 @@ export function nenv(depth = 1, attack = 0, decay = 0.25, sustain = 0, release =
 export function nbus(id, depth = 2) {
   id = reify(id);
   depth = reify(depth);
-  return id.innerBind((i) => depth.innerBind((de) => pure(['bus', i, de])));
+  return id.innerBind((i) => depth.innerBind((de) => pure([{ program: 'bus', id: i, depth: de }])));
 }
 
 export function norb(id, depth = 2) {
   id = reify(id);
   depth = reify(depth);
-  return id.innerBind((i) => depth.innerBind((de) => pure(['orb', i, de])));
+  return id.innerBind((i) => depth.innerBind((de) => pure([{ program: 'orb', id: i, depth: de }])));
 }

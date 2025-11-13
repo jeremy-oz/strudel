@@ -97,7 +97,6 @@ export function processModulation(key, param, t, value, audioNodes) {
       let v = val[0];
       if (v.program === 'lfo') {
         const lfotype = v.type;
-
         var freq = parseFloat(v.freq);
         var note;
         if (v.note !== undefined) note = v.note;
@@ -107,7 +106,6 @@ export function processModulation(key, param, t, value, audioNodes) {
         }
         if (note !== undefined) freq = midiToFreq(note);
         if (v.addfreq !== undefined) freq += parseFloat(v.addfreq);
-
         const depth = parseFloat(v.depth);
         if (v.sync >= 0.5) freq = freq / dur;
         let m = modulateParameterWithLfo(param, lfotype, freq, depth, t, audioNodes);
