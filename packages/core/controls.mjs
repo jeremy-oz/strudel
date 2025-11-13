@@ -2603,9 +2603,7 @@ export const { nmod } = registerControl('nmod');
 
 export const { nfreqmod } = registerControl('nfreqmod');
 
-register('nfm', (val, pat) => {
-  return pat.nfreqmod(1).nmod(val);
-})
+register('nfm', (val, pat) => pat.nfreqmod(1).nmod(val));
 
 export function nlfo(depth = 1, frequency = 1, type = 'sine', sync = 0) {
   type = reify(type);
