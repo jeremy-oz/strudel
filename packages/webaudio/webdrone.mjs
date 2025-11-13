@@ -211,6 +211,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     busgain = 1,
     cut,
     nfreqmod,
+    djf,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
@@ -440,10 +441,10 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       }
       chain.push(bp);
       // if (ftype === '24db') chain.push(bp);
-    } else if (key.startsWith('djf')) {
-      var ndjf = getWorklet(ac, 'djf-processor', {});
-      processModulation(ndjf.parameters.get('value'), val, t, value, audioNodes);
-      chain.push(ndjf);
+      // } else if (key.startsWith('djf')) {
+      //   var ndjf = getWorklet(ac, 'djf-processor', {});
+      //   processModulation(ndjf.parameters.get('value'), val, t, value, audioNodes);
+      //   chain.push(ndjf);
     } else if (key.startsWith('vowel')) {
       var vowelFilter = ac.createVowelFilter(val);
       chain.push(vowelFilter);
@@ -543,6 +544,8 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     orbitBus.getReverb(roomsize, roomfade, roomlp, roomdim, roomIR, irspeed, irbegin);
     orbitBus.sendReverb(postGain, room);
   }
+
+  if (djf != null) orbitBus.getDjf(djf, t);
 
   // analyser
   if (analyze) {
