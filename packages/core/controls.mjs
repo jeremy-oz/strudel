@@ -2585,11 +2585,19 @@ export const scrub = register(
   false,
 );
 
-// Webdrone
+// webdrone
 
-export const { nmod } = registerControl('nmod');
 export const { bus } = registerControl('bus');
 export const { busgain, bgain } = registerControl('busgain', 'bgain');
+
+/**
+ * Audio Engine: webdrone
+ * Used to modulate an audio parameter at audio rate with a webdrone modulator (nlfo, nenv, nbus, norbit)
+ * @name nmod
+ * @example
+ * d1: s("saw").gain(0).nmod(nlfo(1).nfreq(1)).webdrone();
+ */
+export const { nmod } = registerControl('nmod');
 
 export function nlfo(depth = 1, frequency = 1, type = 'sine', sync = 0) {
   type = reify(type);
