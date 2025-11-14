@@ -91,7 +91,6 @@ export function processModulation(key, param, t, value, audioNodes) {
     for (let count = 0; count < i; count++) recursiveModulation += 'nmod:';
     let val = value[recursiveModulation + key];
     if (Array.isArray(val)) {
-      // console.log(val);
       if (i > 1) param = modulations[modulations.length - 1];
       const dur = value.duration;
       let v = val[0];
@@ -250,8 +249,6 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     activeSoundSources.delete(chainID);
   }
 
-  // console.log(value);
-
   var audioNodes = [];
 
   if (['-', '~', '_'].includes(s)) {
@@ -311,8 +308,6 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
   if (nfreqmod !== undefined) {
     processModulation('nfreqmod', soundHandle.frequency, t, value, audioNodes);
   }
-
-  console.log(value);
 
   let busGain;
   if (abus !== undefined) {
