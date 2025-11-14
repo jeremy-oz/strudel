@@ -504,6 +504,6 @@ export function stringifyValues(value, compact = false) {
 
 export let webdroneActive = false;
 
-export function setWebdroneActive(val) {
+export function useWebdrone(val) {
   webdroneActive = val;
 }
