@@ -323,7 +323,7 @@ class DJFProcessor extends AudioWorkletProcessor {
     this.started = hasInput;
 
     const value = clamp(parameters.value[0], 0, 1);
-    const q = clamp(parameters.q[0], 0, 1);
+    const resonance = clamp(parameters.q[0], 0, 1);
     let filterType = 'none';
     let cutoff;
     let v = 1;
@@ -341,7 +341,7 @@ class DJFProcessor extends AudioWorkletProcessor {
         if (filterType == 'none') {
           output[i][n] = input[i][n];
         } else {
-          this.filters[i].update(input[i][n], cutoff, q);
+          this.filters[i].update(input[i][n], cutoff, resonance);
           if (filterType === 'lopass') {
             output[i][n] = this.filters[i].s1;
           } else if (filterType === 'hipass') {
