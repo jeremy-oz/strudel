@@ -322,8 +322,8 @@ class DJFProcessor extends AudioWorkletProcessor {
     const hasInput = !(input[0] === undefined);
     this.started = hasInput;
 
-    const value = parameters.value[0];
-    const q = parameters.q[0];
+    const value = clamp(parameters.value[0], 0, 1);
+    const q = clamp(parameters.q[0], 0, 1);
     let filterType = 'none';
     let cutoff;
     let v = 1;
