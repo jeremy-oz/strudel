@@ -2590,6 +2590,9 @@ export const scrub = register(
 export const { abus } = registerControl('abus');
 export const { abusgain } = registerControl('abusgain');
 
+export const { ndjfcutoff } = registerControl('ndjfcutoff', 'ndjf');
+export const { ndjfresonance } = registerControl('ndjfresonance', 'ndjfq');
+
 /**
  * Audio Engine: webdrone
  * Used to modulate an audio parameter at audio rate with a webdrone modulator (nlfo, nenv, nbus, norbit)
