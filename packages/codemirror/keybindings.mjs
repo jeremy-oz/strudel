@@ -1,9 +1,10 @@
 import { defaultKeymap } from '@codemirror/commands';
 import { Prec } from '@codemirror/state';
-import { keymap, ViewPlugin } from '@codemirror/view';
+import { keymap, ViewPlugin, EditorView } from '@codemirror/view';
 // import { searchKeymap } from '@codemirror/search';
 import { emacs } from '@replit/codemirror-emacs';
 import { vim, Vim } from '@replit/codemirror-vim';
+import { commands as helixCommands, helix } from 'codemirror-helix';
 // import { vim } from './vim_test.mjs';
 import { vscodeKeymap } from '@replit/codemirror-vscode-keymap';
 import { logger } from '@strudel/core';
@@ -124,8 +125,76 @@ try {
   console.error('Vim ex command setup failed (defineEx missing or Vim unavailable)', e);
 }
 
+const helixExtras = (controls) =>
+  helixCommands.of([
+    {
+      name: 'write',
+      aliases: ['w'],
+      help: 'Evaluate current buffer',
+      handler() {
+        controls?.evaluate?.();
+        return { message: '[helix] :w — evaluating code' };
+      },
+    },
+    {
+      name: 'quit',
+      aliases: ['q'],
+      help: 'Stop current loop',
+      handler() {
+        controls?.stop?.();
+        return { message: '[helix] :q — stopping loop' };
+      },
+    },
+  ]);
+
+let latestControls = null;
+
+export function registerKeybindingHandler({ onEvaluate, onStop } = {}) {
+  const dispatchViaEvent = (type, detail) => {
+    const ev = new CustomEvent(type, { detail, cancelable: true });
+    const prevented = document.dispatchEvent(ev) === false;
+    return { prevented, ev };
+  };
+
+  return EditorView.updateListener.of((update) => {
+    const view = update.view;
+    latestControls = {
+      evaluate() {
+        if (onEvaluate?.() === false) {
+          return;
+        }
+        const { prevented } = dispatchViaEvent('repl-evaluate', { source: 'helix', view });
+        if (!prevented) {
+          view.dom.dispatchEvent?.(
+            new KeyboardEvent('keydown', {
+              key: 'Enter',
+              code: 'Enter',
+              ctrlKey: true,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+        }
+      },
+      stop() {
+        if (onStop?.() === false) {
+          return;
+        }
+        const { prevented } = dispatchViaEvent('repl-stop', { source: 'helix', view });
+        if (!prevented) {
+          view.dom.dispatchEvent?.(
+            new KeyboardEvent('keydown', { key: '.', code: 'Period', altKey: true, bubbles: true, cancelable: true }),
+          );
+        }
+      },
+    };
+  });
+}
+
 const keymaps = {
   vim,
+  helix: () => [helix(), helixExtras(latestControls)].flat(),
+
   emacs,
   codemirror: () => keymap.of(defaultKeymap),
   vscode: vscodeExtension,
