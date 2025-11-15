@@ -312,6 +312,7 @@ class DJFProcessor extends AudioWorkletProcessor {
 
   constructor() {
     super();
+    this.started = false;
     this.filters = [new TwoPoleFilter(), new TwoPoleFilter()];
   }
 
@@ -320,6 +321,7 @@ class DJFProcessor extends AudioWorkletProcessor {
     const output = outputs[0];
 
     const hasInput = !(input[0] === undefined);
+    if (this.started && !hasInput) return false;
     this.started = hasInput;
 
     const value = clamp(parameters.value[0], 0, 1);
