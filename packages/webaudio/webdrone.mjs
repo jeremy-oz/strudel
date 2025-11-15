@@ -438,9 +438,9 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       // if (ftype === '24db') chain.push(bp);
     } else if (key.startsWith('ndjfcutoff')) {
       var ndjfq = GetIndexedValue(value, 'ndjfresonance', index, 0.1);
-      var ndjf = getWorklet(ac, 'djf-processor', {value: val, q: ndjfq});
-      processModulation(ndjf.parameters.get('value'), val, t, value, audioNodes);
-      processModulation(ndjf.parameters.get('q'), ndjfq, t, value, audioNodes);
+      var ndjf = getWorklet(ac, 'djf-processor', { value: val, q: ndjfq });
+      processModulation('ndjfcutoff', ndjf.parameters.get('value'), t, value, audioNodes);
+      processModulation('ndjfresonance', ndjf.parameters.get('q'), t, value, audioNodes);
       chain.push(ndjf);
     } else if (key.startsWith('vowel')) {
       var vowelFilter = ac.createVowelFilter(val);
