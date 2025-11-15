@@ -140,6 +140,7 @@ export function registerSynthSounds() {
 
       return {
         node,
+        frequency: o.frequency,
         stop: (endTime) => {
           o.stop(endTime);
         },
@@ -206,6 +207,7 @@ export function registerSynthSounds() {
 
       return {
         node: envGain,
+        frequency: o.parameters.get('frequency'),
         stop: (time) => {
           timeoutNode.stop(time);
         },
@@ -359,6 +361,7 @@ export function registerSynthSounds() {
 
       return {
         node: envGain,
+        frequency: o.parameters.get('frequency'),
         stop: (time) => {
           timeoutNode.stop(time);
         },
