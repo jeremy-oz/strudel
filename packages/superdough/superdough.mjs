@@ -524,7 +524,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     activeSoundSources.forEach((ch, id) => {
       if (ch.cut !== undefined && ch.cut === cut) {
         ch?.node?.gain?.linearRampToValueAtTime(0, t + 0.01);
-        // ch?.stop?.(t+1);
+        ch?.stop?.( t +0.1);
         activeSoundSources.delete(id);
       }
     });
