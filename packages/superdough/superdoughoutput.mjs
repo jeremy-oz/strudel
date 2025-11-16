@@ -1,4 +1,4 @@
-import { effectSend, getWorklet, webAudioTimeout } from './helpers.mjs';
+import { effectSend, getCompressor, getWorklet, webAudioTimeout } from './helpers.mjs';
 import { errorLogger } from './logger.mjs';
 import { clamp } from './util.mjs';
 
@@ -130,7 +130,9 @@ export class SuperdoughOutput {
     this.audioContext.destination.channelCount = maxChannelCount;
     this.channelMerger = new ChannelMergerNode(audioContext, { numberOfInputs: audioContext.destination.channelCount });
     this.destinationGain = new GainNode(audioContext);
-    this.channelMerger.connect(this.destinationGain);
+    this.limiter = getCompressor(audioContext, 0, 1, 0, 0.01, 0.01);
+    this.channelMerger.connect(this.limiter);
+    this.limiter.connect(this.destinationGain);
     this.destinationGain.connect(audioContext.destination);
   }
 
@@ -141,8 +143,10 @@ export class SuperdoughOutput {
   disconnect() {
     this.channelMerger.disconnect();
     this.destinationGain.disconnect();
+    this.limiter.disconnect();
     this.destinationGain = null;
     this.channelMerger = null;
+    this.limiter = null;
   }
   connectToDestination = (input, channels = [0, 1]) => {
     //This upmix can be removed if correct channel counts are set throughout the app,

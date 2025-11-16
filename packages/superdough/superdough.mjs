@@ -451,6 +451,11 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     compressorKnee,
     compressorAttack,
     compressorRelease,
+    mcompressor,
+    mcompressorKnee = 0,
+    mcompressorRatio = 1,
+    mcompressorAttack = 0.01,
+    mcompressorRelease = 0.01,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
@@ -528,6 +533,15 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     logger('[webaudio] skip hap: still loading', ac.currentTime - t);
     return;
   }
+
+  if (mcompressor !== undefined) {
+    audioController.output.limiter.threshold.value = mcompressor;
+    audioController.output.limiter.knee.value = mcompressorKnee;
+    audioController.output.limiter.ratio.value = mcompressorRatio;
+    audioController.output.limiter.attack.value = mcompressorAttack;
+    audioController.output.limiter.release.value = mcompressorRelease;
+  }
+
   const chain = []; // audio nodes that will be connected to each other sequentially
   chain.push(sourceNode);
   stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch }));

@@ -2584,3 +2584,23 @@ export const scrub = register(
   },
   false,
 );
+
+/**
+ * Compressor on the final output.
+ * @name mcompressor
+ * @example
+ * s("bd sd [~ bd] sd,hh*8")
+ * .mcompressor("-6:9:3:0.01:0.01")
+ *
+ */
+export const { mcompressor } = registerControl([
+  'mcompressor',
+  'mcompressorRatio',
+  'mcompressorKnee',
+  'mcompressorAttack',
+  'mcompressorRelease',
+]);
+export const { mcompressorKnee } = registerControl('mcompressorKnee');
+export const { mcompressorRatio } = registerControl('mcompressorRatio');
+export const { mcompressorAttack } = registerControl('mcompressorAttack');
+export const { mcompressorRelease } = registerControl('mcompressorRelease');
