@@ -1125,42 +1125,42 @@ function _composeOp(a, b, func) {
 
     ntype: [
       (a, b) => {
-        if (typeof a === 'object') a[0].type = b;
+        if (typeof a[0] === 'object') a[0].type = b;
         return a;
       },
     ],
 
     natt: [
       (a, b) => {
-        if (typeof a === 'object') a[0].attack = b;
+        if (typeof a[0] === 'object') a[0].attack = b;
         return a;
       },
     ],
 
     ndec: [
       (a, b) => {
-        if (typeof a === 'object') a[0].decay = b;
+        if (typeof a[0] === 'object') a[0].decay = b;
         return a;
       },
     ],
 
     nsus: [
       (a, b) => {
-        if (typeof a === 'object') a[0].sustain = b;
+        if (typeof a[0] === 'object') a[0].sustain = b;
         return a;
       },
     ],
 
     nrel: [
       (a, b) => {
-        if (typeof a === 'object') a[0].release = b;
+        if (typeof a[0] === 'object') a[0].release = b;
         return a;
       },
     ],
 
     nsync: [
       (a, b) => {
-        if (typeof a === 'object') a[0].sync = b;
+        if (typeof a[0] === 'object') a[0].sync = b;
         return a;
       },
     ],
