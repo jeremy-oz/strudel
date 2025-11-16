@@ -2587,6 +2587,16 @@ export const scrub = register(
 
 // webdrone
 
+export const { eqlgain } = registerControl(['eqlgain', 'eqlfrequency'], 'eql');
+export const { eqlfrequency } = registerControl('eqlfrequency', 'eqlf');
+
+export const { eqhgain } = registerControl(['eqhgain', 'eqhfrequency'], 'eqh');
+export const { eqhfrequency } = registerControl('eqhfrequency', 'eqhf');
+
+export const { eqmgain } = registerControl(['eqmgain', 'eqmfrequency', 'eqmq'], 'eqm');
+export const { eqmfrequency } = registerControl('eqmfrequency', 'eqmf');
+export const { eqmq } = registerControl('eqmq');
+
 export const { abus } = registerControl('abus');
 export const { abusgain } = registerControl('abusgain');
 

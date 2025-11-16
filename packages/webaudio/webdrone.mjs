@@ -469,6 +469,26 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       var compressorAttack = GetIndexedValue(value, 'compressorAttack', index, 0.001);
       var compressorRelease = GetIndexedValue(value, 'compressorRelease', index, 0.001);
       chain.push(getCompressor(ac, val, compressorRatio, compressorKnee, compressorAttack, compressorRelease));
+    } else if (key.startsWith('eqlgain')) {
+      let freq = GetIndexedValue(value, 'eqlfrequency', index, 100);
+      let eql = new BiquadFilterNode(ac, { type: 'lowshelf', gain: val, frequency: freq });
+      processModulation(key, eql.gain, t, value, audioNodes);
+      processModulation('eqlfrequency' + index, eql.frequency, t, value, audioNodes);
+      chain.push(eql);
+    } else if (key.startsWith('eqhgain')) {
+      let freq = GetIndexedValue(value, 'eqhfrequency', index, 5000);
+      let eqh = new BiquadFilterNode(ac, { type: 'highshelf', gain: val, frequency: freq });
+      processModulation(key, eqh.gain, t, value, audioNodes);
+      processModulation('eqhfrequency' + index, eqh.frequency, t, value, audioNodes);
+      chain.push(eqh);
+    } else if (key.startsWith('eqmgain')) {
+      let freq = GetIndexedValue(value, 'eqmfrequency', index, 1000);
+      let q = GetIndexedValue(value, 'eqmq', index, 0.5);
+      let eqm = new BiquadFilterNode(ac, { type: 'peaking', gain: val, frequency: freq, q: q });
+      processModulation(key, eqm.gain, t, value, audioNodes);
+      processModulation('eqmfrequency' + index, eqm.frequency, t, value, audioNodes);
+      processModulation('eqmq' + index, eqm.q, t, value, audioNodes);
+      chain.push(eqm);
     } else if (key === 'distort' || key.startsWith('distort_')) {
       var distort = val;
       var distortvol = GetIndexedValue(value, 'distortvol', index, getDefaultValue('distortvol'));
