@@ -443,8 +443,8 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     } else if (key.startsWith('ndjfcutoff')) {
       var ndjfq = GetIndexedValue(value, 'ndjfresonance', index, 0.1);
       var ndjf = getWorklet(ac, 'djf-processor', { value: val, q: ndjfq });
-      processModulation('ndjfcutoff', ndjf.parameters.get('value'), t, value, audioNodes);
-      processModulation('ndjfresonance', ndjf.parameters.get('q'), t, value, audioNodes);
+      processModulation('ndjfcutoff' + index, ndjf.parameters.get('value'), t, value, audioNodes);
+      processModulation('ndjfresonance' + index, ndjf.parameters.get('q'), t, value, audioNodes);
       chain.push(ndjf);
     } else if (key.startsWith('vowel')) {
       var vowelFilter = ac.createVowelFilter(val);
