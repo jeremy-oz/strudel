@@ -6,7 +6,6 @@ import { isUdels } from './repl/util.mjs';
 export const audioEngineTargets = {
   webaudio: 'webaudio',
   osc: 'osc',
-  webdrone: 'webdrone',
 };
 
 export const soundFilterType = {

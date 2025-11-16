@@ -94,7 +94,6 @@ export function useReplContext() {
         }
       },
       beforeEval: () => {
-        webdrone(audioEngineTarget === audioEngineTargets.webdrone);
         return audioReady;
       },
       afterEval: (all) => {
