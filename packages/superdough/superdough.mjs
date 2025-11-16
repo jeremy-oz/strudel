@@ -550,7 +550,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
         soundHandle.cut = cut;
         for (let i = 0; i < cut.length; i++) {
           activeSoundSources.forEach((ch, id) => {
-            if (ch.cut.includes(cut[i])) {
+            if (ch.cut !== undefined && ch.cut.includes(cut[i])) {
               ch?.node?.gain?.setValueAtTime(0, t);
               ch?.stop?.(t + 0.1);
               activeSoundSources.delete(id);
