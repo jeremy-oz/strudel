@@ -3,7 +3,8 @@ import { getAudioContext, getWorklet } from './index.mjs';
 import { getDefaultValue } from './index.mjs';
 import { getFilterType } from './index.mjs';
 import { midiToFreq } from './util.mjs';
-import * as sd from './index.mjs';
+import { getSuperdoughAudioController} from './index.mjs';
+import { getPhaser} from './index.mjs'
 
 let audioBusses = {};
 
@@ -122,7 +123,7 @@ export function processModulation(key, param, t, value, audioNodes) {
           modulations.push(m);
         } else console.warn('Audio bus ' + busId + ' is undefined.');
       } else if (v.program === 'orb') {
-        const audioController = sd.getSuperdoughAudioController();
+        const audioController = getSuperdoughAudioController();
         let orbitId = parseInt(v.id);
         if (audioController.nodes[orbitId] !== undefined) {
           let depth = v.depth;
@@ -319,7 +320,7 @@ export const webdroneAudio = (
       var phaserdepth = GetIndexedValue(value, 'phaserdepth', index);
       var phasersweep = GetIndexedValue(value, 'phasersweep', index, 0);
       var phasercenter = GetIndexedValue(value, 'phasercenter', index, 0);
-      var phaserFX = sd.getPhaser(t, endWithRelease, val, phaserdepth, phasercenter, phasersweep);
+      var phaserFX = getPhaser(t, endWithRelease, val, phaserdepth, phasercenter, phasersweep);
       chain.push(phaserFX);
     } else if (key === 'tremolo' || key.startsWith('tremolo_')) {
       var tremolosync = GetIndexedValue(value, 'tremolosync', index, 0);
