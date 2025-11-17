@@ -16,7 +16,6 @@ import { loadBuffer } from './sampler.mjs';
 import { getAudioContext } from './audioContext.mjs';
 import { SuperdoughAudioController } from './superdoughoutput.mjs';
 import { processModulation, webdroneAudio } from './webdrone.mjs';
-import { webdroneActive } from '@strudel/core';
 
 export const DEFAULT_MAX_POLYPHONY = 128;
 const DEFAULT_AUDIO_DEVICE_NAME = 'System Standard';
@@ -540,7 +539,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   chain.push(sourceNode);
   stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch }));
 
-  if (webdroneActive) {
+  if (value.webdroneActive) {
     webdroneAudio(ac, value, chain, audioNodes, endWithRelease, t, hapDuration, cps, cycle);
   } else {
     // gain stage
