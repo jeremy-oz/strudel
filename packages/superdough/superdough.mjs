@@ -503,6 +503,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
 
   // get source AudioNode
   let sourceNode;
+  let soundHandle;
   if (source) {
     sourceNode = source(t, value, hapDuration, cps);
   } else if (getSound(s)) {
@@ -511,7 +512,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
       audioNodes.forEach((n) => n?.disconnect());
       activeSoundSources.delete(chainID);
     };
-    const soundHandle = await onTrigger(t, value, onEnded, cps);
+    soundHandle = await onTrigger(t, value, onEnded, cps);
 
     if (soundHandle) {
       sourceNode = soundHandle.node;
