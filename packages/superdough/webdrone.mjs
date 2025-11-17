@@ -136,7 +136,7 @@ export function processModulation(key, param, t, value, audioNodes) {
 
 // Engine
 
-export const webdroneAudio = async (ac, value, sourceNode, soundHandle, chain, audioNodes, endWithRelease, t, hapDuration, cps = 0.5, cycle = 0.5) => {
+export const webdroneAudio = (ac, value, sourceNode, soundHandle, chain, audioNodes, endWithRelease, t, hapDuration, cps = 0.5, cycle = 0.5) => {
 
   if (value.nfreqmod !== undefined) {
     processModulation('nfreqmod', soundHandle.frequency, t, value, audioNodes);

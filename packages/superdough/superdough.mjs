@@ -534,7 +534,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   const chain = []; // audio nodes that will be connected to each other sequentially
 
   if (webdroneActive) {
-    await webdroneAudio(ac, value, sourceNode, soundHandle, chain, audioNodes, endWithRelease, t, hapDuration, cps, cycle);
+    webdroneAudio(ac, value, sourceNode, soundHandle, chain, audioNodes, endWithRelease, t, hapDuration, cps, cycle);
   } else {
     chain.push(sourceNode);
     stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch }));
