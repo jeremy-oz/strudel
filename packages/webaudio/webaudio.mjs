@@ -11,9 +11,6 @@ const { Pattern, logger, repl } = strudel;
 import './supradough.mjs';
 import { workletUrl } from 'supradough';
 
-import { webdroneAudio } from './webdrone.mjs';
-import { webdroneActive } from '@strudel/core';
-
 registerWorklet(workletUrl);
 
 setLogger(logger);
@@ -26,8 +23,7 @@ const hap2value = (hap) => {
 // uses more precise, absolute t if available, see https://github.com/tidalcycles/strudel/pull/1004
 // TODO: refactor output callbacks to eliminate deadline
 export const webaudioOutput = (hap, _deadline, hapDuration, cps, t) => {
-  if (webdroneActive) return webdroneAudio(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
-  else return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
+  return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
 };
 
 export function webaudioRepl(options = {}) {

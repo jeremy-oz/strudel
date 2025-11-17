@@ -1,20 +1,11 @@
-import { logger } from 'superdough';
-import { loadBuffer } from 'superdough';
-import { createFilter, gainNode, getCompressor, getDistortion, getLfo, effectSend } from 'superdough';
-import { getAudioContext, getWorklet } from 'superdough';
-import { DEFAULT_MAX_POLYPHONY } from 'superdough';
-import { getDefaultValue } from 'superdough';
-import { mapChannelNumbers } from 'superdough';
-import { applyGainCurve } from 'superdough';
-import { getSound } from 'superdough';
-import { getFilterType } from 'superdough';
-import { getAnalyserById } from 'superdough';
-import { midiToFreq, nanFallback, cycleToSeconds } from 'superdough/util.mjs';
-import * as sd from 'superdough';
+import { createFilter, gainNode, getCompressor, getDistortion, getLfo } from './index.mjs';
+import { getAudioContext, getWorklet } from './index.mjs';
+import { getDefaultValue } from './index.mjs';
+import { getFilterType } from './index.mjs';
+import { midiToFreq } from './util.mjs';
+import * as sd from './index.mjs';
 
 let audioBusses = {};
-let maxPolyphony = DEFAULT_MAX_POLYPHONY;
-let activeSoundSources = new Map();
 
 // Utility Functions
 
@@ -145,179 +136,17 @@ export function processModulation(key, param, t, value, audioNodes) {
 
 // Engine
 
-export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
-  const ac = getAudioContext();
-  const audioController = sd.getSuperdoughAudioController();
+export const webdroneAudio = async (ac, value, sourceNode, soundHandle, chain, audioNodes, endWithRelease, t, hapDuration, cps = 0.5, cycle = 0.5) => {
 
-  let { stretch } = value;
-  if (stretch != null) {
-    //account for phase vocoder latency
-    const latency = 0.04;
-    t = t - latency;
-  }
-
-  if (typeof value !== 'object') {
-    throw new Error(
-      `expected hap.value to be an object, but got "${value}". Hint: append .note() or .s() to the end`,
-      'error',
-    );
-  }
-
-  value.duration = hapDuration;
-
-  // calculate absolute time
-  if (t < ac.currentTime) {
-    console.warn(
-      `[superdough]: cannot schedule sounds in the past (target: ${t.toFixed(2)}, now: ${ac.currentTime.toFixed(2)})`,
-    );
-    return;
-  }
-  // destructure
-  let {
-    s = getDefaultValue('s'),
-    bank,
-    source,
-    gain = getDefaultValue('gain'),
-    postgain = getDefaultValue('postgain'),
-    density = getDefaultValue('density'),
-    duckorbit,
-    duckonset,
-    duckattack,
-    duckdepth,
-    // filters
-    drive = 0.69,
-    release = 0,
-    //
-    dry,
-    delay = getDefaultValue('delay'),
-    delayfeedback = getDefaultValue('delayfeedback'),
-    delaysync = getDefaultValue('delaysync'),
-    delaytime,
-    orbit = getDefaultValue('orbit'),
-    room,
-    roomfade,
-    roomlp,
-    roomdim,
-    roomsize,
-    ir,
-    irspeed,
-    irbegin,
-    i = getDefaultValue('i'),
-    velocity = getDefaultValue('velocity'),
-    analyze, // analyser wet
-    fft = getDefaultValue('fft'), // fftSize 0 - 10
-    abus,
-    abusgain = 1,
-    cut,
-    nfreqmod,
-    djf,
-  } = value;
-
-  delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
-
-  const orbitChannels = mapChannelNumbers(
-    sd.multiChannelOrbits && orbit > 0 ? [orbit * 2 - 1, orbit * 2] : getDefaultValue('channels'),
-  );
-
-  const channels = value.channels != null ? mapChannelNumbers(value.channels) : orbitChannels;
-  const orbitBus = audioController.getOrbit(orbit, channels);
-  if (duckorbit != null) {
-    audioController.duck(duckorbit, t, duckonset, duckattack, duckdepth);
-  }
-
-  gain = applyGainCurve(nanFallback(gain, 1));
-  postgain = applyGainCurve(postgain);
-  shapevol = applyGainCurve(shapevol);
-  distortvol = applyGainCurve(distortvol);
-  delay = applyGainCurve(delay);
-  velocity = applyGainCurve(velocity);
-  tremolodepth = applyGainCurve(tremolodepth);
-  gain *= velocity; // velocity currently only multiplies with gain. it might do other things in the future
-
-  const end = t + hapDuration;
-  const endWithRelease = end + release;
-  const chainID = Math.round(Math.random() * 1000000);
-
-  // oldest audio nodes will be destroyed if maximum polyphony is exceeded
-  for (let i = 0; i <= activeSoundSources.size - maxPolyphony; i++) {
-    const ch = activeSoundSources.entries().next();
-    const source = ch.value[1];
-    const chainID = ch.value[0];
-    const endTime = t + 0.25;
-    source?.node?.gain?.linearRampToValueAtTime(0, endTime);
-    source?.stop?.(endTime);
-    activeSoundSources.delete(chainID);
-  }
-
-  var audioNodes = [];
-
-  if (['-', '~', '_'].includes(s)) {
-    return;
-  }
-
-  if (bank && s) {
-    s = `${bank}_${s}`;
-    value.s = s;
-  }
-
-  // get source AudioNode
-  let soundHandle;
-  let sourceNode;
-  if (source) {
-    sourceNode = source(t, value, hapDuration, cps);
-  } else if (getSound(s)) {
-    const { onTrigger } = getSound(s);
-    const onEnded = () => {
-      audioNodes.forEach((n) => {
-        n?.disconnect();
-        n?.stop?.(t);
-      });
-      activeSoundSources.delete(chainID);
-    };
-    soundHandle = await onTrigger(t, value, onEnded, cps);
-
-    if (soundHandle) {
-      sourceNode = soundHandle.node;
-
-      if (cut !== undefined) {
-        if (!Array.isArray(cut)) cut = [cut];
-        soundHandle.cut = cut;
-        for (let i = 0; i < cut.length; i++) {
-          activeSoundSources.forEach((ch, id) => {
-            if (ch.cut !== undefined && ch.cut.includes(cut[i])) {
-              ch?.node?.gain?.setValueAtTime(0, t);
-              ch?.stop?.(t + 0.1);
-              activeSoundSources.delete(id);
-            }
-          });
-        }
-      }
-
-      activeSoundSources.set(chainID, soundHandle);
-    }
-  } else {
-    throw new Error(`sound ${s} not found! Is it loaded?`);
-  }
-  if (!sourceNode) {
-    // if onTrigger does not return anything, we will just silently skip
-    // this can be used for things like speed(0) in the sampler
-    return;
-  }
-
-  if (ac.currentTime > t) {
-    logger('[webaudio] skip hap: still loading', ac.currentTime - t);
-    return;
-  }
-
-  if (nfreqmod !== undefined) {
+  if (value.nfreqmod !== undefined) {
     processModulation('nfreqmod', soundHandle.frequency, t, value, audioNodes);
   }
 
   let busGain;
-  if (abus !== undefined) {
-    busGain = gainNode(abusgain);
+  if (value.abus !== undefined) {
+    busGain = gainNode(value.abusgain);
     audioNodes.push(busGain);
-    const b = parseInt(abus);
+    const b = parseInt(value.abus);
     if (audioBusses[b] === undefined) {
       audioBusses[b] = gainNode(1);
       audioNodes.push(audioBusses[b]);
@@ -325,9 +154,9 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
     busGain.connect(audioBusses[b]);
   }
 
-  const chain = []; // audio nodes that will be connected to each other sequentially
   chain.push(sourceNode);
-  stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch }));
+
+  value.stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: value.stretch }));
 
   const ftype = getFilterType(value.ftype);
 
@@ -361,7 +190,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       lpParams.env = GetIndexedValue(value, 'lpenv', index, undefined);
       lpParams.anchor = GetIndexedValue(value, 'fanchor', index, undefined);
       lpParams.model = GetIndexedValue(value, 'ftype', index, ftype);
-      lpParams.drive = GetIndexedValue(value, 'drive', index, drive);
+      lpParams.drive = GetIndexedValue(value, 'drive', index, value.drive);
       lpParams.rate = GetIndexedValue(value, 'lprate', index, undefined);
       lpParams.sync = GetIndexedValue(value, 'lpsync', index, undefined);
       lpParams.depth = GetIndexedValue(value, 'lpdepth', index, undefined);
@@ -369,7 +198,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       lpParams.dcoffset = GetIndexedValue(value, 'lpdc', index, undefined);
       lpParams.skew = GetIndexedValue(value, 'lpskew', index, undefined);
       lpParams.type = 'lowpass';
-      let lp = createFilter(ac, t, end, lpParams, cps);
+      let lp = createFilter(ac, t, value.end, lpParams, cps);
       processModulation(key, lp.frequency, t, value, audioNodes);
       processModulation('resonance' + index, lp.Q, t, value, audioNodes);
       if (lp.lfo !== undefined) {
@@ -391,7 +220,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       hpParams.env = GetIndexedValue(value, 'hpenv', index, undefined);
       hpParams.anchor = GetIndexedValue(value, 'fanchor', index, undefined);
       hpParams.model = GetIndexedValue(value, 'ftype', index, ftype);
-      hpParams.drive = GetIndexedValue(value, 'drive', index, drive);
+      hpParams.drive = GetIndexedValue(value, 'drive', index, value.drive);
       hpParams.rate = GetIndexedValue(value, 'hprate', index, undefined);
       hpParams.sync = GetIndexedValue(value, 'hpsync', index, undefined);
       hpParams.depth = GetIndexedValue(value, 'hpdepth', index, undefined);
@@ -399,7 +228,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       hpParams.dcoffset = GetIndexedValue(value, 'hpdc', index, undefined);
       hpParams.skew = GetIndexedValue(value, 'hpskew', index, undefined);
       hpParams.type = 'highpass';
-      let hp = createFilter(ac, t, end, hpParams, cps);
+      let hp = createFilter(ac, t, value.end, hpParams, cps);
       processModulation(key, hp.frequency, t, value, audioNodes);
       processModulation('hresonance' + index, hp.Q, t, value, audioNodes);
       if (hp.lfo !== undefined) {
@@ -421,7 +250,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       bpParams.env = GetIndexedValue(value, 'bpenv', index, undefined);
       bpParams.anchor = GetIndexedValue(value, 'fanchor', index, undefined);
       bpParams.model = GetIndexedValue(value, 'ftype', index, ftype);
-      bpParams.drive = GetIndexedValue(value, 'drive', index, drive);
+      bpParams.drive = GetIndexedValue(value, 'drive', index, value.drive);
       bpParams.rate = GetIndexedValue(value, 'bprate', index, undefined);
       bpParams.sync = GetIndexedValue(value, 'bpsync', index, undefined);
       bpParams.depth = GetIndexedValue(value, 'bpdepth', index, undefined);
@@ -429,7 +258,7 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
       bpParams.dcoffset = GetIndexedValue(value, 'bpdc', index, undefined);
       bpParams.skew = GetIndexedValue(value, 'bpskew', index, undefined);
       bpParams.type = 'bandpass';
-      let bp = createFilter(ac, t, end, bpParams, cps);
+      let bp = createFilter(ac, t, value.end, bpParams, cps);
       processModulation(key, bp.frequency, t, value, audioNodes);
       processModulation('bandq' + index, bp.Q, t, value, audioNodes);
       if (bp.lfo !== undefined) {
@@ -539,51 +368,4 @@ export const webdroneAudio = async (value, t, hapDuration, cps = 0.5, cycle = 0.
   const chainSum = gainNode(1);
   chain.push(chainSum);
   if (busGain !== undefined) chainSum.connect(busGain);
-
-  // last gain
-  const postGain = new GainNode(ac, { gain: postgain });
-  chain.push(postGain);
-
-  // delay
-  if (delay > 0 && delaytime > 0 && delayfeedback > 0) {
-    orbitBus.getDelay(delaytime, delayfeedback, t);
-    orbitBus.sendDelay(postGain, delay);
-  }
-  // reverb
-  if (room > 0) {
-    let roomIR;
-    if (ir !== undefined) {
-      let url;
-      let sample = getSound(ir);
-      if (Array.isArray(sample)) {
-        url = sample.data.samples[i % sample.data.samples.length];
-      } else if (typeof sample === 'object') {
-        url = Object.values(sample.data.samples).flat()[i % Object.values(sample.data.samples).length];
-      }
-      roomIR = await loadBuffer(url, ac, ir, 0);
-    }
-    orbitBus.getReverb(roomsize, roomfade, roomlp, roomdim, roomIR, irspeed, irbegin);
-    orbitBus.sendReverb(postGain, room);
-  }
-
-  if (djf != null) orbitBus.getDjf(djf, t);
-
-  // analyser
-  if (analyze) {
-    const analyserNode = getAnalyserById(analyze, 2 ** (fft + 5));
-    const analyserSend = effectSend(postGain, analyserNode, 1);
-    audioNodes.push(analyserSend);
-  }
-  if (dry != null) {
-    dry = applyGainCurve(dry);
-    const dryGain = new GainNode(ac, { gain: dry });
-    chain.push(dryGain);
-    orbitBus.connectToOutput(dryGain);
-  } else {
-    orbitBus.connectToOutput(postGain);
-  }
-
-  // connect chain elements together
-  chain.slice(1).reduce((last, current) => last.connect(current), chain[0]);
-  audioNodes = audioNodes.concat(chain);
 };
