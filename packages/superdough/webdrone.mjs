@@ -3,8 +3,8 @@ import { getAudioContext, getWorklet } from './index.mjs';
 import { getDefaultValue } from './index.mjs';
 import { getFilterType } from './index.mjs';
 import { midiToFreq } from './util.mjs';
-import { getSuperdoughAudioController} from './index.mjs';
-import { getPhaser} from './index.mjs'
+import { getSuperdoughAudioController } from './index.mjs';
+import { getPhaser } from './index.mjs';
 
 let audioBusses = {};
 
@@ -137,17 +137,7 @@ export function processModulation(key, param, t, value, audioNodes) {
 
 // Engine
 
-export const webdroneAudio = (
-  ac,
-  value,
-  chain,
-  audioNodes,
-  endWithRelease,
-  t,
-  hapDuration,
-  cps = 0.5,
-  cycle = 0.5,
-) => {
+export const webdroneAudio = (ac, value, chain, audioNodes, endWithRelease, t, hapDuration, cps = 0.5, cycle = 0.5) => {
   const ftype = getFilterType(value.ftype);
   if (value.tremolosync != null) value.tremolo = cps * value.tremolosync;
   if (value.wtPosSynced != null) value.wtPosRate /= cps;
