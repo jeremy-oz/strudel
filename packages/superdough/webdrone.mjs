@@ -150,7 +150,7 @@ export const webdroneAudio = (
   cycle = 0.5,
 ) => {
   const ftype = getFilterType(value.ftype);
-  if (value.tremolosync != null) value.tremolo = cps * tremolosync;
+  if (value.tremolosync != null) value.tremolo = cps * value.tremolosync;
   if (value.wtPosSynced != null) value.wtPosRate /= cps;
   if (value.wtWarpSynced != null) value.wtWarpRate /= cps;
 
