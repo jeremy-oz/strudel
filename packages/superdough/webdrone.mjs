@@ -149,10 +149,6 @@ export const webdroneAudio = (
   cps = 0.5,
   cycle = 0.5,
 ) => {
-  if (value.nfreqmod !== undefined) {
-    processModulation('nfreqmod', soundHandle.frequency, t, value, audioNodes);
-  }
-
   let busGain;
   if (value.abus !== undefined) {
     busGain = gainNode(value.abusgain);
@@ -164,9 +160,6 @@ export const webdroneAudio = (
     }
     busGain.connect(audioBusses[b]);
   }
-
-  chain.push(sourceNode);
-  value.stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: value.stretch }));
 
   const ftype = getFilterType(value.ftype);
 

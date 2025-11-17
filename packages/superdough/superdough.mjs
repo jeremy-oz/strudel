@@ -15,7 +15,7 @@ import { logger } from './logger.mjs';
 import { loadBuffer } from './sampler.mjs';
 import { getAudioContext } from './audioContext.mjs';
 import { SuperdoughAudioController } from './superdoughoutput.mjs';
-import { webdroneAudio } from './webdrone.mjs';
+import { processModulation, webdroneAudio } from './webdrone.mjs';
 import { webdroneActive } from '@strudel/core';
 
 export const DEFAULT_MAX_POLYPHONY = 128;
@@ -531,14 +531,18 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     logger('[webaudio] skip hap: still loading', ac.currentTime - t);
     return;
   }
+
+  if (value.nfreqmod !== undefined) {
+    processModulation('nfreqmod', soundHandle.frequency, t, value, audioNodes);
+  }
+
   const chain = []; // audio nodes that will be connected to each other sequentially
+  chain.push(sourceNode);
+  stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch }));
 
   if (webdroneActive) {
     webdroneAudio(ac, value, sourceNode, soundHandle, chain, audioNodes, endWithRelease, t, hapDuration, cps, cycle);
   } else {
-    chain.push(sourceNode);
-    stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch }));
-
     // gain stage
     chain.push(gainNode(gain));
 
