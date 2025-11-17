@@ -149,31 +149,10 @@ export const webdroneAudio = (
   cps = 0.5,
   cycle = 0.5,
 ) => {
-  let busGain;
-  if (value.abus !== undefined) {
-    busGain = gainNode(value.abusgain);
-    audioNodes.push(busGain);
-    const b = parseInt(value.abus);
-    if (audioBusses[b] === undefined) {
-      audioBusses[b] = gainNode(1);
-      audioNodes.push(audioBusses[b]);
-    }
-    busGain.connect(audioBusses[b]);
-  }
-
   const ftype = getFilterType(value.ftype);
-
-  if (tremolosync != null) {
-    value.tremolo = cps * tremolosync;
-  }
-
-  if (value.wtPosSynced != null) {
-    value.wtPosRate /= cps;
-  }
-
-  if (value.wtWarpSynced != null) {
-    value.wtWarpRate /= cps;
-  }
+  if (value.tremolosync != null) value.tremolo = cps * tremolosync;
+  if (value.wtPosSynced != null) value.wtPosRate /= cps;
+  if (value.wtWarpSynced != null) value.wtWarpRate /= cps;
 
   for (const [key, val] of Object.entries(value)) {
     var index = '';
@@ -370,5 +349,16 @@ export const webdroneAudio = (
 
   const chainSum = gainNode(1);
   chain.push(chainSum);
-  if (busGain !== undefined) chainSum.connect(busGain);
+
+  if (value.abus !== undefined) {
+    const busGain = gainNode(value.abusgain === undefined ? 1 : value.abusgain);
+    audioNodes.push(busGain);
+    const b = parseInt(value.abus);
+    if (audioBusses[b] === undefined) {
+      audioBusses[b] = gainNode(1);
+      audioNodes.push(audioBusses[b]);
+    }
+    busGain.connect(audioBusses[b]);
+    chainSum.connect(busGain);
+  }
 };
