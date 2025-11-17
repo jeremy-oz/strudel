@@ -140,8 +140,6 @@ export function processModulation(key, param, t, value, audioNodes) {
 export const webdroneAudio = (
   ac,
   value,
-  sourceNode,
-  soundHandle,
   chain,
   audioNodes,
   endWithRelease,

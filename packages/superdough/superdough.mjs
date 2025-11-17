@@ -541,7 +541,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch }));
 
   if (webdroneActive) {
-    webdroneAudio(ac, value, sourceNode, soundHandle, chain, audioNodes, endWithRelease, t, hapDuration, cps, cycle);
+    webdroneAudio(ac, value, chain, audioNodes, endWithRelease, t, hapDuration, cps, cycle);
   } else {
     // gain stage
     chain.push(gainNode(gain));
