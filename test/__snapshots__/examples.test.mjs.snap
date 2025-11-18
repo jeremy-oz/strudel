@@ -6777,6 +6777,28 @@ exports[`runs examples > example "never" example index 0 1`] = `
 ]
 `;
 
+exports[`runs examples > example "nmod" example index 0 1`] = `
+[
+  "[ 0/1 → 1/1 | s:saw gain:0 nmod:[{program:lfo type:sine freq:1 depth:1 sync:0}] ]",
+  "[ 1/1 → 2/1 | s:saw gain:0 nmod:[{program:lfo type:sine freq:1 depth:1 sync:0}] ]",
+  "[ 2/1 → 3/1 | s:saw gain:0 nmod:[{program:lfo type:sine freq:1 depth:1 sync:0}] ]",
+  "[ 3/1 → 4/1 | s:saw gain:0 nmod:[{program:lfo type:sine freq:1 depth:1 sync:0}] ]",
+]
+`;
+
+exports[`runs examples > example "nmod" example index 1 1`] = `
+[
+  "[ 5/4 → 11/8 | s:sine note:24 fmh:1 fmi:3 nmod:[{program:env type:exp attack:0 decay:0.1111111111111111 sustain:0.1111111111111111 release:0 depth:300 sync:0}] cut:2 ]",
+  "[ 2/1 → 17/8 | s:sine note:24 fmh:1 fmi:3 nmod:[{program:env type:exp attack:0 decay:0.1111111111111111 sustain:0.1111111111111111 release:0 depth:300 sync:0}] cut:2 ]",
+  "[ 17/8 → 9/4 | s:sine note:24 fmh:1 fmi:3 nmod:[{program:env type:exp attack:0 decay:0.1111111111111111 sustain:0.1111111111111111 release:0 depth:300 sync:0}] cut:2 ]",
+  "[ 19/8 → 5/2 | s:sine note:24 fmh:1 fmi:3 nmod:[{program:env type:exp attack:0 decay:0.1111111111111111 sustain:0.1111111111111111 release:0 depth:300 sync:0}] cut:2 ]",
+  "[ 13/4 → 27/8 | s:sine note:24 fmh:1 fmi:3 nmod:[{program:env type:exp attack:0 decay:0.1111111111111111 sustain:0.1111111111111111 release:0 depth:300 sync:0}] cut:2 ]",
+  "[ 29/8 → 15/4 | s:sine note:24 fmh:1 fmi:3 nmod:[{program:env type:exp attack:0 decay:0.1111111111111111 sustain:0.1111111111111111 release:0 depth:300 sync:0}] cut:2 ]",
+  "[ 15/4 → 31/8 | s:sine note:24 fmh:1 fmi:3 nmod:[{program:env type:exp attack:0 decay:0.1111111111111111 sustain:0.1111111111111111 release:0 depth:300 sync:0}] cut:2 ]",
+  "[ 31/8 → 4/1 | s:sine note:24 fmh:1 fmi:3 nmod:[{program:env type:exp attack:0 decay:0.1111111111111111 sustain:0.1111111111111111 release:0 depth:300 sync:0}] cut:2 ]",
+]
+`;
+
 exports[`runs examples > example "noise" example index 0 1`] = `
 [
   "[ 0/1 → 2/1 | s:white ]",
