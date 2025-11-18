@@ -2604,4 +2604,4 @@ export const { mcompressorKnee } = registerControl('mcompressorKnee');
 export const { mcompressorRatio } = registerControl('mcompressorRatio');
 export const { mcompressorAttack } = registerControl('mcompressorAttack');
 export const { mcompressorRelease } = registerControl('mcompressorRelease');
-register('mlimiter', (val, pat) => pat.mcompressor(-6).mcompressorRatio(val).mcompressorKnee(3) );
+register('mlimiter', (val, pat) => pat.mcompressor(-6).mcompressorRatio(val).mcompressorKnee(3));
