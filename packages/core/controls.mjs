@@ -2605,12 +2605,11 @@ export const { ndjfresonance } = registerControl('ndjfresonance', 'ndjfq');
 /**
  * Audio Engine: webdrone
  * Used to modulate an audio parameter at audio rate with a webdrone modulator (nlfo, nenv, nbus, norbit)
+ * - the following examples assume you have webdrone(true) in your code
  * @name nmod
  * @example
- * webdrone(true);
  * d1: s("saw").gain(0).nmod(nlfo(1).nfreq(1));
  * @example
- * webdrone(true);
  * d1: s("sine*8?0.7").note(24).fmh(1).fm(3).nmod(nenv(300).ndec(1/9).nsus(1/9)).cut(2)
  */
 export const { nmod } = registerControl('nmod');
