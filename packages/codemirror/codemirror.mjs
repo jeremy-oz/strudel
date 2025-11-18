@@ -24,7 +24,7 @@ import { flash, isFlashEnabled } from './flash.mjs';
 import { highlightMiniLocations, isPatternHighlightingEnabled, updateMiniLocations } from './highlight.mjs';
 import { keybindings } from './keybindings.mjs';
 import { sliderPlugin, updateSliderWidgets } from './slider.mjs';
-import { activateTheme, initTheme, theme } from './themes.mjs';
+import { activateTheme, initTheme, createCodeMirrorTheme, cssThemes } from './themes.mjs';
 import { isTooltipEnabled } from './tooltip.mjs';
 import { updateWidgets, widgetPlugin } from './widget.mjs';
 
@@ -35,7 +35,7 @@ const extensions = {
   isBracketMatchingEnabled: (on) => (on ? bracketMatching({ brackets: '()[]{}<>' }) : []),
   isBracketClosingEnabled: (on) => (on ? closeBrackets() : []),
   isLineNumbersDisplayed: (on) => (on ? lineNumbers() : []),
-  theme,
+  // theme removed - themes are now CSS-based
   isAutoCompletionEnabled,
   isTooltipEnabled,
   isPatternHighlightingEnabled,
@@ -52,6 +52,8 @@ const extensions = {
       : [],
 };
 const compartments = Object.fromEntries(Object.keys(extensions).map((key) => [key, new Compartment()]));
+// Theme compartment for CodeMirror theme extension (syntax highlighting)
+const themeCompartment = new Compartment();
 
 export const defaultSettings = {
   keybindings: 'codemirror',
@@ -84,6 +86,12 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
   );
 
   initTheme(settings.theme);
+  
+  // Create CodeMirror theme extension from CSS
+  const themeExtensions = cssThemes[settings.theme]
+    ? createCodeMirrorTheme(cssThemes[settings.theme])
+    : createCodeMirrorTheme(cssThemes.strudelTheme || '');
+  
   let state = EditorState.create({
     doc: initialCode,
     extensions: [
@@ -100,7 +108,7 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
       widgetPlugin,
       // indentOnInput(), // works without. already brought with javascript
       // extension? bracketMatching(), // does not do anything
-      syntaxHighlighting(defaultHighlightStyle),
+      themeCompartment.of(themeExtensions),
       EditorView.updateListener.of((v) => onChange(v)),
       drawSelection({ cursorBlinkRate: 0 }),
       Prec.highest(
@@ -337,6 +345,18 @@ export class StrudelMirror {
     }
   }
   reconfigureExtension(key, value) {
+    // Handle theme separately - update both CSS and CodeMirror theme extension
+    if (key === 'theme') {
+      activateTheme(value);
+      // Update CodeMirror theme extension for syntax highlighting
+      if (cssThemes[value]) {
+        const themeExtensions = createCodeMirrorTheme(cssThemes[value]);
+        this.editor.dispatch({
+          effects: themeCompartment.reconfigure(themeExtensions),
+        });
+      }
+      return;
+    }
     if (!extensions[key]) {
       console.warn(`extension ${key} is not known`);
       return;
@@ -346,9 +366,6 @@ export class StrudelMirror {
     this.editor.dispatch({
       effects: compartments[key].reconfigure(newValue),
     });
-    if (key === 'theme') {
-      activateTheme(value);
-    }
   }
   setLineWrappingEnabled(enabled) {
     this.reconfigureExtension('isLineWrappingEnabled', enabled);
@@ -369,6 +386,17 @@ export class StrudelMirror {
     this.reconfigureExtension('isAutoCompletionEnabled', enabled);
   }
   updateSettings(settings) {
+    // Handle theme separately - update both CSS and CodeMirror theme extension
+    if (settings.theme !== undefined) {
+      activateTheme(settings.theme);
+      // Update CodeMirror theme extension for syntax highlighting
+      if (cssThemes[settings.theme]) {
+        const themeExtensions = createCodeMirrorTheme(cssThemes[settings.theme]);
+        this.editor.dispatch({
+          effects: themeCompartment.reconfigure(themeExtensions),
+        });
+      }
+    }
     this.setFontSize(settings.fontSize);
     this.setFontFamily(settings.fontFamily);
     for (let key in extensions) {
@@ -378,6 +406,19 @@ export class StrudelMirror {
     codemirrorSettings.set(updated);
   }
   changeSetting(key, value) {
+    if (key === 'theme') {
+      activateTheme(value);
+      // Update CodeMirror theme extension for syntax highlighting
+      if (cssThemes[value]) {
+        const themeExtensions = createCodeMirrorTheme(cssThemes[value]);
+        this.editor.dispatch({
+          effects: themeCompartment.reconfigure(themeExtensions),
+        });
+      }
+      const updated = { ...codemirrorSettings.get(), theme: value };
+      codemirrorSettings.set(updated);
+      return;
+    }
     if (extensions[key]) {
       this.reconfigureExtension(key, value);
       return;

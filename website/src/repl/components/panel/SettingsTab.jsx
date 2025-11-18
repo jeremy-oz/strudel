@@ -1,5 +1,5 @@
 import { defaultSettings, settingsMap, useSettings } from '../../../settings.mjs';
-import { themes } from '@strudel/codemirror';
+import { cssThemes } from '@strudel/codemirror';
 import { Textbox } from '../textbox/Textbox.jsx';
 import { isUdels } from '../../util.mjs';
 import { ButtonGroup } from './Forms.jsx';
@@ -64,7 +64,7 @@ function FormItem({ label, children, sublabel }) {
   );
 }
 
-const themeOptions = Object.fromEntries(Object.keys(themes).map((k) => [k, k]));
+const themeOptions = Object.fromEntries(Object.keys(cssThemes).map((k) => [k, k]));
 const fontFamilyOptions = {
   monospace: 'monospace',
   Courier: 'Courier',
