@@ -451,7 +451,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     compressorKnee,
     compressorAttack,
     compressorRelease,
-    cut
+    cut,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
