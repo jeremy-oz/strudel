@@ -1,39 +1,55 @@
-/*
- * Atom One
- * Atom One dark syntax theme
- *
- * https://github.com/atom/one-dark-syntax
+/**
+ * Green Text Theme
+ * 
+ * Converted from green-text.mjs
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-const hex = ['#000000', '#8ed675', '#56bd2a', '#54636D', '#171717'];
+:root {
+  /* Palette */
+  --greentext-hex-0: #000000;
+  --greentext-hex-1: #8ed675;
+  --greentext-hex-2: #56bd2a;
+  --greentext-hex-3: #54636D;
+  --greentext-hex-4: #171717;
 
-export const settings = {
-  background: hex[0],
-  lineBackground: 'transparent',
-  foreground: hex[2],
-  selection: hex[4],
-  selectionMatch: hex[0],
-  gutterBackground: hex[0],
-  gutterForeground: hex[3],
-  gutterBorder: 'transparent',
-  lineHighlight: hex[0],
-};
+  /* Core UI Colors */
+  --background: var(--greentext-hex-0);
+  --lineBackground: transparent;
+  --foreground: var(--greentext-hex-2);
+  --caret: var(--greentext-hex-2);
+  --selection: var(--greentext-hex-4);
+  --selectionMatch: var(--greentext-hex-0);
+  --lineHighlight: var(--greentext-hex-0);
+  --gutterBackground: var(--greentext-hex-0);
+  --gutterForeground: var(--greentext-hex-3);
+  
+  /* Syntax Highlighting Colors */
+  --syntax-function: var(--greentext-hex-2);
+  --syntax-url: var(--greentext-hex-2);
+  --syntax-processingInstruction: var(--greentext-hex-2);
+  --syntax-atom: var(--greentext-hex-1);
+  --syntax-bool: var(--greentext-hex-1);
+  --syntax-special: var(--greentext-hex-1);
+  --syntax-comment: var(--greentext-hex-3);
+  --syntax-variable: var(--greentext-hex-2);
+  --syntax-property: var(--greentext-hex-2);
+  --syntax-label: var(--greentext-hex-2);
+  --syntax-attribute: var(--greentext-hex-1);
+  --syntax-number: var(--greentext-hex-1);
+  --syntax-keyword: var(--greentext-hex-2);
+  --syntax-string: var(--greentext-hex-1);
+  --syntax-regexp: var(--greentext-hex-1);
+  --syntax-type: var(--greentext-hex-2);
+  --syntax-class: var(--greentext-hex-2);
+  --syntax-meta: var(--greentext-hex-2);
+  --syntax-invalid: var(--greentext-hex-2);
+  --syntax-unit: var(--greentext-hex-2);
+  --syntax-punctuation: var(--greentext-hex-2);
+  --syntax-bracket: var(--greentext-hex-2);
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'dark',
-  settings,
-  styles: [
-    {
-      tag: [t.function(t.variableName), t.function(t.propertyName), t.url, t.processingInstruction],
-      color: hex[2],
-    },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: hex[1] },
-    { tag: t.comment, color: hex[3] },
-    { tag: [t.variableName, t.propertyName, t.labelName], color: hex[2] },
-    { tag: [t.attributeName, t.number], color: hex[1] },
-    { tag: t.keyword, color: hex[2] },
-    { tag: [t.string, t.regexp, t.special(t.propertyName)], color: hex[1] },
-  ],
-});
+

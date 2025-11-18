@@ -1,77 +1,120 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/**
+ * Material Dark Theme
+ * 
+ * Converted from materialDark.mjs
+ */
 
-export const settings = {
-  background: '#212121',
-  lineBackground: '#21212199',
-  foreground: '#bdbdbd',
-  caret: '#a0a4ae',
-  selection: '#d7d4f0',
-  selectionMatch: '#d7d4f0',
-  gutterBackground: '#212121',
-  gutterForeground: '#999',
-  gutterActiveForeground: '#4f5b66',
-  lineHighlight: '#111111',
-};
+:root {
+  /* Core UI Colors */
+  --background: #212121;
+  --lineBackground: #21212199;
+  --foreground: #bdbdbd;
+  --caret: #a0a4ae;
+  --selection: #d7d4f063;
+  --selectionMatch: #d7d4f063;
+  --lineHighlight: #333333;
+  --gutterBackground: #212121;
+  --gutterForeground: #999;
+  --gutterActiveForeground: #4f5b66;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-keyword: #cf6edf;
+  --syntax-name: #56c8d8;
+  --syntax-deleted: #56c8d8;
+  --syntax-character: #56c8d8;
+  --syntax-macroName: #56c8d8;
+  --syntax-property: #82AAFF;
+  --syntax-variable: #bdbdbd;
+  --syntax-function: #82AAFF;
+  --syntax-label: #cf6edf;
+  --syntax-color: #facf4e;
+  --syntax-constant: #facf4e;
+  --syntax-standard: #facf4e;
+  --syntax-definition: #56c8d8;
+  --syntax-separator: #56c8d8;
+  --syntax-brace: #cf6edf;
+  --syntax-annotation: #f07178;
+  --syntax-number: #f07178;
+  --syntax-changed: #f07178;
+  --syntax-modifier: #f07178;
+  --syntax-self: #f07178;
+  --syntax-namespace: #f07178;
+  --syntax-type: #f07178;
+  --syntax-class: #f07178;
+  --syntax-operator: #82AAFF;
+  --syntax-operatorKeyword: #82AAFF;
+  --syntax-tag: #99d066;
+  --syntax-squareBracket: #f07178;
+  --syntax-angleBracket: #606f7a;
+  --syntax-attribute: #bdbdbd;
+  --syntax-regexp: #f07178;
+  --syntax-quote: #6abf69;
+  --syntax-string: #99d066;
+  --syntax-link: #56c8d8;
+  --syntax-url: #facf4e;
+  --syntax-escape: #facf4e;
+  --syntax-special: #facf4e;
+  --syntax-meta: #707d8b;
+  --syntax-comment: #707d8b;
+  --syntax-monospace: #bdbdbd;
+  --syntax-strong: #f07178;
+  --syntax-emphasis: #99d066;
+  --syntax-heading: #facf4e;
+  --syntax-heading1: #facf4e;
+  --syntax-heading2: #facf4e;
+  --syntax-heading3: #facf4e;
+  --syntax-heading4: #facf4e;
+  --syntax-heading5: #facf4e;
+  --syntax-heading6: #facf4e;
+  --syntax-atom: #56c8d8;
+  --syntax-bool: #56c8d8;
+  --syntax-processingInstruction: #f07178;
+  --syntax-inserted: #f07178;
+  --syntax-contentSeparator: #56c8d8;
+  --syntax-invalid: #606f7a;
+  --syntax-punctuation: #bdbdbd;
+  --syntax-unit: #bdbdbd;
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'dark',
-  settings: {
-    background: '#212121',
-    foreground: '#bdbdbd',
-    caret: '#a0a4ae',
-    selection: '#d7d4f063',
-    selectionMatch: '#d7d4f063',
-    gutterBackground: '#212121',
-    gutterForeground: '#999',
-    gutterActiveForeground: '#4f5b66',
-    lineHighlight: '#333333',
-  },
-  styles: [
-    { tag: t.keyword, color: '#cf6edf' },
-    { tag: [t.name, t.deleted, t.character, t.macroName], color: '#56c8d8' },
-    { tag: [t.propertyName], color: '#82AAFF' },
-    { tag: [t.variableName], color: '#bdbdbd' },
-    { tag: [t.function(t.variableName)], color: '#82AAFF' },
-    { tag: [t.labelName], color: '#cf6edf' },
-    { tag: [t.color, t.constant(t.name), t.standard(t.name)], color: '#facf4e' },
-    { tag: [t.definition(t.name), t.separator], color: '#56c8d8' },
-    { tag: [t.brace], color: '#cf6edf' },
-    { tag: [t.annotation], color: '#f07178' },
-    { tag: [t.number, t.changed, t.annotation, t.modifier, t.self, t.namespace], color: '#f07178' },
-    { tag: [t.typeName, t.className], color: '#f07178' },
-    { tag: [t.operator, t.operatorKeyword], color: '#82AAFF' },
-    { tag: [t.tagName], color: '#99d066' },
-    { tag: [t.squareBracket], color: '#f07178' },
-    { tag: [t.angleBracket], color: '#606f7a' },
-    { tag: [t.attributeName], color: '#bdbdbd' },
-    { tag: [t.regexp], color: '#f07178' },
-    { tag: [t.quote], color: '#6abf69' },
-    { tag: [t.string], color: '#99d066' },
-    {
-      tag: t.link,
-      color: '#56c8d8',
-      textDecoration: 'underline',
-      textUnderlinePosition: 'under',
-    },
-    { tag: [t.url, t.escape, t.special(t.string)], color: '#facf4e' },
-    { tag: [t.meta], color: '#707d8b' },
-    { tag: [t.comment], color: '#707d8b', fontStyle: 'italic' },
-    { tag: t.monospace, color: '#bdbdbd' },
-    { tag: t.strong, fontWeight: 'bold', color: '#f07178' },
-    { tag: t.emphasis, fontStyle: 'italic', color: '#99d066' },
-    { tag: t.strikethrough, textDecoration: 'line-through' },
-    { tag: t.heading, fontWeight: 'bold', color: '#facf4e' },
-    { tag: t.heading1, fontWeight: 'bold', color: '#facf4e' },
-    {
-      tag: [t.heading2, t.heading3, t.heading4],
-      fontWeight: 'bold',
-      color: '#facf4e',
-    },
-    { tag: [t.heading5, t.heading6], color: '#facf4e' },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: '#56c8d8' },
-    { tag: [t.processingInstruction, t.inserted], color: '#f07178' },
-    { tag: [t.contentSeparator], color: '#56c8d8' },
-    { tag: t.invalid, color: '#606f7a', borderBottom: `1px dotted #f07178` },
-  ],
-});
+/* Formatting */
+.cm-link {
+  text-decoration: underline;
+  text-underline-position: under;
+}
+
+.cm-comment {
+  font-style: italic;
+}
+
+.cm-strong {
+  font-weight: bold;
+}
+
+.cm-emphasis {
+  font-style: italic;
+}
+
+.cm-strikethrough {
+  text-decoration: line-through;
+}
+
+.cm-heading,
+.cm-heading1 {
+  font-weight: bold;
+}
+
+.cm-heading2,
+.cm-heading3,
+.cm-heading4 {
+  font-weight: bold;
+}
+
+.cm-invalid {
+  border-bottom: 1px dotted #f07178;
+}
+
+

@@ -1,39 +1,55 @@
-/*
- * Atom One
- * Atom One dark syntax theme
- *
- * https://github.com/atom/one-dark-syntax
+/**
+ * Red Text Theme
+ * 
+ * Converted from red-text.mjs
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-const hex = ['#000000', '#ff5356', '#bd312a', '#54636D', '#171717'];
+:root {
+  /* Palette */
+  --redtext-hex-0: #000000;
+  --redtext-hex-1: #ff5356;
+  --redtext-hex-2: #bd312a;
+  --redtext-hex-3: #54636D;
+  --redtext-hex-4: #171717;
 
-export const settings = {
-  background: hex[0],
-  lineBackground: 'transparent',
-  foreground: hex[2],
-  selection: hex[4],
-  selectionMatch: hex[0],
-  gutterBackground: hex[0],
-  gutterForeground: hex[3],
-  gutterBorder: 'transparent',
-  lineHighlight: hex[0],
-};
+  /* Core UI Colors */
+  --background: var(--redtext-hex-0);
+  --lineBackground: transparent;
+  --foreground: var(--redtext-hex-2);
+  --caret: var(--redtext-hex-2);
+  --selection: var(--redtext-hex-4);
+  --selectionMatch: var(--redtext-hex-0);
+  --lineHighlight: var(--redtext-hex-0);
+  --gutterBackground: var(--redtext-hex-0);
+  --gutterForeground: var(--redtext-hex-3);
+  
+  /* Syntax Highlighting Colors */
+  --syntax-function: var(--redtext-hex-2);
+  --syntax-url: var(--redtext-hex-2);
+  --syntax-processingInstruction: var(--redtext-hex-2);
+  --syntax-atom: var(--redtext-hex-1);
+  --syntax-bool: var(--redtext-hex-1);
+  --syntax-special: var(--redtext-hex-1);
+  --syntax-comment: var(--redtext-hex-3);
+  --syntax-variable: var(--redtext-hex-2);
+  --syntax-property: var(--redtext-hex-2);
+  --syntax-label: var(--redtext-hex-2);
+  --syntax-attribute: var(--redtext-hex-1);
+  --syntax-number: var(--redtext-hex-1);
+  --syntax-keyword: var(--redtext-hex-2);
+  --syntax-string: var(--redtext-hex-1);
+  --syntax-regexp: var(--redtext-hex-1);
+  --syntax-type: var(--redtext-hex-2);
+  --syntax-class: var(--redtext-hex-2);
+  --syntax-meta: var(--redtext-hex-2);
+  --syntax-invalid: var(--redtext-hex-2);
+  --syntax-unit: var(--redtext-hex-2);
+  --syntax-punctuation: var(--redtext-hex-2);
+  --syntax-bracket: var(--redtext-hex-2);
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'dark',
-  settings,
-  styles: [
-    {
-      tag: [t.function(t.variableName), t.function(t.propertyName), t.url, t.processingInstruction],
-      color: hex[2],
-    },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: hex[1] },
-    { tag: t.comment, color: hex[3] },
-    { tag: [t.variableName, t.propertyName, t.labelName], color: hex[2] },
-    { tag: [t.attributeName, t.number], color: hex[1] },
-    { tag: t.keyword, color: hex[2] },
-    { tag: [t.string, t.regexp, t.special(t.propertyName)], color: hex[1] },
-  ],
-});
+

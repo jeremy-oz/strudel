@@ -1,38 +1,59 @@
-/*
- * Arch Btw
+/**
+ * Arch Btw Theme
+ * 
  * Modern terminal inspired theme
- * made by Jade
+ * Made by Jade
+ * Converted from archBtw.mjs
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-const hex = ['rgb(0, 0, 0)', 'rgb(82, 208, 250)', 'rgba(113, 208, 250, .4)', 'rgba(113, 208, 250, .15)'];
+:root {
+  /* Palette */
+  --archbtw-hex-0: rgb(0, 0, 0);
+  --archbtw-hex-1: rgb(82, 208, 250);
+  --archbtw-hex-2: rgba(113, 208, 250, .4);
+  --archbtw-hex-3: rgba(113, 208, 250, .15);
 
-export const settings = {
-  background: hex[0],
-  lineBackground: 'transparent',
-  foreground: hex[1],
-  selection: hex[2],
-  selectionMatch: hex[0],
-  gutterBackground: hex[0],
-  gutterForeground: hex[2],
-  gutterBorder: 'transparent',
-  lineHighlight: hex[0],
-};
+  /* Core UI Colors */
+  --background: var(--archbtw-hex-0);
+  --lineBackground: transparent;
+  --foreground: var(--archbtw-hex-1);
+  --caret: var(--archbtw-hex-1);
+  --selection: var(--archbtw-hex-2);
+  --selectionMatch: var(--archbtw-hex-0);
+  --lineHighlight: var(--archbtw-hex-0);
+  --gutterBackground: var(--archbtw-hex-0);
+  --gutterForeground: var(--archbtw-hex-2);
+  
+  /* Syntax Highlighting Colors */
+  --syntax-function: var(--archbtw-hex-1);
+  --syntax-url: var(--archbtw-hex-1);
+  --syntax-processingInstruction: var(--archbtw-hex-1);
+  --syntax-atom: var(--archbtw-hex-1);
+  --syntax-bool: var(--archbtw-hex-1);
+  --syntax-special: var(--archbtw-hex-1);
+  --syntax-comment: var(--archbtw-hex-2);
+  --syntax-brace: var(--archbtw-hex-2);
+  --syntax-bracket: var(--archbtw-hex-2);
+  --syntax-variable: var(--archbtw-hex-1);
+  --syntax-property: var(--archbtw-hex-1);
+  --syntax-label: var(--archbtw-hex-1);
+  --syntax-attribute: var(--archbtw-hex-1);
+  --syntax-number: var(--archbtw-hex-1);
+  --syntax-keyword: var(--archbtw-hex-1);
+  --syntax-string: var(--archbtw-hex-1);
+  --syntax-regexp: var(--archbtw-hex-1);
+  --syntax-operator: var(--archbtw-hex-1);
+  --syntax-tag: var(--archbtw-hex-1);
+  --syntax-type: var(--archbtw-hex-1);
+  --syntax-class: var(--archbtw-hex-1);
+  --syntax-meta: var(--archbtw-hex-1);
+  --syntax-invalid: var(--archbtw-hex-1);
+  --syntax-unit: var(--archbtw-hex-1);
+  --syntax-punctuation: var(--archbtw-hex-1);
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'dark',
-  settings,
-  styles: [
-    {
-      tag: [t.function(t.variableName), t.function(t.propertyName), t.url, t.processingInstruction],
-      color: hex[1],
-    },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: hex[1] },
-    { tag: [t.comment, t.brace, t.bracket], color: hex[2] },
-    { tag: [t.variableName, t.propertyName, t.labelName], color: hex[1] },
-    { tag: [t.attributeName, t.number], color: hex[1] },
-    { tag: t.keyword, color: hex[1] },
-    { tag: [t.string, t.regexp, t.special(t.propertyName)], color: hex[1] },
-  ],
-});
+

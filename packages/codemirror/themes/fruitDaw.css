@@ -1,50 +1,64 @@
-/*
- * Fruit Daw
- * made by Jade
+/**
+ * Fruit Daw Theme
+ * 
+ * Made by Jade
+ * Converted from fruitDaw.mjs
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-const hex = [
-  'rgb(84, 93, 98)',
-  'rgb(255, 255, 255)',
-  'rgba(255, 255, 255, .25)',
-  'rgb(67, 76, 81)',
-  'rgb(186, 230, 115)',
-  'rgb(252, 184, 67)',
-  'rgb(124, 206, 254)',
-  'rgb(83, 101, 102)',
-  'rgba(46, 62, 72,.5)',
-  'rgb(94, 100, 108)',
-  'rgb(167, 216, 177)',
-];
+:root {
+  /* Palette */
+  --fruitdaw-hex-0: rgb(84, 93, 98);
+  --fruitdaw-hex-1: rgb(255, 255, 255);
+  --fruitdaw-hex-2: rgba(255, 255, 255, .25);
+  --fruitdaw-hex-3: rgb(67, 76, 81);
+  --fruitdaw-hex-4: rgb(186, 230, 115);
+  --fruitdaw-hex-5: rgb(252, 184, 67);
+  --fruitdaw-hex-6: rgb(124, 206, 254);
+  --fruitdaw-hex-7: rgb(83, 101, 102);
+  --fruitdaw-hex-8: rgba(46, 62, 72, .5);
+  --fruitdaw-hex-9: rgb(94, 100, 108);
+  --fruitdaw-hex-10: rgb(167, 216, 177);
 
-export const settings = {
-  background: hex[0],
-  lineBackground: 'transparent',
-  foreground: hex[10],
-  selection: hex[8],
-  selectionMatch: hex[0],
-  gutterBackground: hex[3],
-  gutterForeground: hex[2],
-  gutterBorder: 'transparent',
-  lineHighlight: hex[3],
-};
+  /* Core UI Colors */
+  --background: var(--fruitdaw-hex-0);
+  --lineBackground: transparent;
+  --foreground: var(--fruitdaw-hex-10);
+  --caret: var(--fruitdaw-hex-10);
+  --selection: var(--fruitdaw-hex-8);
+  --selectionMatch: var(--fruitdaw-hex-0);
+  --lineHighlight: var(--fruitdaw-hex-3);
+  --gutterBackground: var(--fruitdaw-hex-3);
+  --gutterForeground: var(--fruitdaw-hex-2);
+  
+  /* Syntax Highlighting Colors */
+  --syntax-function: var(--fruitdaw-hex-1);
+  --syntax-url: var(--fruitdaw-hex-1);
+  --syntax-processingInstruction: var(--fruitdaw-hex-1);
+  --syntax-bool: var(--fruitdaw-hex-1);
+  --syntax-special: var(--fruitdaw-hex-1);
+  --syntax-comment: var(--fruitdaw-hex-2);
+  --syntax-brace: var(--fruitdaw-hex-2);
+  --syntax-bracket: var(--fruitdaw-hex-2);
+  --syntax-variable: var(--fruitdaw-hex-1);
+  --syntax-label: var(--fruitdaw-hex-5);
+  --syntax-property: var(--fruitdaw-hex-5);
+  --syntax-self: var(--fruitdaw-hex-5);
+  --syntax-atom: var(--fruitdaw-hex-5);
+  --syntax-attribute: var(--fruitdaw-hex-6);
+  --syntax-number: var(--fruitdaw-hex-6);
+  --syntax-keyword: var(--fruitdaw-hex-5);
+  --syntax-string: var(--fruitdaw-hex-4);
+  --syntax-regexp: var(--fruitdaw-hex-4);
+  --syntax-type: var(--fruitdaw-hex-10);
+  --syntax-class: var(--fruitdaw-hex-10);
+  --syntax-meta: var(--fruitdaw-hex-10);
+  --syntax-invalid: var(--fruitdaw-hex-10);
+  --syntax-unit: var(--fruitdaw-hex-10);
+  --syntax-punctuation: var(--fruitdaw-hex-10);
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'dark',
-  settings,
-  styles: [
-    {
-      tag: [t.function(t.variableName), t.function(t.propertyName), t.url, t.processingInstruction],
-      color: hex[1],
-    },
-    { tag: [t.bool, t.special(t.variableName)], color: hex[1] },
-    { tag: [t.comment, t.brace, t.bracket], color: hex[2] },
-    { tag: [t.variableName], color: hex[1] },
-    { tag: [t.labelName, t.propertyName, t.self, t.atom], color: hex[5] },
-    { tag: [t.attributeName, t.number], color: hex[6] },
-    { tag: t.keyword, color: hex[5] },
-    { tag: [t.string, t.regexp, t.special(t.propertyName)], color: hex[4] },
-  ],
-});
+

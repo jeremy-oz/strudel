@@ -1,45 +1,62 @@
-/*
- * Cutie Pi
- * by Switch Angel
+/**
+ * Cutie Pi Theme
+ * 
+ * By Switch Angel
+ * Converted from CutiePi.mjs
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
-const deepPurple = '#5c019a';
-const yellowPink = '#fbeffc';
-const grey = '#272C35';
-const pinkAccent = '#fee1ff';
-const lightGrey = '#465063';
-const bratGreen = '#9acd3f';
-const lighterGrey = '#97a1b7';
-const pink = '#f6a6fd';
 
-export const settings = {
-  background: 'white',
-  lineBackground: 'transparent',
-  foreground: deepPurple,
-  caret: '#797977',
-  selection: yellowPink,
-  selectionMatch: '#2B323D',
-  gutterBackground: grey,
-  gutterForeground: lightGrey,
-  gutterBorder: 'transparent',
-  lineHighlight: pinkAccent,
-};
+:root {
+  /* Color Variables */
+  --cutiepi-deepPurple: #5c019a;
+  --cutiepi-yellowPink: #fbeffc;
+  --cutiepi-grey: #272C35;
+  --cutiepi-pinkAccent: #fee1ff;
+  --cutiepi-lightGrey: #465063;
+  --cutiepi-bratGreen: #9acd3f;
+  --cutiepi-lighterGrey: #97a1b7;
+  --cutiepi-pink: #f6a6fd;
 
-export default createTheme({
-  theme: 'light',
-  settings,
-  styles: [
-    {
-      tag: [t.function(t.variableName), t.function(t.propertyName), t.url, t.processingInstruction],
-      color: deepPurple,
-    },
-    { tag: [t.tagName, t.heading], color: settings.foreground },
-    { tag: t.comment, color: lighterGrey },
-    { tag: [t.variableName, t.propertyName, t.labelName], color: pink },
-    { tag: [t.attributeName, t.number], color: '#d19a66' },
-    { tag: t.className, color: grey },
-    { tag: t.keyword, color: deepPurple },
-    { tag: [t.string, t.regexp, t.special(t.propertyName)], color: bratGreen },
-  ],
-});
+  /* Core UI Colors */
+  --background: white;
+  --lineBackground: transparent;
+  --foreground: var(--cutiepi-deepPurple);
+  --caret: #797977;
+  --selection: var(--cutiepi-yellowPink);
+  --selectionMatch: #2B323D;
+  --lineHighlight: var(--cutiepi-pinkAccent);
+  --gutterBackground: var(--cutiepi-grey);
+  --gutterForeground: var(--cutiepi-lightGrey);
+  
+  /* Syntax Highlighting Colors */
+  --syntax-function: var(--cutiepi-deepPurple);
+  --syntax-url: var(--cutiepi-deepPurple);
+  --syntax-processingInstruction: var(--cutiepi-deepPurple);
+  --syntax-tag: var(--cutiepi-deepPurple);
+  --syntax-heading: var(--cutiepi-deepPurple);
+  --syntax-comment: var(--cutiepi-lighterGrey);
+  --syntax-variable: var(--cutiepi-pink);
+  --syntax-property: var(--cutiepi-pink);
+  --syntax-label: var(--cutiepi-pink);
+  --syntax-attribute: #d19a66;
+  --syntax-number: #d19a66;
+  --syntax-class: var(--cutiepi-grey);
+  --syntax-keyword: var(--cutiepi-deepPurple);
+  --syntax-string: var(--cutiepi-bratGreen);
+  --syntax-regexp: var(--cutiepi-bratGreen);
+  --syntax-operator: var(--cutiepi-deepPurple);
+  --syntax-type: var(--cutiepi-deepPurple);
+  --syntax-meta: var(--cutiepi-deepPurple);
+  --syntax-invalid: var(--cutiepi-deepPurple);
+  --syntax-unit: var(--cutiepi-deepPurple);
+  --syntax-punctuation: var(--cutiepi-deepPurple);
+  --syntax-bracket: var(--cutiepi-deepPurple);
+  --syntax-atom: var(--cutiepi-deepPurple);
+  --syntax-bool: var(--cutiepi-deepPurple);
+  --syntax-special: var(--cutiepi-deepPurple);
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
+
+

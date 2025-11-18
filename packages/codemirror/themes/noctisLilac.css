@@ -1,50 +1,60 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/**
+ * Noctis Lilac Theme
+ * 
+ * Converted from noctisLilac.mjs
+ */
 
-export const settings = {
-  light: true,
-  background: '#f2f1f8',
-  lineBackground: '#f2f1f899',
-  foreground: '#0c006b',
-  caret: '#5c49e9',
-  selection: '#d5d1f2',
-  selectionMatch: '#d5d1f2',
-  gutterBackground: '#f2f1f8',
-  gutterForeground: '#0c006b70',
-  lineHighlight: '#e1def3',
-};
+:root {
+  /* Core UI Colors */
+  --background: #f2f1f8;
+  --lineBackground: #f2f1f899;
+  --foreground: #0c006b;
+  --caret: #5c49e9;
+  --selection: #d5d1f2;
+  --selectionMatch: #d5d1f2;
+  --lineHighlight: #16067911;
+  --gutterBackground: #f2f1f8;
+  --gutterForeground: #0c006b70;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-comment: #9995b7;
+  --syntax-keyword: #ff5792;
+  --syntax-definitionKeyword: #ff5792;
+  --syntax-modifier: #ff5792;
+  --syntax-class: #0094f0;
+  --syntax-tag: #0094f0;
+  --syntax-definition: #0094f0;
+  --syntax-number: #5842ff;
+  --syntax-bool: #5842ff;
+  --syntax-null: #5842ff;
+  --syntax-special: #5842ff;
+  --syntax-function: #0095a8;
+  --syntax-type: #b3694d;
+  --syntax-property: #fa8900;
+  --syntax-variable: #fa8900;
+  --syntax-operator: #ff5792;
+  --syntax-self: #e64100;
+  --syntax-string: #00b368;
+  --syntax-regexp: #00b368;
+  --syntax-paren: #0431fa;
+  --syntax-bracket: #0431fa;
+  --syntax-label: #00bdd6;
+  --syntax-attribute: #e64100;
+  --syntax-angleBracket: #9995b7;
+  --syntax-meta: #0c006b;
+  --syntax-invalid: #0c006b;
+  --syntax-unit: #0c006b;
+  --syntax-punctuation: #0c006b;
+  --syntax-atom: #5842ff;
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'light',
-  settings: {
-    background: '#f2f1f8',
-    foreground: '#0c006b',
-    caret: '#5c49e9',
-    selection: '#d5d1f2',
-    selectionMatch: '#d5d1f2',
-    gutterBackground: '#f2f1f8',
-    gutterForeground: '#0c006b70',
-    lineHighlight: '#16067911',
-  },
-  styles: [
-    { tag: t.comment, color: '#9995b7' },
-    {
-      tag: t.keyword,
-      color: '#ff5792',
-      fontWeight: 'bold',
-    },
-    { tag: [t.definitionKeyword, t.modifier], color: '#ff5792' },
-    { tag: [t.className, t.tagName, t.definition(t.typeName)], color: '#0094f0' },
-    { tag: [t.number, t.bool, t.null, t.special(t.brace)], color: '#5842ff' },
-    { tag: [t.definition(t.propertyName), t.function(t.variableName)], color: '#0095a8' },
-    { tag: t.typeName, color: '#b3694d' },
-    { tag: [t.propertyName, t.variableName], color: '#fa8900' },
-    { tag: t.operator, color: '#ff5792' },
-    { tag: t.self, color: '#e64100' },
-    { tag: [t.string, t.regexp], color: '#00b368' },
-    { tag: [t.paren, t.bracket], color: '#0431fa' },
-    { tag: t.labelName, color: '#00bdd6' },
-    { tag: t.attributeName, color: '#e64100' },
-    { tag: t.angleBracket, color: '#9995b7' },
-  ],
-});
+/* Formatting */
+.cm-keyword {
+  font-weight: bold;
+}
+
+

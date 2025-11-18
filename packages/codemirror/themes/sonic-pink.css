@@ -1,39 +1,57 @@
-/*
- * Atom One
- * Atom One dark syntax theme
- *
- * https://github.com/atom/one-dark-syntax
+/**
+ * Sonic Pink Theme
+ * 
+ * Converted from sonic-pink.mjs
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-const hex = ['#1e1e1e', '#fbde2d', '#ff1493', '#4c83ff', '#ededed', '#cccccc', '#ffffff30', '#dc2f8c'];
+:root {
+  /* Palette */
+  --sonicpink-hex-0: #1e1e1e;
+  --sonicpink-hex-1: #fbde2d;
+  --sonicpink-hex-2: #ff1493;
+  --sonicpink-hex-3: #4c83ff;
+  --sonicpink-hex-4: #ededed;
+  --sonicpink-hex-5: #cccccc;
+  --sonicpink-hex-6: #ffffff30;
+  --sonicpink-hex-7: #dc2f8c;
 
-export const settings = {
-  background: '#000000',
-  lineBackground: 'transparent',
-  foreground: hex[4],
-  selection: hex[6],
-  gutterBackground: hex[0],
-  gutterForeground: hex[5],
-  gutterBorder: 'transparent',
-  lineHighlight: hex[0],
-};
+  /* Core UI Colors */
+  --background: #000000;
+  --lineBackground: transparent;
+  --foreground: var(--sonicpink-hex-4);
+  --caret: var(--sonicpink-hex-4);
+  --selection: var(--sonicpink-hex-6);
+  --lineHighlight: var(--sonicpink-hex-0);
+  --gutterBackground: var(--sonicpink-hex-0);
+  --gutterForeground: var(--sonicpink-hex-5);
+  
+  /* Syntax Highlighting Colors */
+  --syntax-function: var(--sonicpink-hex-4);
+  --syntax-url: var(--sonicpink-hex-4);
+  --syntax-processingInstruction: var(--sonicpink-hex-4);
+  --syntax-atom: var(--sonicpink-hex-3);
+  --syntax-bool: var(--sonicpink-hex-3);
+  --syntax-special: var(--sonicpink-hex-3);
+  --syntax-comment: #54636D;
+  --syntax-variable: var(--sonicpink-hex-4);
+  --syntax-property: var(--sonicpink-hex-4);
+  --syntax-label: var(--sonicpink-hex-4);
+  --syntax-attribute: var(--sonicpink-hex-3);
+  --syntax-number: var(--sonicpink-hex-3);
+  --syntax-keyword: var(--sonicpink-hex-1);
+  --syntax-string: var(--sonicpink-hex-2);
+  --syntax-regexp: var(--sonicpink-hex-2);
+  --syntax-type: var(--sonicpink-hex-4);
+  --syntax-class: var(--sonicpink-hex-4);
+  --syntax-meta: var(--sonicpink-hex-4);
+  --syntax-invalid: var(--sonicpink-hex-4);
+  --syntax-unit: var(--sonicpink-hex-4);
+  --syntax-punctuation: var(--sonicpink-hex-4);
+  --syntax-bracket: var(--sonicpink-hex-4);
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'dark',
-  settings,
-  styles: [
-    {
-      tag: [t.function(t.variableName), t.function(t.propertyName), t.url, t.processingInstruction],
-      color: hex[4],
-    },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: hex[3] },
 
-    { tag: t.comment, color: '#54636D' },
-    { tag: [t.variableName, t.propertyName, t.labelName], color: hex[4] },
-    { tag: [t.attributeName, t.number], color: hex[3] },
-    { tag: t.keyword, color: hex[1] },
-    { tag: [t.string, t.regexp, t.special(t.propertyName)], color: hex[2] },
-  ],
-});

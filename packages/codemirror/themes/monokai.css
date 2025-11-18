@@ -1,45 +1,57 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/**
+ * Monokai Theme
+ * 
+ * Converted from monokai.mjs
+ */
 
-export const settings = {
-  background: '#272822',
-  lineBackground: '#27282299',
-  foreground: '#FFFFFF',
-  caret: '#FFFFFF',
-  selection: '#49483E',
-  selectionMatch: '#49483E',
-  gutterBackground: '#272822',
-  gutterForeground: '#FFFFFF70',
-  lineHighlight: '#00000059',
-};
+:root {
+  /* Core UI Colors */
+  --background: #272822;
+  --lineBackground: #27282299;
+  --foreground: #FFFFFF;
+  --caret: #FFFFFF;
+  --selection: #49483E;
+  --selectionMatch: #49483E;
+  --lineHighlight: #0000003b;
+  --gutterBackground: #272822;
+  --gutterForeground: #FFFFFF70;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-label: #bababa;
+  --syntax-comment: #8292a2;
+  --syntax-documentMeta: #8292a2;
+  --syntax-number: #ae81ff;
+  --syntax-bool: #ae81ff;
+  --syntax-null: #ae81ff;
+  --syntax-atom: #ae81ff;
+  --syntax-attributeValue: #e6db74;
+  --syntax-class: #e6db74;
+  --syntax-name: #e6db74;
+  --syntax-property: #a6e22e;
+  --syntax-attribute: #a6e22e;
+  --syntax-variable: #9effff;
+  --syntax-squareBracket: #bababa;
+  --syntax-string: #e6db74;
+  --syntax-special: #e6db74;
+  --syntax-regexp: #66d9ef;
+  --syntax-type: #66d9ef;
+  --syntax-definition: #66d9ef;
+  --syntax-function: #a6e22e;
+  --syntax-keyword: #f92672;
+  --syntax-definitionKeyword: #f92672;
+  --syntax-modifier: #f92672;
+  --syntax-tag: #f92672;
+  --syntax-angleBracket: #f92672;
+  --syntax-operator: #bababa;
+  --syntax-punctuation: #bababa;
+  --syntax-unit: #bababa;
+  --syntax-meta: #66d9ef;
+  --syntax-invalid: #f92672;
+  --syntax-bracket: #bababa;
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'dark',
-  settings: {
-    background: '#272822',
-    foreground: '#FFFFFF',
-    caret: '#FFFFFF',
-    selection: '#49483E',
-    selectionMatch: '#49483E',
-    gutterBackground: '#272822',
-    gutterForeground: '#FFFFFF70',
-    lineHighlight: '#0000003b',
-  },
-  styles: [
-    { tag: t.labelName, color: '#bababa' },
-    { tag: [t.comment, t.documentMeta], color: '#8292a2' },
-    { tag: [t.number, t.bool, t.null, t.atom], color: '#ae81ff' },
-    { tag: [t.attributeValue, t.className, t.name], color: '#e6db74' },
-    { tag: [t.propertyName, t.attributeName], color: '#a6e22e' },
-    { tag: [t.variableName], color: '#9effff' },
-    { tag: [t.squareBracket], color: '#bababa' },
-    { tag: [t.string, t.special(t.brace)], color: '#e6db74' },
-    { tag: [t.regexp, t.className, t.typeName, t.definition(t.typeName)], color: '#66d9ef' },
-    {
-      tag: [t.definition(t.variableName), t.definition(t.propertyName), t.function(t.variableName)],
-      color: '#a6e22e',
-    },
-    // { tag: t.keyword, color: '#f92672' },
-    { tag: [t.keyword, t.definitionKeyword, t.modifier, t.tagName, t.angleBracket], color: '#f92672' },
-  ],
-});
+

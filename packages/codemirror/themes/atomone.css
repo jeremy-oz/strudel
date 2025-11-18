@@ -1,51 +1,53 @@
-/*
- * Atom One
+/**
+ * Atom One Theme
+ * 
  * Atom One dark syntax theme
- *
  * https://github.com/atom/one-dark-syntax
+ * Converted from atomone.mjs
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-export const settings = {
-  background: '#272C35',
-  lineBackground: '#272C3599',
-  foreground: 'hsl(220, 14%, 71%)',
-  caret: '#797977',
-  selection: '#ffffff30',
-  selectionMatch: '#2B323D',
-  gutterBackground: '#272C35',
-  gutterForeground: '#465063',
-  gutterBorder: 'transparent',
-  lineHighlight: '#2B323D',
-};
+:root {
+  /* Core UI Colors */
+  --background: #272C35;
+  --lineBackground: #272C3599;
+  --foreground: #9d9b97;
+  --caret: #797977;
+  --selection: #3d4c64;
+  --selectionMatch: #3d4c64;
+  --lineHighlight: #2e3f5940;
+  --gutterBackground: #272C35;
+  --gutterForeground: #465063;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-function: hsl(207, 82%, 66%);
+  --syntax-url: hsl(207, 82%, 66%);
+  --syntax-processingInstruction: hsl(207, 82%, 66%);
+  --syntax-atom: hsl(29, 54%, 61%);
+  --syntax-bool: hsl(29, 54%, 61%);
+  --syntax-special: hsl(29, 54%, 61%);
+  --syntax-tag: #e06c75;
+  --syntax-heading: #e06c75;
+  --syntax-comment: #54636D;
+  --syntax-variable: hsl(220, 14%, 71%);
+  --syntax-property: hsl(220, 14%, 71%);
+  --syntax-label: hsl(220, 14%, 71%);
+  --syntax-attribute: hsl(29, 54%, 61%);
+  --syntax-number: hsl(29, 54%, 61%);
+  --syntax-class: hsl(39, 67%, 69%);
+  --syntax-keyword: hsl(286, 60%, 67%);
+  --syntax-string: #98c379;
+  --syntax-regexp: #98c379;
+  --syntax-operator: hsl(220, 14%, 71%);
+  --syntax-type: hsl(220, 14%, 71%);
+  --syntax-meta: hsl(220, 14%, 71%);
+  --syntax-invalid: hsl(220, 14%, 71%);
+  --syntax-unit: hsl(220, 14%, 71%);
+  --syntax-punctuation: hsl(220, 14%, 71%);
+  --syntax-bracket: hsl(220, 14%, 71%);
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'dark',
-  settings: {
-    background: '#272C35',
-    foreground: '#9d9b97',
-    caret: '#797977',
-    selection: '#3d4c64',
-    selectionMatch: '#3d4c64',
-    gutterBackground: '#272C35',
-    gutterForeground: '#465063',
-    gutterBorder: 'transparent',
-    lineHighlight: '#2e3f5940',
-  },
-  styles: [
-    {
-      tag: [t.function(t.variableName), t.function(t.propertyName), t.url, t.processingInstruction],
-      color: 'hsl(207, 82%, 66%)',
-    },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: 'hsl( 29, 54%, 61%)' },
-    { tag: [t.tagName, t.heading], color: '#e06c75' },
-    { tag: t.comment, color: '#54636D' },
-    { tag: [t.variableName, t.propertyName, t.labelName], color: 'hsl(220, 14%, 71%)' },
-    { tag: [t.attributeName, t.number], color: 'hsl( 29, 54%, 61%)' },
-    { tag: t.className, color: 'hsl( 39, 67%, 69%)' },
-    { tag: t.keyword, color: 'hsl(286, 60%, 67%)' },
 
-    { tag: [t.string, t.regexp, t.special(t.propertyName)], color: '#98c379' },
-  ],
-});

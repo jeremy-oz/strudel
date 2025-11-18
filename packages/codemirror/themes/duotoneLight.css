@@ -1,45 +1,54 @@
-/*
- * duotone
- * author Bram de Haan
- * by Bram de Haan, adapted from DuoTone themes by Simurai (http://simurai.com/projects/2016/01/01/duotone-themes)
+/**
+ * Duotone Light Theme
+ * 
+ * Author: Bram de Haan
+ * Adapted from DuoTone themes by Simurai (http://simurai.com/projects/2016/01/01/duotone-themes)
+ * Converted from duotoneLight.mjs
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-export const settings = {
-  light: true,
-  background: '#faf8f5',
-  lineBackground: '#faf8f599',
-  foreground: '#b29762',
-  caret: '#93abdc',
-  selection: '#e3dcce',
-  selectionMatch: '#e3dcce',
-  gutterBackground: '#faf8f5',
-  gutterForeground: '#cdc4b1',
-  gutterBorder: 'transparent',
-  lineHighlight: '#EFEFEF',
-};
+:root {
+  /* Core UI Colors */
+  --background: #faf8f5;
+  --lineBackground: #faf8f599;
+  --foreground: #b29762;
+  --caret: #93abdc;
+  --selection: #e3dcce;
+  --selectionMatch: #e3dcce;
+  --lineHighlight: #ddceb154;
+  --gutterBackground: #faf8f5;
+  --gutterForeground: #cdc4b1;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-comment: #b6ad9a;
+  --syntax-bracket: #b6ad9a;
+  --syntax-atom: #063289;
+  --syntax-number: #063289;
+  --syntax-keyword: #063289;
+  --syntax-link: #063289;
+  --syntax-attribute: #063289;
+  --syntax-quote: #063289;
+  --syntax-emphasis: #2d2006;
+  --syntax-heading: #2d2006;
+  --syntax-tag: #2d2006;
+  --syntax-property: #b29762;
+  --syntax-variable: #2d2006;
+  --syntax-type: #896724;
+  --syntax-url: #896724;
+  --syntax-string: #1659df;
+  --syntax-operator: #1659df;
+  --syntax-unit: #063289;
+  --syntax-punctuation: #063289;
+  --syntax-class: #2d2006;
+  --syntax-meta: #896724;
+  --syntax-invalid: #896724;
+  --syntax-function: #2d2006;
+  --syntax-special: #2d2006;
+  --syntax-bool: #063289;
+  --syntax-label: #2d2006;
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'light',
-  settings: {
-    background: '#faf8f5',
-    foreground: '#b29762',
-    caret: '#93abdc',
-    selection: '#e3dcce',
-    selectionMatch: '#e3dcce',
-    gutterBackground: '#faf8f5',
-    gutterForeground: '#cdc4b1',
-    gutterBorder: 'transparent',
-    lineHighlight: '#ddceb154',
-  },
-  styles: [
-    { tag: [t.comment, t.bracket], color: '#b6ad9a' },
-    { tag: [t.atom, t.number, t.keyword, t.link, t.attributeName, t.quote], color: '#063289' },
-    { tag: [t.emphasis, t.heading, t.tagName, t.propertyName, t.variableName], color: '#2d2006' },
-    { tag: [t.typeName, t.url, t.string], color: '#896724' },
-    { tag: [t.operator, t.string], color: '#1659df' },
-    { tag: [t.propertyName], color: '#b29762' },
-    { tag: [t.unit, t.punctuation], color: '#063289' },
-  ],
-});
+

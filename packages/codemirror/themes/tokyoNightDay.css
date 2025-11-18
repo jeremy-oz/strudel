@@ -1,53 +1,92 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/**
+ * Tokyo Night Day Theme
+ * 
+ * Converted from tokyoNightDay.mjs
+ */
 
-export const settings = {
-  light: true,
-  background: '#e1e2e7',
-  lineBackground: '#e1e2e799',
-  foreground: '#3760bf',
-  caret: '#3760bf',
-  selection: '#99a7df',
-  selectionMatch: '#99a7df',
-  gutterBackground: '#e1e2e7',
-  gutterForeground: '#3760bf',
-  gutterBorder: 'transparent',
-  lineHighlight: '#5f5faf11',
-};
+:root {
+  /* Core UI Colors */
+  --background: #e1e2e7;
+  --lineBackground: #e1e2e799;
+  --foreground: #3760bf;
+  --caret: #3760bf;
+  --selection: #99a7df;
+  --selectionMatch: #99a7df;
+  --lineHighlight: #5f5faf11;
+  --gutterBackground: #e1e2e7;
+  --gutterForeground: #3760bf;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-keyword: #007197;
+  --syntax-name: #3760bf;
+  --syntax-deleted: #3760bf;
+  --syntax-character: #3760bf;
+  --syntax-macroName: #3760bf;
+  --syntax-property: #3760bf;
+  --syntax-processingInstruction: #587539;
+  --syntax-string: #587539;
+  --syntax-inserted: #587539;
+  --syntax-special: #587539;
+  --syntax-function: #3760bf;
+  --syntax-label: #3760bf;
+  --syntax-color: #3760bf;
+  --syntax-constant: #3760bf;
+  --syntax-standard: #3760bf;
+  --syntax-definition: #3760bf;
+  --syntax-separator: #3760bf;
+  --syntax-class: #3760bf;
+  --syntax-number: #b15c00;
+  --syntax-changed: #b15c00;
+  --syntax-annotation: #b15c00;
+  --syntax-modifier: #b15c00;
+  --syntax-self: #b15c00;
+  --syntax-namespace: #b15c00;
+  --syntax-type: #007197;
+  --syntax-operator: #007197;
+  --syntax-operatorKeyword: #007197;
+  --syntax-url: #587539;
+  --syntax-escape: #587539;
+  --syntax-regexp: #587539;
+  --syntax-link: #587539;
+  --syntax-meta: #848cb5;
+  --syntax-comment: #848cb5;
+  --syntax-strong: #3760bf;
+  --syntax-emphasis: #3760bf;
+  --syntax-heading: #b15c00;
+  --syntax-atom: #3760bf;
+  --syntax-bool: #3760bf;
+  --syntax-invalid: #f52a65;
+  --syntax-variable: #3760bf;
+  --syntax-tag: #3760bf;
+  --syntax-attribute: #3760bf;
+  --syntax-bracket: #3760bf;
+  --syntax-punctuation: #3760bf;
+  --syntax-unit: #3760bf;
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'light',
-  settings: {
-    background: '#e1e2e7',
-    foreground: '#3760bf',
-    caret: '#3760bf',
-    selection: '#99a7df',
-    selectionMatch: '#99a7df',
-    gutterBackground: '#e1e2e7',
-    gutterForeground: '#3760bf',
-    gutterBorder: 'transparent',
-    lineHighlight: '#5f5faf11',
-  },
-  styles: [
-    { tag: t.keyword, color: '#007197' },
-    { tag: [t.name, t.deleted, t.character, t.macroName], color: '#3760bf' },
-    { tag: [t.propertyName], color: '#3760bf' },
-    { tag: [t.processingInstruction, t.string, t.inserted, t.special(t.string)], color: '#587539' },
-    { tag: [t.function(t.variableName), t.labelName], color: '#3760bf' },
-    { tag: [t.color, t.constant(t.name), t.standard(t.name)], color: '#3760bf' },
-    { tag: [t.definition(t.name), t.separator], color: '#3760bf' },
-    { tag: [t.className], color: '#3760bf' },
-    { tag: [t.number, t.changed, t.annotation, t.modifier, t.self, t.namespace], color: '#b15c00' },
-    { tag: [t.typeName], color: '#007197', fontStyle: '#007197' },
-    { tag: [t.operator, t.operatorKeyword], color: '#007197' },
-    { tag: [t.url, t.escape, t.regexp, t.link], color: '#587539' },
-    { tag: [t.meta, t.comment], color: '#848cb5' },
-    { tag: t.strong, fontWeight: 'bold' },
-    { tag: t.emphasis, fontStyle: 'italic' },
-    { tag: t.link, textDecoration: 'underline' },
-    { tag: t.heading, fontWeight: 'bold', color: '#b15c00' },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: '#3760bf' },
-    { tag: t.invalid, color: '#f52a65' },
-    { tag: t.strikethrough, textDecoration: 'line-through' },
-  ],
-});
+/* Formatting */
+.cm-strong {
+  font-weight: bold;
+}
+
+.cm-emphasis {
+  font-style: italic;
+}
+
+.cm-link {
+  text-decoration: underline;
+}
+
+.cm-heading {
+  font-weight: bold;
+}
+
+.cm-strikethrough {
+  text-decoration: line-through;
+}
+
+

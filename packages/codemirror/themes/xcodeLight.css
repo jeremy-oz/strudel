@@ -1,38 +1,57 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/**
+ * Xcode Light Theme
+ * 
+ * Converted from xcodeLight.mjs
+ */
 
-export const settings = {
-  light: true,
-  background: '#fff',
-  lineBackground: '#ffffff99',
-  foreground: '#3D3D3D',
-  selection: '#BBDFFF',
-  selectionMatch: '#BBDFFF',
-  gutterBackground: '#fff',
-  gutterForeground: '#AFAFAF',
-  lineHighlight: '#EDF4FF',
-};
+:root {
+  /* Core UI Colors */
+  --background: #fff;
+  --lineBackground: #ffffff99;
+  --foreground: #3D3D3D;
+  --caret: #3D3D3D;
+  --selection: #BBDFFF;
+  --selectionMatch: #BBDFFF;
+  --lineHighlight: #d5e6ff69;
+  --gutterBackground: #fff;
+  --gutterForeground: #AFAFAF;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-comment: #707F8D;
+  --syntax-quote: #707F8D;
+  --syntax-type: #522BB2;
+  --syntax-typeOperator: #aa0d91;
+  --syntax-keyword: #aa0d91;
+  --syntax-string: #D23423;
+  --syntax-meta: #D23423;
+  --syntax-name: #032f62;
+  --syntax-variable: #23575C;
+  --syntax-function: #327A9E;
+  --syntax-regexp: #0e0eff;
+  --syntax-link: #0e0eff;
+  --syntax-operator: #3D3D3D;
+  --syntax-punctuation: #3D3D3D;
+  --syntax-unit: #3D3D3D;
+  --syntax-bracket: #3D3D3D;
+  --syntax-attribute: #3D3D3D;
+  --syntax-property: #3D3D3D;
+  --syntax-class: #3D3D3D;
+  --syntax-invalid: #3D3D3D;
+  --syntax-atom: #3D3D3D;
+  --syntax-bool: #3D3D3D;
+  --syntax-special: #3D3D3D;
+  --syntax-number: #3D3D3D;
+  --syntax-tag: #3D3D3D;
+  --syntax-label: #3D3D3D;
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'light',
-  settings: {
-    background: '#fff',
-    foreground: '#3D3D3D',
-    selection: '#BBDFFF',
-    selectionMatch: '#BBDFFF',
-    gutterBackground: '#fff',
-    gutterForeground: '#AFAFAF',
-    lineHighlight: '#d5e6ff69',
-  },
-  styles: [
-    { tag: [t.comment, t.quote], color: '#707F8D' },
-    { tag: [t.typeName, t.typeOperator], color: '#aa0d91' },
-    { tag: [t.keyword], color: '#aa0d91', fontWeight: 'bold' },
-    { tag: [t.string, t.meta], color: '#D23423' },
-    { tag: [t.name], color: '#032f62' },
-    { tag: [t.typeName], color: '#522BB2' },
-    { tag: [t.variableName], color: '#23575C' },
-    { tag: [t.definition(t.variableName)], color: '#327A9E' },
-    { tag: [t.regexp, t.link], color: '#0e0eff' },
-  ],
-});
+/* Formatting */
+.cm-keyword {
+  font-weight: bold;
+}
+
+

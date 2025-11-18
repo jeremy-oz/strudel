@@ -1,43 +1,58 @@
-/*
- * androidstudio
+/**
+ * Android Studio Theme
+ * 
+ * Android Studio IDE theme - dark background
+ * Converted from androidstudio.mjs
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-export const settings = {
-  background: '#282b2e',
-  lineBackground: '#282b2e99',
-  foreground: '#a9b7c6',
-  caret: '#00FF00',
-  selection: '#343739',
-  selectionMatch: '#343739',
-  lineHighlight: '#343739',
-};
+:root {
+  /* Core UI Colors */
+  --background: #282b2e;
+  --lineBackground: #282b2e99;
+  --foreground: #a9b7c6;
+  --caret: #00FF00;
+  --selection: #4e5254;
+  --selectionMatch: #4e5254;
+  --lineHighlight: #7f85891f;
+  --gutterBackground: transparent;
+  --gutterForeground: #cccccc50;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-label: inherit;
+  --syntax-keyword: #a9b7c6;
+  --syntax-deleted: #a9b7c6;
+  --syntax-class: #a9b7c6;
+  --syntax-number: #6897bb;
+  --syntax-literal: #6897bb;
+  --syntax-variable: #a9b7c6;
+  --syntax-link: #a9b7c6;
+  --syntax-comment: grey;
+  --syntax-quote: grey;
+  --syntax-meta: #bbb529;
+  --syntax-documentMeta: #bbb529;
+  --syntax-property: #a9b7c6;
+  --syntax-attributeValue: #a9b7c6;
+  --syntax-string: #6a8759;
+  --syntax-type: #ffc66d;
+  --syntax-heading: #ffc66d;
+  --syntax-attribute: #a9b7c6;
+  --syntax-operator: #a9b7c6;
+  --syntax-bracket: #a9b7c6;
+  --syntax-punctuation: #a9b7c6;
+  --syntax-function: #a9b7c6;
+  --syntax-atom: #a9b7c6;
+  --syntax-special: #a9b7c6;
+  --syntax-unit: #a9b7c6;
+  --syntax-invalid: #a9b7c6;
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'dark',
-  settings: {
-    background: '#282b2e',
-    foreground: '#a9b7c6',
-    caret: '#00FF00',
-    selection: '#4e5254',
-    selectionMatch: '#4e5254',
-    gutterForeground: '#cccccc50',
-    lineHighlight: '#7f85891f',
-  },
-  styles: [
-    { tag: t.labelName, color: 'inherit' },
-    { tag: [t.keyword, t.deleted, t.className], color: '#a9b7c6' },
-    { tag: [t.number, t.literal], color: '#6897bb' },
-    //{ tag: [t.link, t.variableName], color: '#629755' },
-    { tag: [t.link, t.variableName], color: '#a9b7c6' },
-    { tag: [t.comment, t.quote], color: 'grey' },
-    { tag: [t.meta, t.documentMeta], color: '#bbb529' },
-    //{ tag: [t.string, t.propertyName, t.attributeValue], color: '#6a8759' },
-    { tag: [t.propertyName, t.attributeValue], color: '#a9b7c6' },
-    { tag: [t.string], color: '#6a8759' },
-    { tag: [t.heading, t.typeName], color: '#ffc66d' },
-    { tag: [t.attributeName], color: '#a9b7c6' },
-    { tag: [t.emphasis], fontStyle: 'italic' },
-  ],
-});
+/* Formatting */
+.cm-emphasis {
+  font-style: italic;
+}
+
+

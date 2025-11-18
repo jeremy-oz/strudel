@@ -1,49 +1,46 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/**
+ * Strudel Theme (CSS Version)
+ * 
+ * This is the default Strudel theme, converted from strudel-theme.mjs
+ * Original .mjs file kept for reference during migration.
+ */
 
-export const settings = {
-  background: '#222',
-  lineBackground: '#22222299',
-  foreground: '#fff',
-  caret: '#ffcc00',
-  selection: 'rgba(128, 203, 196, 0.5)',
-  selectionMatch: '#036dd626',
-  lineHighlight: '#00000050',
-  gutterBackground: 'transparent',
-  gutterForeground: '#8a919966',
-};
+:root {
+  /* Core UI Colors */
+  --background: #222;
+  --lineBackground: #22222299;
+  --foreground: #fff;
+  --caret: #ffcc00;
+  --selection: rgba(128, 203, 196, 0.5);
+  --selectionMatch: #036dd626;
+  --lineHighlight: #00000050;
+  --gutterBackground: transparent;
+  --gutterForeground: #8a919966;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-atom: #89ddff;
+  --syntax-label: #89ddff;
+  --syntax-keyword: #c792ea;
+  --syntax-operator: #89ddff;
+  --syntax-special: #eeffff;
+  --syntax-type: #c3e88d;
+  --syntax-number: #c3e88d;
+  --syntax-function: #82aaff;
+  --syntax-string: #c3e88d;
+  --syntax-comment: #7d8799;
+  --syntax-variable: #c792ea;
+  --syntax-tag: #c3e88d;
+  --syntax-bracket: #525154;
+  --syntax-meta: #ffcb6b;
+  --syntax-attribute: #c792ea;
+  --syntax-property: #c792ea;
+  --syntax-class: #decb6b;
+  --syntax-invalid: #ffffff;
+  --syntax-unit: #82aaff;
+  --syntax-punctuation: #82aaff;
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'dark',
-  settings,
-  styles: [
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: '#89ddff' },
-    { tag: t.labelName, color: '#89ddff' },
-    { tag: t.keyword, color: '#c792ea' },
-    { tag: t.operator, color: '#89ddff' },
-    { tag: t.special(t.variableName), color: '#eeffff' },
-    // { tag: t.typeName, color: '#f07178' }, // original
-    { tag: t.typeName, color: '#c3e88d' },
-    { tag: t.atom, color: '#f78c6c' },
-    // { tag: t.number, color: '#ff5370' }, // original
-    { tag: t.number, color: '#c3e88d' },
-    { tag: t.definition(t.variableName), color: '#82aaff' },
-    { tag: t.string, color: '#c3e88d' },
-    //     { tag: t.special(t.string), color: '#f07178' }, // original
-    { tag: t.special(t.string), color: '#c3e88d' },
-    { tag: t.comment, color: '#7d8799' },
-    // { tag: t.variableName, color: '#f07178' }, // original
-    { tag: t.variableName, color: '#c792ea' },
-    // { tag: t.tagName, color: '#ff5370' }, // original
-    { tag: t.tagName, color: '#c3e88d' },
-    { tag: t.bracket, color: '#525154' },
-    // { tag: t.bracket, color: '#a2a1a4' }, // original
-    { tag: t.meta, color: '#ffcb6b' },
-    { tag: t.attributeName, color: '#c792ea' },
-    { tag: t.propertyName, color: '#c792ea' },
-
-    { tag: t.className, color: '#decb6b' },
-    { tag: t.invalid, color: '#ffffff' },
-    { tag: [t.unit, t.punctuation], color: '#82aaff' },
-  ],
-});

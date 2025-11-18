@@ -1,82 +1,128 @@
-/*
- * gruvbox-dark
- * author morhetz
+/**
+ * Gruvbox Dark Theme
+ * 
+ * Author: morhetz
  * From github.com/codemirror/codemirror5/blob/master/theme/gruvbox-dark.css
+ * Converted from gruvboxDark.mjs
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-export const settings = {
-  background: '#282828',
-  lineBackground: '#28282899',
-  foreground: '#ebdbb2',
-  caret: '#ebdbb2',
-  selection: '#bdae93',
-  selectionMatch: '#bdae93',
-  lineHighlight: '#3c3836',
-  gutterBackground: '#282828',
-  gutterForeground: '#7c6f64',
-};
+:root {
+  /* Core UI Colors */
+  --background: #282828;
+  --lineBackground: #28282899;
+  --foreground: #ebdbb2;
+  --caret: #ebdbb2;
+  --selection: #b99d555c;
+  --selectionMatch: #b99d555c;
+  --lineHighlight: #baa1602b;
+  --gutterBackground: #282828;
+  --gutterForeground: #7c6f64;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-keyword: #fb4934;
+  --syntax-name: #8ec07c;
+  --syntax-deleted: #8ec07c;
+  --syntax-character: #8ec07c;
+  --syntax-property: #8ec07c;
+  --syntax-macroName: #8ec07c;
+  --syntax-variable: #83a598;
+  --syntax-function: #8ec07c;
+  --syntax-label: #ebdbb2;
+  --syntax-color: #d3869b;
+  --syntax-constant: #d3869b;
+  --syntax-standard: #d3869b;
+  --syntax-definition: #ebdbb2;
+  --syntax-separator: #ebdbb2;
+  --syntax-brace: #ebdbb2;
+  --syntax-annotation: #d3869b;
+  --syntax-number: #d3869b;
+  --syntax-changed: #d3869b;
+  --syntax-modifier: #d3869b;
+  --syntax-self: #d3869b;
+  --syntax-namespace: #d3869b;
+  --syntax-type: #fabd2f;
+  --syntax-class: #fabd2f;
+  --syntax-operatorKeyword: #fb4934;
+  --syntax-tag: #8ec07c;
+  --syntax-squareBracket: #fe8019;
+  --syntax-angleBracket: #83a598;
+  --syntax-attribute: #8ec07c;
+  --syntax-regexp: #8ec07c;
+  --syntax-quote: #928374;
+  --syntax-string: #ebdbb2;
+  --syntax-link: #a89984;
+  --syntax-url: #d3869b;
+  --syntax-escape: #d3869b;
+  --syntax-special: #d3869b;
+  --syntax-meta: #fabd2f;
+  --syntax-comment: #928374;
+  --syntax-strong: #fe8019;
+  --syntax-emphasis: #b8bb26;
+  --syntax-heading: #b8bb26;
+  --syntax-heading1: #b8bb26;
+  --syntax-heading2: #b8bb26;
+  --syntax-heading3: #fabd2f;
+  --syntax-heading4: #fabd2f;
+  --syntax-heading5: #fabd2f;
+  --syntax-heading6: #fabd2f;
+  --syntax-atom: #d3869b;
+  --syntax-bool: #d3869b;
+  --syntax-processingInstruction: #83a598;
+  --syntax-inserted: #83a598;
+  --syntax-contentSeparator: #fb4934;
+  --syntax-invalid: #fe8019;
+  --syntax-operator: #ebdbb2;
+  --syntax-punctuation: #ebdbb2;
+  --syntax-unit: #ebdbb2;
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'dark',
-  settings: {
-    background: '#282828',
-    foreground: '#ebdbb2',
-    caret: '#ebdbb2',
-    selection: '#b99d555c',
-    selectionMatch: '#b99d555c',
-    lineHighlight: '#baa1602b',
-    gutterBackground: '#282828',
-    gutterForeground: '#7c6f64',
-  },
-  styles: [
-    { tag: t.keyword, color: '#fb4934' },
-    { tag: [t.name, t.deleted, t.character, t.propertyName, t.macroName], color: '#8ec07c' },
-    { tag: [t.variableName], color: '#83a598' },
-    { tag: [t.function(t.variableName)], color: '#8ec07c', fontStyle: 'bold' },
-    { tag: [t.labelName], color: '#ebdbb2' },
-    { tag: [t.color, t.constant(t.name), t.standard(t.name)], color: '#d3869b' },
-    { tag: [t.definition(t.name), t.separator], color: '#ebdbb2' },
-    { tag: [t.brace], color: '#ebdbb2' },
-    { tag: [t.annotation], color: '#fb4934d' },
-    { tag: [t.number, t.changed, t.annotation, t.modifier, t.self, t.namespace], color: '#d3869b' },
-    { tag: [t.typeName, t.className], color: '#fabd2f' },
-    { tag: [t.operatorKeyword], color: '#fb4934' },
-    {
-      tag: [t.tagName],
-      color: '#8ec07c',
-      fontStyle: 'bold',
-    },
-    { tag: [t.squareBracket], color: '#fe8019' },
-    { tag: [t.angleBracket], color: '#83a598' },
-    { tag: [t.attributeName], color: '#8ec07c' },
-    { tag: [t.regexp], color: '#8ec07c' },
-    { tag: [t.quote], color: '#928374' },
-    { tag: [t.string], color: '#ebdbb2' },
-    {
-      tag: t.link,
-      color: '#a89984',
-      textDecoration: 'underline',
-      textUnderlinePosition: 'under',
-    },
-    { tag: [t.url, t.escape, t.special(t.string)], color: '#d3869b' },
-    { tag: [t.meta], color: '#fabd2f' },
-    { tag: [t.comment], color: '#928374', fontStyle: 'italic' },
-    { tag: t.strong, fontWeight: 'bold', color: '#fe8019' },
-    { tag: t.emphasis, fontStyle: 'italic', color: '#b8bb26' },
-    { tag: t.strikethrough, textDecoration: 'line-through' },
-    { tag: t.heading, fontWeight: 'bold', color: '#b8bb26' },
-    { tag: [t.heading1, t.heading2], fontWeight: 'bold', color: '#b8bb26' },
-    {
-      tag: [t.heading3, t.heading4],
-      fontWeight: 'bold',
-      color: '#fabd2f',
-    },
-    { tag: [t.heading5, t.heading6], color: '#fabd2f' },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: '#d3869b' },
-    { tag: [t.processingInstruction, t.inserted], color: '#83a598' },
-    { tag: [t.contentSeparator], color: '#fb4934' },
-    { tag: t.invalid, color: '#fe8019', borderBottom: `1px dotted #fb4934d` },
-  ],
-});
+/* Formatting */
+.cm-function {
+  font-weight: bold;
+}
+
+.cm-tagName {
+  font-weight: bold;
+}
+
+.cm-link {
+  text-decoration: underline;
+  text-underline-position: under;
+}
+
+.cm-comment {
+  font-style: italic;
+}
+
+.cm-strong {
+  font-weight: bold;
+}
+
+.cm-emphasis {
+  font-style: italic;
+}
+
+.cm-strikethrough {
+  text-decoration: line-through;
+}
+
+.cm-heading,
+.cm-heading1,
+.cm-heading2 {
+  font-weight: bold;
+}
+
+.cm-heading3,
+.cm-heading4 {
+  font-weight: bold;
+}
+
+.cm-invalid {
+  border-bottom: 1px dotted #fb4934d;
+}
+
+

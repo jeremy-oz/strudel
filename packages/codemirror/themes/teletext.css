@@ -1,51 +1,54 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/**
+ * Teletext Theme
+ * 
+ * Converted from teletext.mjs
+ */
 
-let colorA = '#6edee4';
-//let colorB = 'magenta';
-let colorB = 'white';
-let colorC = 'red';
-let colorD = '#f8fc55';
+:root {
+  /* Color Variables */
+  --teletext-colorA: #6edee4;
+  --teletext-colorB: white;
+  --teletext-colorC: red;
+  --teletext-colorD: #f8fc55;
+  --teletext-punctuation: var(--teletext-colorD);
+  --teletext-mini: var(--teletext-colorB);
 
-export const settings = {
-  background: '#000000',
-  foreground: colorA, // whats that?
-  caret: colorC,
-  selection: colorD,
-  selectionMatch: colorA,
-  lineHighlight: '#6edee440', // panel bg
-  lineBackground: '#00000040',
-  gutterBackground: 'transparent',
-  gutterForeground: '#8a919966',
-  // customStyle: '.cm-line { line-height: 1 }',
-};
+  /* Core UI Colors */
+  --background: #000000;
+  --lineBackground: #00000040;
+  --foreground: var(--teletext-colorA);
+  --caret: var(--teletext-colorC);
+  --selection: var(--teletext-colorD);
+  --selectionMatch: var(--teletext-colorA);
+  --lineHighlight: #6edee440;
+  --gutterBackground: transparent;
+  --gutterForeground: #8a919966;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-label: var(--teletext-colorB);
+  --syntax-keyword: var(--teletext-colorA);
+  --syntax-operator: var(--teletext-mini);
+  --syntax-special: var(--teletext-colorA);
+  --syntax-type: var(--teletext-colorA);
+  --syntax-atom: var(--teletext-colorA);
+  --syntax-number: var(--teletext-mini);
+  --syntax-function: var(--teletext-colorA);
+  --syntax-string: var(--teletext-mini);
+  --syntax-comment: var(--teletext-punctuation);
+  --syntax-variable: var(--teletext-colorA);
+  --syntax-tag: var(--teletext-colorA);
+  --syntax-bracket: var(--teletext-punctuation);
+  --syntax-meta: var(--teletext-colorA);
+  --syntax-attribute: var(--teletext-colorA);
+  --syntax-property: var(--teletext-colorA);
+  --syntax-class: var(--teletext-colorA);
+  --syntax-invalid: var(--teletext-colorC);
+  --syntax-unit: var(--teletext-punctuation);
+  --syntax-punctuation: var(--teletext-punctuation);
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-let punctuation = colorD;
-let mini = colorB;
 
-export default createTheme({
-  theme: 'dark',
-  settings,
-  styles: [
-    { tag: t.labelName, color: colorB },
-    { tag: t.keyword, color: colorA },
-    { tag: t.operator, color: mini },
-    { tag: t.special(t.variableName), color: colorA },
-    { tag: t.typeName, color: colorA },
-    { tag: t.atom, color: colorA },
-    { tag: t.number, color: mini },
-    { tag: t.definition(t.variableName), color: colorA },
-    { tag: t.string, color: mini },
-    { tag: t.special(t.string), color: mini },
-    { tag: t.comment, color: punctuation },
-    { tag: t.variableName, color: colorA },
-    { tag: t.tagName, color: colorA },
-    { tag: t.bracket, color: punctuation },
-    { tag: t.meta, color: colorA },
-    { tag: t.attributeName, color: colorA },
-    { tag: t.propertyName, color: colorA }, // methods
-    { tag: t.className, color: colorA },
-    { tag: t.invalid, color: colorC },
-    { tag: [t.unit, t.punctuation], color: punctuation },
-  ],
-});

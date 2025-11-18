@@ -1,46 +1,55 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/**
+ * Eclipse Theme
+ * 
+ * Converted from eclipse.mjs
+ */
 
-export const settings = {
-  light: true,
-  background: '#fff',
-  lineBackground: '#ffffff99',
-  foreground: '#000',
-  caret: '#FFFFFF',
-  selection: '#d7d4f0',
-  selectionMatch: '#d7d4f0',
-  gutterBackground: '#f7f7f7',
-  gutterForeground: '#999',
-  lineHighlight: '#e8f2ff',
-  gutterBorder: 'transparent',
-};
+:root {
+  /* Core UI Colors */
+  --background: #fff;
+  --lineBackground: #ffffff99;
+  --foreground: #000;
+  --caret: #FFFFFF;
+  --selection: #d7d4f0;
+  --selectionMatch: #d7d4f0;
+  --lineHighlight: #006fff1c;
+  --gutterBackground: #f7f7f7;
+  --gutterForeground: #999;
+  
+  /* Syntax Highlighting Colors */
+  --syntax-comment: #3F7F5F;
+  --syntax-documentMeta: #FF1717;
+  --syntax-keyword: #7F0055;
+  --syntax-atom: #00f;
+  --syntax-number: #164;
+  --syntax-property: #164;
+  --syntax-variable: #0000C0;
+  --syntax-definition: #0000C0;
+  --syntax-function: #0000C0;
+  --syntax-string: #2A00FF;
+  --syntax-operator: black;
+  --syntax-tag: #170;
+  --syntax-attribute: #00c;
+  --syntax-link: #219;
+  --syntax-type: #000;
+  --syntax-class: #000;
+  --syntax-meta: #000;
+  --syntax-invalid: #000;
+  --syntax-unit: #000;
+  --syntax-punctuation: #000;
+  --syntax-bracket: #000;
+  --syntax-label: #000;
+  --syntax-special: #000;
+  --syntax-bool: #00f;
+  
+  /* Typography */
+  --font-family: monospace;
+  --font-size: 18px;
+}
 
-export default createTheme({
-  theme: 'light',
-  settings: {
-    background: '#fff',
-    foreground: '#000',
-    caret: '#FFFFFF',
-    selection: '#d7d4f0',
-    selectionMatch: '#d7d4f0',
-    gutterBackground: '#f7f7f7',
-    gutterForeground: '#999',
-    lineHighlight: '#006fff1c',
-    gutterBorder: 'transparent',
-  },
-  styles: [
-    { tag: [t.comment], color: '#3F7F5F' },
-    { tag: [t.documentMeta], color: '#FF1717' },
-    { tag: t.keyword, color: '#7F0055', fontWeight: 'bold' },
-    { tag: t.atom, color: '#00f' },
-    { tag: t.number, color: '#164' },
-    { tag: t.propertyName, color: '#164' },
-    { tag: [t.variableName, t.definition(t.variableName)], color: '#0000C0' },
-    { tag: t.function(t.variableName), color: '#0000C0' },
-    { tag: t.string, color: '#2A00FF' },
-    { tag: t.operator, color: 'black' },
-    { tag: t.tagName, color: '#170' },
-    { tag: t.attributeName, color: '#00c' },
-    { tag: t.link, color: '#219' },
-  ],
-});
+/* Formatting */
+.cm-keyword {
+  font-weight: bold;
+}
+
+
