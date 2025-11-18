@@ -482,7 +482,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   // oldest audio nodes will be destroyed if maximum polyphony is exceeded
   for (let i = 0; i <= activeSoundSources.size - maxPolyphony; i++) {
     const ch = activeSoundSources.entries().next();
-    const source = ch.value[1].deref();
+    const source = ch.value[1];
     const chainID = ch.value[0];
     const endTime = t + 0.25;
     source?.node?.gain?.linearRampToValueAtTime(0, endTime);
@@ -519,12 +519,11 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
         if (!Array.isArray(cut)) cut = [cut];
         soundHandle.cut = cut;
         activeSoundSources.forEach((ch, id) => {
-          const handle = ch.deref();
-          if (handle !== undefined && handle.cut !== undefined) {
+          if (ch.cut !== undefined) {
             for (let i = 0; i < cut.length; i++) {
-              if (handle.cut.includes(cut[i])) {
-                handle?.node?.gain?.setValueAtTime(0, t);
-                handle?.stop?.(t + 0.1);
+              if (ch.cut.includes(cut[i])) {
+                ch?.node?.gain?.setValueAtTime(0, t);
+                ch?.stop?.(t + 0.1);
                 activeSoundSources.delete(id);
               }
             }
@@ -532,7 +531,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
         });
       }
 
-      activeSoundSources.set(chainID, new WeakRef(soundHandle)); // allow GC
+      activeSoundSources.set(chainID, soundHandle);
     }
   } else {
     throw new Error(`sound ${s} not found! Is it loaded?`);
