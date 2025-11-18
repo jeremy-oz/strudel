@@ -1,3 +1,9 @@
+// CSS-based themes (new system)
+import strudelThemeCSS from './themes/strudel-theme.css?raw';
+import bbeditCSS from './themes/bbedit.css?raw';
+import { parseThemeFromCSS, isDarkTheme, increaseSpecificity } from './theme-defaults.mjs';
+
+// Old .mjs themes (kept for backwards compatibility during migration)
 import strudelTheme, { settings as strudelThemeSettings } from './themes/strudel-theme.mjs';
 import bluescreen, { settings as bluescreenSettings } from './themes/bluescreen.mjs';
 import blackscreen, { settings as blackscreenSettings } from './themes/blackscreen.mjs';
@@ -41,6 +47,12 @@ import bbedit, { settings as bbeditSettings } from './themes/bbedit.mjs';
 import noctisLilac, { settings as noctisLilacSettings } from './themes/noctisLilac.mjs';
 
 import { setTheme } from '@strudel/draw';
+
+// CSS-based themes (new system) - store as CSS strings
+export const cssThemes = {
+  strudelTheme: strudelThemeCSS,
+  bbedit: bbeditCSS,
+};
 export const themes = {
   strudelTheme,
   algoboy,
@@ -179,37 +191,93 @@ let currentTheme,
   themeStyle,
   styleID = 'strudel-theme-vars';
 export function initTheme(theme) {
-  if (!document.getElementById(styleID)) {
+  // Remove existing style if present to ensure clean slate
+  const existing = document.getElementById(styleID);
+  if (existing) {
+    existing.remove();
+  }
+  
+  // Create new style element
+  themeStyle = document.createElement('style');
+  themeStyle.id = styleID;
+  // Append to end of head to ensure it has priority over earlier styles
+  document.head.append(themeStyle);
+  
+  // Force activation by resetting currentTheme
+  // This ensures the theme is applied even if it was "active" before
+  currentTheme = null;
+  activateTheme(theme);
+}
+
+export function activateTheme(name, force = false) {
+  // Skip if already active (unless forced)
+  if (!force && currentTheme === name) {
+    return;
+  }
+  currentTheme = name;
+  
+  // Ensure themeStyle element exists (safety check)
+  if (!themeStyle || !document.getElementById(styleID)) {
+    console.warn('Theme style element not initialized, creating now...');
+    // Create the style element directly here to avoid recursion
+    const existing = document.getElementById(styleID);
+    if (existing) {
+      existing.remove();
+    }
     themeStyle = document.createElement('style');
     themeStyle.id = styleID;
     document.head.append(themeStyle);
   }
-  activateTheme(theme);
-}
-
-export function activateTheme(name) {
-  if (currentTheme === name) {
+  
+  // Check if this is a CSS-based theme (new system)
+  if (cssThemes[name]) {
+    const cssContent = cssThemes[name];
+    
+    // Increase specificity to ensure proper override without !important
+    // Uses html:root instead of :root for higher specificity
+    const cssWithSpecificity = increaseSpecificity(cssContent);
+    
+    // Clear and inject CSS
+    themeStyle.textContent = ''; // Clear first
+    themeStyle.textContent = cssWithSpecificity;
+    
+    // Parse theme variables for drawing system
+    const themeSettings = parseThemeFromCSS(cssContent);
+    setTheme(themeSettings);
+    
+    // Set dark mode class
+    const isDark = isDarkTheme(cssContent);
+    document.documentElement.classList.toggle('dark', isDark);
+    
+    // No custom styles in pure CSS themes (they're in the CSS itself)
+    resetThemeStyle?.();
+    resetThemeStyle = undefined;
+    
     return;
   }
-  currentTheme = name;
+  
+  // Fallback to old .mjs theme system (backwards compatibility)
   if (!settings[name]) {
     console.warn('theme', name, 'has no settings.. defaulting to strudelTheme settings');
   }
   const themeSettings = settings[name] || settings.strudelTheme;
-  // set css variables
-  themeStyle.innerHTML = `:root {
+  
+  // set css variables (old way) - using html:root for specificity, no !important needed
+  themeStyle.textContent = '';
+  themeStyle.textContent = `html:root {
       ${Object.entries(themeSettings)
-        // important to override fallback
-        .map(([key, value]) => `--${key}: ${value} !important;`)
+        .map(([key, value]) => `--${key}: ${value};`)
         .join('\n')}
     }`;
   setTheme(themeSettings);
+  
   // tailwind dark mode
   if (themeSettings.light) {
     document.documentElement.classList.remove('dark');
   } else {
     document.documentElement.classList.add('dark');
   }
+  
   resetThemeStyle?.();
   resetThemeStyle = undefined;
   if (themeSettings.customStyle) {
