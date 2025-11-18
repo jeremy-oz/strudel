@@ -42,7 +42,7 @@ import { syntaxHighlighting, HighlightStyle } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 import { EditorView } from '@codemirror/view';
 
-export const cssThemes = {
+export const themes = {
   strudelTheme,
   algoboy,
   androidstudio,
@@ -115,7 +115,7 @@ export function createCodeMirrorTheme() {
       backgroundColor: 'var(--lineHighlight)',
     },
     '&.cm-focused .cm-selectionBackground, & .cm-line::selection, & .cm-selectionLayer .cm-selectionBackground, .cm-content ::selection': {
-      background: 'var(--selection)',
+      background: 'var(--selection) !important',
     },
     '.cm-selectionMatch': {
       backgroundColor: 'var(--selectionMatch, var(--selection))',
@@ -215,8 +215,8 @@ export function activateTheme(name, force = false) {
   }
   
   // Check if this is a CSS-based theme (new system)
-  if (cssThemes[name]) {
-    const cssContent = cssThemes[name];
+  if (themes[name]) {
+    const cssContent = themes[name];
     
     // Clear and inject CSS
     themeStyle.textContent = ''; // Clear first
@@ -230,8 +230,8 @@ export function activateTheme(name, force = false) {
   }
   
   // Theme not found - warn and use default
-  console.warn('Theme', name, 'not found. Available themes:', Object.keys(cssThemes).join(', '));
-  if (cssThemes.strudelTheme) {
+  console.warn('Theme', name, 'not found. Available themes:', Object.keys(themes).join(', '));
+  if (themes.strudelTheme) {
     activateTheme('strudelTheme', true);
   }
 }

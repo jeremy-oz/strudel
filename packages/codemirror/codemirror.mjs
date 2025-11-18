@@ -1,7 +1,7 @@
 import { closeBrackets } from '@codemirror/autocomplete';
 import { indentWithTab, toggleLineComment } from '@codemirror/commands';
 import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
-import { bracketMatching, defaultHighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { bracketMatching } from '@codemirror/language';
 import { Compartment, EditorState, Prec } from '@codemirror/state';
 import {
   drawSelection,
@@ -31,7 +31,6 @@ const extensions = {
   isBracketMatchingEnabled: (on) => (on ? bracketMatching({ brackets: '()[]{}<>' }) : []),
   isBracketClosingEnabled: (on) => (on ? closeBrackets() : []),
   isLineNumbersDisplayed: (on) => (on ? lineNumbers() : []),
-  // theme removed - themes are now CSS-based
   isAutoCompletionEnabled,
   isTooltipEnabled,
   isPatternHighlightingEnabled,
@@ -48,7 +47,6 @@ const extensions = {
       : [],
 };
 const compartments = Object.fromEntries(Object.keys(extensions).map((key) => [key, new Compartment()]));
-// Theme compartment for CodeMirror theme extension (syntax highlighting)
 const themeCompartment = new Compartment();
 
 export const defaultSettings = {
@@ -339,16 +337,6 @@ export class StrudelMirror {
     }
   }
   reconfigureExtension(key, value) {
-    // Handle theme separately - update both CSS and CodeMirror theme extension
-    if (key === 'theme') {
-      activateTheme(value);
-      // Update CodeMirror theme extension for syntax highlighting
-      const themeExtensions = createCodeMirrorTheme();
-      this.editor.dispatch({
-        effects: themeCompartment.reconfigure(themeExtensions),
-      });
-      return;
-    }
     if (!extensions[key]) {
       console.warn(`extension ${key} is not known`);
       return;
@@ -358,6 +346,9 @@ export class StrudelMirror {
     this.editor.dispatch({
       effects: compartments[key].reconfigure(newValue),
     });
+    if (key === 'theme') {
+      activateTheme(value);
+    }
   }
   setLineWrappingEnabled(enabled) {
     this.reconfigureExtension('isLineWrappingEnabled', enabled);
@@ -378,14 +369,8 @@ export class StrudelMirror {
     this.reconfigureExtension('isAutoCompletionEnabled', enabled);
   }
   updateSettings(settings) {
-    // Handle theme separately - update both CSS and CodeMirror theme extension
     if (settings.theme !== undefined) {
       activateTheme(settings.theme);
-      // Update CodeMirror theme extension for syntax highlighting
-      const themeExtensions = createCodeMirrorTheme();
-      this.editor.dispatch({
-        effects: themeCompartment.reconfigure(themeExtensions),
-      });
     }
     this.setFontSize(settings.fontSize);
     this.setFontFamily(settings.fontFamily);
@@ -398,11 +383,6 @@ export class StrudelMirror {
   changeSetting(key, value) {
     if (key === 'theme') {
       activateTheme(value);
-      // Update CodeMirror theme extension for syntax highlighting
-      const themeExtensions = createCodeMirrorTheme();
-      this.editor.dispatch({
-        effects: themeCompartment.reconfigure(themeExtensions),
-      });
       const updated = { ...codemirrorSettings.get(), theme: value };
       codemirrorSettings.set(updated);
       return;
