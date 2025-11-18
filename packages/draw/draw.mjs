@@ -207,12 +207,13 @@ export function getComputedPropertyValue(name) {
   if (typeof window === 'undefined') {
     return '#fff';
   }
-  return getComputedStyle(document.documentElement).getPropertyValue(name);
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-let theme = {
+// Default theme values (fallback if CSS variables aren't set)
+const defaultTheme = {
   background: '#222',
-  foreground: '#75baff',
+  foreground: '#fff',
   caret: '#ffcc00',
   selection: 'rgba(128, 203, 196, 0.5)',
   selectionMatch: '#036dd626',
@@ -220,9 +221,32 @@ let theme = {
   gutterBackground: 'transparent',
   gutterForeground: '#8a919966',
 };
+
+/**
+ * Get theme colors by reading CSS variables directly from the DOM
+ * This eliminates the need to parse CSS or maintain a separate theme object
+ * @returns {Object} Theme object with color values read from CSS variables
+ */
 export function getTheme() {
-  return theme;
-}
-export function setTheme(_theme) {
-  theme = _theme;
+  if (typeof window === 'undefined') {
+    return defaultTheme;
+  }
+  
+  // Read CSS variables directly from the DOM
+  // getComputedStyle returns actual color values, perfect for canvas operations
+  const getVar = (name) => {
+    const value = getComputedPropertyValue(`--${name}`);
+    return value || defaultTheme[name] || '#fff';
+  };
+  
+  return {
+    background: getVar('background'),
+    foreground: getVar('foreground'),
+    caret: getVar('caret'),
+    selection: getVar('selection'),
+    selectionMatch: getVar('selectionMatch'),
+    lineHighlight: getVar('lineHighlight'),
+    gutterBackground: getVar('gutterBackground'),
+    gutterForeground: getVar('gutterForeground'),
+  };
 }

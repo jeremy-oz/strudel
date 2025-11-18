@@ -38,11 +38,11 @@ import vscodeDarkCSS from './themes/vscodeDark.css?raw';
 import vscodeLightCSS from './themes/vscodeLight.css?raw';
 import whitescreenCSS from './themes/whitescreen.css?raw';
 import xcodeLightCSS from './themes/xcodeLight.css?raw';
-import { EditorView } from '@codemirror/view';
 import { syntaxHighlighting, HighlightStyle } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
-import { parseThemeFromCSS, isDarkTheme, increaseSpecificity } from './theme-defaults.mjs';
-import { setTheme } from '@strudel/draw';
+import { EditorView } from '@codemirror/view';
+import { isDarkTheme, increaseSpecificity } from './theme-defaults.mjs';
+import './theme-base.css';
 
 // CSS-based themes (new system) - store as CSS strings
 export const cssThemes = {
@@ -89,117 +89,70 @@ export const cssThemes = {
 
 /**
  * Create a CodeMirror theme extension from CSS variables
- * This is required because CodeMirror 6 uses generated class names for syntax highlighting
- * @param {string} cssContent - CSS content with theme variables
+ * This includes both base editor styles (via EditorView.theme) and syntax highlighting
+ * @param {string} cssContent - CSS content with theme variables (unused, kept for API compatibility)
  * @returns {Array} CodeMirror theme extensions [EditorView.theme, syntaxHighlighting]
  */
 export function createCodeMirrorTheme(cssContent) {
-  const themeSettings = parseThemeFromCSS(cssContent);
-  const isDark = isDarkTheme(cssContent);
-  
-  // Create EditorView theme for base styles
-  const editorTheme = EditorView.theme(
-    {
-      '&': {
-        color: themeSettings.foreground,
-        backgroundColor: themeSettings.background,
-      },
-      '.cm-gutters': {
-        backgroundColor: themeSettings.gutterBackground || 'transparent',
-        color: themeSettings.gutterForeground,
-        border: 'none',
-      },
-      '.cm-content': {
-        caretColor: themeSettings.caret,
-      },
-      '.cm-cursor, .cm-dropCursor': {
-        borderLeftColor: themeSettings.caret,
-      },
-      '.cm-activeLineGutter': {
-        backgroundColor: themeSettings.lineHighlight,
-      },
-      '.cm-activeLine': {
-        backgroundColor: themeSettings.lineHighlight,
-      },
-      '&.cm-focused .cm-selectionBackground, & .cm-line::selection, & .cm-selectionLayer .cm-selectionBackground, .cm-content ::selection':
-        {
-          background: themeSettings.selection + ' !important',
-        },
-      '& .cm-selectionMatch': {
-        backgroundColor: themeSettings.selectionMatch || themeSettings.selection,
-      },
+  // Create EditorView.theme extension that uses CSS variables for base editor styles
+  // This ensures CodeMirror's internal theme uses CSS variables instead of hardcoded colors
+  const baseTheme = EditorView.theme({
+    '&': {
+      color: 'var(--foreground)',
+      backgroundColor: 'var(--background)',
     },
-    { dark: isDark },
-  );
+    '.cm-content': {
+      caretColor: 'var(--caret)',
+    },
+    '.cm-cursor, .cm-dropCursor': {
+      borderLeftColor: 'var(--caret)',
+    },
+    '.cm-gutters': {
+      backgroundColor: 'var(--gutterBackground, transparent)',
+      color: 'var(--gutterForeground)',
+      border: 'none'
+    },
+    '.cm-activeLine': {
+      backgroundColor: 'var(--lineHighlight)',
+    },
+    '.cm-activeLineGutter': {
+      backgroundColor: 'var(--lineHighlight)',
+    },
+    '&.cm-focused .cm-selectionBackground, & .cm-line::selection, & .cm-selectionLayer .cm-selectionBackground, .cm-content ::selection': {
+      background: 'var(--selection)',
+    },
+    '.cm-selectionMatch': {
+      backgroundColor: 'var(--selectionMatch, var(--selection))',
+    },
+  });
   
-  // Create HighlightStyle for syntax highlighting
-  const highlightStyles = [];
-  
-  // Map CSS variables to Lezer tags
-  if (themeSettings['syntax-keyword']) {
-    highlightStyles.push({ tag: tags.keyword, color: themeSettings['syntax-keyword'] });
-  }
-  if (themeSettings['syntax-string']) {
-    highlightStyles.push({ tag: tags.string, color: themeSettings['syntax-string'] });
-  }
-  if (themeSettings['syntax-number']) {
-    highlightStyles.push({ tag: tags.number, color: themeSettings['syntax-number'] });
-  }
-  if (themeSettings['syntax-comment']) {
-    highlightStyles.push({ tag: tags.comment, color: themeSettings['syntax-comment'] });
-  }
-  if (themeSettings['syntax-variable']) {
-    highlightStyles.push({ tag: tags.variableName, color: themeSettings['syntax-variable'] });
-  }
-  if (themeSettings['syntax-function']) {
-    highlightStyles.push({ tag: tags.function(tags.variableName), color: themeSettings['syntax-function'] });
-  }
-  if (themeSettings['syntax-type']) {
-    highlightStyles.push({ tag: [tags.typeName, tags.definition(tags.typeName)], color: themeSettings['syntax-type'] });
-  }
-  if (themeSettings['syntax-property']) {
-    highlightStyles.push({ tag: tags.propertyName, color: themeSettings['syntax-property'] });
-  }
-  if (themeSettings['syntax-attribute']) {
-    highlightStyles.push({ tag: tags.attributeName, color: themeSettings['syntax-attribute'] });
-  }
-  if (themeSettings['syntax-tag']) {
-    highlightStyles.push({ tag: tags.tagName, color: themeSettings['syntax-tag'] });
-  }
-  if (themeSettings['syntax-bracket']) {
-    highlightStyles.push({ tag: tags.bracket, color: themeSettings['syntax-bracket'] });
-  }
-  if (themeSettings['syntax-meta']) {
-    highlightStyles.push({ tag: tags.meta, color: themeSettings['syntax-meta'] });
-  }
-  if (themeSettings['syntax-class']) {
-    highlightStyles.push({ tag: tags.className, color: themeSettings['syntax-class'] });
-  }
-  if (themeSettings['syntax-operator']) {
-    highlightStyles.push({ tag: tags.operator, color: themeSettings['syntax-operator'] });
-  }
-  if (themeSettings['syntax-atom']) {
-    highlightStyles.push({ tag: tags.atom, color: themeSettings['syntax-atom'] });
-  }
-  if (themeSettings['syntax-label']) {
-    highlightStyles.push({ tag: tags.labelName, color: themeSettings['syntax-label'] });
-  }
-  if (themeSettings['syntax-special']) {
-    highlightStyles.push({ tag: tags.escape, color: themeSettings['syntax-special'] });
-  }
-  if (themeSettings['syntax-punctuation']) {
-    highlightStyles.push({ tag: tags.punctuation, color: themeSettings['syntax-punctuation'] });
-  }
-  if (themeSettings['syntax-unit']) {
-    highlightStyles.push({ tag: tags.unit, color: themeSettings['syntax-unit'] });
-  }
-  if (themeSettings['syntax-invalid']) {
-    highlightStyles.push({ tag: tags.invalid, color: themeSettings['syntax-invalid'] });
-  }
+  // Create HighlightStyle for syntax highlighting using CSS variables directly
+  const highlightStyles = [
+    { tag: tags.keyword, color: 'var(--syntax-keyword)' },
+    { tag: tags.string, color: 'var(--syntax-string)' },
+    { tag: tags.number, color: 'var(--syntax-number)' },
+    { tag: tags.comment, color: 'var(--syntax-comment)' },
+    { tag: tags.variableName, color: 'var(--syntax-variable)' },
+    { tag: tags.function(tags.variableName), color: 'var(--syntax-function)' },
+    { tag: [tags.typeName, tags.definition(tags.typeName)], color: 'var(--syntax-type)' },
+    { tag: tags.propertyName, color: 'var(--syntax-property)' },
+    { tag: tags.attributeName, color: 'var(--syntax-attribute)' },
+    { tag: tags.tagName, color: 'var(--syntax-tag)' },
+    { tag: tags.bracket, color: 'var(--syntax-bracket)' },
+    { tag: tags.meta, color: 'var(--syntax-meta)' },
+    { tag: tags.className, color: 'var(--syntax-class)' },
+    { tag: tags.operator, color: 'var(--syntax-operator)' },
+    { tag: tags.atom, color: 'var(--syntax-atom)' },
+    { tag: tags.labelName, color: 'var(--syntax-label)' },
+    { tag: tags.escape, color: 'var(--syntax-special)' },
+    { tag: tags.punctuation, color: 'var(--syntax-punctuation)' },
+    { tag: tags.unit, color: 'var(--syntax-unit)' },
+    { tag: tags.invalid, color: 'var(--syntax-invalid)' },
+  ];
   
   const highlightStyle = HighlightStyle.define(highlightStyles);
   
-  return [editorTheme, syntaxHighlighting(highlightStyle)];
+  return [baseTheme, syntaxHighlighting(highlightStyle)];
 }
 
 let currentTheme,
@@ -250,18 +203,14 @@ export function activateTheme(name, force = false) {
     
     // Increase specificity to ensure proper override without !important
     // Uses html:root instead of :root for higher specificity
-    const cssWithSpecificity = increaseSpecificity(cssContent);
+    const cssWithSpecificity = cssContent; //increaseSpecificity(cssContent);
     
     // Clear and inject CSS
     themeStyle.textContent = ''; // Clear first
     themeStyle.textContent = cssWithSpecificity;
     
-    // Parse theme variables for drawing system
-    const themeSettings = parseThemeFromCSS(cssContent);
-    setTheme(themeSettings);
-    
     // Set dark mode class
-    const isDark = isDarkTheme(cssContent);
+    const isDark = isDarkTheme();
     document.documentElement.classList.toggle('dark', isDark);
     
     return;
