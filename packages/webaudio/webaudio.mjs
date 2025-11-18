@@ -24,9 +24,7 @@ const hap2value = (hap) => {
 // uses more precise, absolute t if available, see https://github.com/tidalcycles/strudel/pull/1004
 // TODO: refactor output callbacks to eliminate deadline
 export const webaudioOutput = (hap, _deadline, hapDuration, cps, t) => {
-  const value = hap2value(hap);
-  if (webdroneActive) value.webdroneActive = true;
-  return superdough(value, t, hapDuration, cps, hap.whole?.begin.valueOf());
+  return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf(), webdroneActive);
 };
 
 export function webaudioRepl(options = {}) {
