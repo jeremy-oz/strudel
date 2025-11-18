@@ -5,6 +5,7 @@
  */
 
 :root {
+  --lightDark: 'dark';
   /* Color Variables */
   --teletext-colorA: #6edee4;
   --teletext-colorB: white;

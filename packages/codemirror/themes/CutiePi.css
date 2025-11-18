@@ -6,6 +6,7 @@
  */
 
 :root {
+  --lightDark: 'light';
   /* Color Variables */
   --cutiepi-deepPurple: #5c019a;
   --cutiepi-yellowPink: #fbeffc;

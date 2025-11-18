@@ -5,6 +5,8 @@
  */
 
 :root {
+  --lightDark: 'light';
+  
   /* Core UI Colors */
   --background: #ffffff;
   --lineBackground: #ffffff50;
@@ -42,13 +44,12 @@
   --syntax-type: #267f99;
   --syntax-class: #267f99;
   --syntax-tagName: #267f99;
-  --syntax-number: #267f99;
+  --syntax-number: #098658;
   --syntax-changed: #267f99;
   --syntax-annotation: #267f99;
   --syntax-self: #267f99;
   --syntax-namespace: #267f99;
   --syntax-function: #795e26;
-  --syntax-numberLiteral: #098658;
   --syntax-operator: #383a42;
   --syntax-punctuation: #383a42;
   --syntax-separator: #383a42;

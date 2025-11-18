@@ -1,99 +1,95 @@
-// CSS-based themes (new system)
-import strudelThemeCSS from './themes/strudel-theme.css?raw';
-import algoboyCSS from './themes/algoboy.css?raw';
-import androidstudioCSS from './themes/androidstudio.css?raw';
-import archBtwCSS from './themes/archBtw.css?raw';
-import atomoneCSS from './themes/atomone.css?raw';
-import auraCSS from './themes/aura.css?raw';
-import bbeditCSS from './themes/bbedit.css?raw';
-import blackscreenCSS from './themes/blackscreen.css?raw';
-import bluescreenCSS from './themes/bluescreen.css?raw';
-import bluescreenlightCSS from './themes/bluescreenlight.css?raw';
-import CutiePiCSS from './themes/CutiePi.css?raw';
-import darculaCSS from './themes/darcula.css?raw';
-import draculaCSS from './themes/dracula.css?raw';
-import duotoneDarkCSS from './themes/duotoneDark.css?raw';
-import eclipseCSS from './themes/eclipse.css?raw';
-import fruitDawCSS from './themes/fruitDaw.css?raw';
-import githubDarkCSS from './themes/githubDark.css?raw';
-import githubLightCSS from './themes/githubLight.css?raw';
-import greenTextCSS from './themes/green-text.css?raw';
-import gruvboxDarkCSS from './themes/gruvboxDark.css?raw';
-import gruvboxLightCSS from './themes/gruvboxLight.css?raw';
-import materialDarkCSS from './themes/materialDark.css?raw';
-import materialLightCSS from './themes/materialLight.css?raw';
-import monokaiCSS from './themes/monokai.css?raw';
-import noctisLilacCSS from './themes/noctisLilac.css?raw';
-import nordCSS from './themes/nord.css?raw';
-import redTextCSS from './themes/red-text.css?raw';
-import solarizedDarkCSS from './themes/solarizedDark.css?raw';
-import solarizedLightCSS from './themes/solarizedLight.css?raw';
-import sonicPinkCSS from './themes/sonic-pink.css?raw';
-import sublimeCSS from './themes/sublime.css?raw';
-import teletextCSS from './themes/teletext.css?raw';
-import tokyoNightCSS from './themes/tokyoNight.css?raw';
-import tokyoNightDayCSS from './themes/tokyoNightDay.css?raw';
-import tokyoNightStormCSS from './themes/tokioNightStorm.css?raw';
-import vscodeDarkCSS from './themes/vscodeDark.css?raw';
-import vscodeLightCSS from './themes/vscodeLight.css?raw';
-import whitescreenCSS from './themes/whitescreen.css?raw';
-import xcodeLightCSS from './themes/xcodeLight.css?raw';
+import strudelTheme from './themes/strudel-theme.css?raw';
+import algoboy from './themes/algoboy.css?raw';
+import androidstudio from './themes/androidstudio.css?raw';
+import archBtw from './themes/archBtw.css?raw';
+import atomone from './themes/atomone.css?raw';
+import aura from './themes/aura.css?raw';
+import bbedit from './themes/bbedit.css?raw';
+import blackscreen from './themes/blackscreen.css?raw';
+import bluescreen from './themes/bluescreen.css?raw';
+import bluescreenlight from './themes/bluescreenlight.css?raw';
+import CutiePi from './themes/CutiePi.css?raw';
+import darcula from './themes/darcula.css?raw';
+import dracula from './themes/dracula.css?raw';
+import duotoneDark from './themes/duotoneDark.css?raw';
+import eclipse from './themes/eclipse.css?raw';
+import fruitDaw from './themes/fruitDaw.css?raw';
+import githubDark from './themes/githubDark.css?raw';
+import githubLight from './themes/githubLight.css?raw';
+import greenText from './themes/green-text.css?raw';
+import gruvboxDark from './themes/gruvboxDark.css?raw';
+import gruvboxLight from './themes/gruvboxLight.css?raw';
+import materialDark from './themes/materialDark.css?raw';
+import materialLight from './themes/materialLight.css?raw';
+import monokai from './themes/monokai.css?raw';
+import noctisLilac from './themes/noctisLilac.css?raw';
+import nord from './themes/nord.css?raw';
+import redText from './themes/red-text.css?raw';
+import solarizedDark from './themes/solarizedDark.css?raw';
+import solarizedLight from './themes/solarizedLight.css?raw';
+import sonicPink from './themes/sonic-pink.css?raw';
+import sublime from './themes/sublime.css?raw';
+import teletext from './themes/teletext.css?raw';
+import tokyoNight from './themes/tokyoNight.css?raw';
+import tokyoNightDay from './themes/tokyoNightDay.css?raw';
+import tokyoNightStorm from './themes/tokioNightStorm.css?raw';
+import vscodeDark from './themes/vscodeDark.css?raw';
+import vscodeLight from './themes/vscodeLight.css?raw';
+import whitescreen from './themes/whitescreen.css?raw';
+import xcodeLight from './themes/xcodeLight.css?raw';
+
 import { syntaxHighlighting, HighlightStyle } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 import { EditorView } from '@codemirror/view';
-import { isDarkTheme, increaseSpecificity } from './theme-defaults.mjs';
-import './theme-base.css';
 
-// CSS-based themes (new system) - store as CSS strings
 export const cssThemes = {
-  strudelTheme: strudelThemeCSS,
-  algoboy: algoboyCSS,
-  androidstudio: androidstudioCSS,
-  archBtw: archBtwCSS,
-  atomone: atomoneCSS,
-  aura: auraCSS,
-  bbedit: bbeditCSS,
-  blackscreen: blackscreenCSS,
-  bluescreen: bluescreenCSS,
-  bluescreenlight: bluescreenlightCSS,
-  CutiePi: CutiePiCSS,
-  darcula: darculaCSS,
-  dracula: draculaCSS,
-  duotoneDark: duotoneDarkCSS,
-  eclipse: eclipseCSS,
-  fruitDaw: fruitDawCSS,
-  githubDark: githubDarkCSS,
-  githubLight: githubLightCSS,
-  greenText: greenTextCSS,
-  gruvboxDark: gruvboxDarkCSS,
-  gruvboxLight: gruvboxLightCSS,
-  materialDark: materialDarkCSS,
-  materialLight: materialLightCSS,
-  monokai: monokaiCSS,
-  noctisLilac: noctisLilacCSS,
-  nord: nordCSS,
-  redText: redTextCSS,
-  solarizedDark: solarizedDarkCSS,
-  solarizedLight: solarizedLightCSS,
-  sonicPink: sonicPinkCSS,
-  sublime: sublimeCSS,
-  teletext: teletextCSS,
-  tokyoNight: tokyoNightCSS,
-  tokyoNightDay: tokyoNightDayCSS,
-  tokyoNightStorm: tokyoNightStormCSS,
-  vscodeDark: vscodeDarkCSS,
-  vscodeLight: vscodeLightCSS,
-  whitescreen: whitescreenCSS,
-  xcodeLight: xcodeLightCSS,
+  strudelTheme,
+  algoboy,
+  androidstudio,
+  archBtw,
+  atomone,
+  aura,
+  bbedit,
+  blackscreen,
+  bluescreen,
+  bluescreenlight,
+  CutiePi,
+  darcula,
+  dracula,
+  duotoneDark,
+  eclipse,
+  fruitDaw,
+  githubDark,
+  githubLight,
+  greenText,
+  gruvboxDark,
+  gruvboxLight,
+  materialDark,
+  materialLight,
+  monokai,
+  noctisLilac,
+  nord,
+  redText,
+  solarizedDark,
+  solarizedLight,
+  sonicPink,
+  sublime,
+  teletext,
+  tokyoNight,
+  tokyoNightDay,
+  tokyoNightStorm,
+  vscodeDark,
+  vscodeLight,
+  whitescreen,
+  xcodeLight,
 };
 
 /**
  * Create a CodeMirror theme extension from CSS variables
  * This includes both base editor styles (via EditorView.theme) and syntax highlighting
- * @param {string} cssContent - CSS content with theme variables (unused, kept for API compatibility)
  * @returns {Array} CodeMirror theme extensions [EditorView.theme, syntaxHighlighting]
  */
-export function createCodeMirrorTheme(cssContent) {
+export function createCodeMirrorTheme() {
   // Create EditorView.theme extension that uses CSS variables for base editor styles
   // This ensures CodeMirror's internal theme uses CSS variables instead of hardcoded colors
   const baseTheme = EditorView.theme({
@@ -177,6 +173,27 @@ export function initTheme(theme) {
   activateTheme(theme);
 }
 
+
+/**
+ * Check if theme is light or dark
+ * Reads the --lightDark CSS variable from the DOM
+ * @returns {boolean} true if dark theme, false if light
+ */
+function isDarkTheme() {
+  if (typeof window === 'undefined') {
+    return true; // Default to dark in SSR
+  }
+  
+  const lightDark = getComputedStyle(document.documentElement)
+    .getPropertyValue('--lightDark')
+    .trim()
+    .toLowerCase();
+  
+  // Default to 'dark' if variable is not set or empty
+  return lightDark !== 'dark';
+}
+
+
 export function activateTheme(name, force = false) {
   // Skip if already active (unless forced)
   if (!force && currentTheme === name) {
@@ -201,13 +218,9 @@ export function activateTheme(name, force = false) {
   if (cssThemes[name]) {
     const cssContent = cssThemes[name];
     
-    // Increase specificity to ensure proper override without !important
-    // Uses html:root instead of :root for higher specificity
-    const cssWithSpecificity = cssContent; //increaseSpecificity(cssContent);
-    
     // Clear and inject CSS
     themeStyle.textContent = ''; // Clear first
-    themeStyle.textContent = cssWithSpecificity;
+    themeStyle.textContent = cssContent;
     
     // Set dark mode class
     const isDark = isDarkTheme();

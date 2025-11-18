@@ -7,6 +7,7 @@
  */
 
 :root {
+  --lightDark: 'dark';
   /* Palette */
   --bluescreenlight-hex-0: rgb(75, 130, 247);
   --bluescreenlight-hex-1: rgb(47, 108, 246);

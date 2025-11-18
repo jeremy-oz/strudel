@@ -6,6 +6,7 @@
  */
 
 :root {
+  --lightDark: 'dark';
   /* Palette */
   --fruitdaw-hex-0: rgb(84, 93, 98);
   --fruitdaw-hex-1: rgb(255, 255, 255);

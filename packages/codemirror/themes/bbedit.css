@@ -8,6 +8,8 @@
 
 /* light */
 :root {
+  --lightDark: 'light';
+  
   /* Core UI Colors */
   --background: #FFFFFF;
   --lineBackground: #FFFFFF99;

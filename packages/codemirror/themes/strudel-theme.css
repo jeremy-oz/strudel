@@ -6,6 +6,7 @@
  */
 
 :root {
+  --lightDark: 'dark';
   /* Core UI Colors */
   --background: #222;
   --lineBackground: #22222299;

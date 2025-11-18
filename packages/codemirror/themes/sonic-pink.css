@@ -5,6 +5,7 @@
  */
 
 :root {
+  --lightDark: 'dark';
   /* Palette */
   --sonicpink-hex-0: #1e1e1e;
   --sonicpink-hex-1: #fbde2d;

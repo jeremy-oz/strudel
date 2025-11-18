@@ -5,6 +5,7 @@
  */
 
 :root {
+  --lightDark: 'dark';
   /* Color Palette */
   --solarized-background: #002B36;
   --solarized-foreground: #839496;

@@ -5,6 +5,7 @@
  */
 
 :root {
+  --lightDark: 'dark';
   /* Palette */
   --greentext-hex-0: #000000;
   --greentext-hex-1: #8ed675;

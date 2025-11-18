@@ -20,7 +20,7 @@ import { flash, isFlashEnabled } from './flash.mjs';
 import { highlightMiniLocations, isPatternHighlightingEnabled, updateMiniLocations } from './highlight.mjs';
 import { keybindings } from './keybindings.mjs';
 import { sliderPlugin, updateSliderWidgets } from './slider.mjs';
-import { activateTheme, initTheme, createCodeMirrorTheme, cssThemes } from './themes.mjs';
+import { activateTheme, initTheme, createCodeMirrorTheme } from './themes.mjs';
 import { isTooltipEnabled } from './tooltip.mjs';
 import { updateWidgets, widgetPlugin } from './widget.mjs';
 
@@ -84,9 +84,7 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
   initTheme(settings.theme);
   
   // Create CodeMirror theme extension from CSS
-  const themeExtensions = cssThemes[settings.theme]
-    ? createCodeMirrorTheme(cssThemes[settings.theme])
-    : createCodeMirrorTheme(cssThemes.strudelTheme || '');
+  const themeExtensions = createCodeMirrorTheme();
   
   let state = EditorState.create({
     doc: initialCode,
@@ -345,12 +343,10 @@ export class StrudelMirror {
     if (key === 'theme') {
       activateTheme(value);
       // Update CodeMirror theme extension for syntax highlighting
-      if (cssThemes[value]) {
-        const themeExtensions = createCodeMirrorTheme(cssThemes[value]);
-        this.editor.dispatch({
-          effects: themeCompartment.reconfigure(themeExtensions),
-        });
-      }
+      const themeExtensions = createCodeMirrorTheme();
+      this.editor.dispatch({
+        effects: themeCompartment.reconfigure(themeExtensions),
+      });
       return;
     }
     if (!extensions[key]) {
@@ -386,12 +382,10 @@ export class StrudelMirror {
     if (settings.theme !== undefined) {
       activateTheme(settings.theme);
       // Update CodeMirror theme extension for syntax highlighting
-      if (cssThemes[settings.theme]) {
-        const themeExtensions = createCodeMirrorTheme(cssThemes[settings.theme]);
-        this.editor.dispatch({
-          effects: themeCompartment.reconfigure(themeExtensions),
-        });
-      }
+      const themeExtensions = createCodeMirrorTheme();
+      this.editor.dispatch({
+        effects: themeCompartment.reconfigure(themeExtensions),
+      });
     }
     this.setFontSize(settings.fontSize);
     this.setFontFamily(settings.fontFamily);
@@ -405,12 +399,10 @@ export class StrudelMirror {
     if (key === 'theme') {
       activateTheme(value);
       // Update CodeMirror theme extension for syntax highlighting
-      if (cssThemes[value]) {
-        const themeExtensions = createCodeMirrorTheme(cssThemes[value]);
-        this.editor.dispatch({
-          effects: themeCompartment.reconfigure(themeExtensions),
-        });
-      }
+      const themeExtensions = createCodeMirrorTheme();
+      this.editor.dispatch({
+        effects: themeCompartment.reconfigure(themeExtensions),
+      });
       const updated = { ...codemirrorSettings.get(), theme: value };
       codemirrorSettings.set(updated);
       return;
