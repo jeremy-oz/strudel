@@ -98,6 +98,9 @@ Includes content from:
 
 #test-canvas {
     opacity: 0.33;
+    transform: perspective(12.5vh) rotateX(60deg) translateZ(-35vh) scale(7, .8) translate(0, -14vh);
+    transform-origin: center 60%;
+    transform-style: preserve-3d;
 }
 html::before {
     opacity: 0.5;
