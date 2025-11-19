@@ -522,7 +522,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
           if (ch.cut !== undefined) {
             for (let i = 0; i < cut.length; i++) {
               if (ch.cut.includes(cut[i])) {
-                ch?.node?.gain?.setValueAtTime(0, t+0.01);
+                ch?.node?.gain?.setValueAtTime(0, t + 0.01);
                 ch?.stop?.(t + 0.1);
                 activeSoundSources.delete(id);
               }
