@@ -1,0 +1,96 @@
+/*
+
+Monarch Theme
+By H2O
+
+*/
+
+:root {
+    --lightDark: 'dark';
+
+    --ad-1: #fff;
+    --ad-2: #eee;
+    --ad-3: #aaa;
+    --ad-4: #555;
+    --ad-5: #333;
+    --ad-6: #000;
+
+    /* Core UI Colors */
+    --background: var(--ad-6);
+    --lineBackground: color-mix(in srgb, var(--ad-6) 80%, transparent);
+    --foreground: var(--ad-2);
+    --caret: var(--ad-1);
+    --selection: var(--ad-4);
+    --selectionMatch: var(--ad-4);
+    --lineHighlight: color-mix(in srgb, var(--ad-2) 10%, transparent);
+    --gutterBackground: transparent;
+    --gutterForeground: var(--ad-4);
+    
+    /* Typography */
+    --font-family: monospace;
+    --font-size: 18px;
+
+    --syntax-comment: color-mix(in srgb, var(--ad-3) 50%, var(--ad-2));
+
+    --syntax-keyword: var(--ad-3);
+    --syntax-function: var(--ad-3);
+    --syntax-type: var(--ad-3);
+    --syntax-property: var(--ad-3);
+    --syntax-attribute: var(--ad-3);
+    --syntax-tag: var(--ad-3);
+    --syntax-meta: var(--ad-3);
+    --syntax-class: var(--ad-3);
+    --syntax-atom: var(--ad-3);
+    --syntax-label: var(--ad-3);
+    --syntax-special: var(--ad-3);
+    --syntax-unit: var(--ad-3);
+    --syntax-invalid: var(--ad-3);
+}
+
+#test-canvas {
+    opacity: 0.33;
+    z-index: -2;
+    transform: scaleX(0.5) translateX(-50%) translateX(-1.5rem);
+    -webkit-box-reflect: right;
+}
+
+/* Use -moz-element() in Firefox (-webkit-box-reflect not supported) */
+html:before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 50%;
+    right: 0;
+    bottom: 0;
+    opacity: 0.33;
+    z-index: -2;
+    transform: scaleX(-1) translateX(0.75rem);
+    background-position-x: 0;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: -moz-element(#test-canvas);
+}
+
+.cm-editor .cm-line {
+    text-align: center;
+}
+
+.cm-editor .cm-string span.highlighted {
+    outline: none;
+    font-weight: bold;
+    color: var(--highlight-color, var(--foreground));
+    --anim-flash-color-1: var(--ad-1);
+    --anim-flash-color-2: var(--highlight-color, var(--foreground));
+    animation: highlight-pulse 0.15s ease-in-out infinite;
+}
+
+@keyframes highlight-pulse {
+    0% {
+      color: var(--anim-flash-color-1);
+      text-shadow: 0 0 10px var(--anim-flash-color-1);
+    }
+    100% {
+      color: var(--anim-flash-color-2);
+      text-shadow: 0 0 10px var(--anim-flash-color-2);
+    }
+}

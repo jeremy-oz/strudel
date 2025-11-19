@@ -1,5 +1,6 @@
 import baseTheme from './themes/base-theme.css?raw';
 import strudelTheme from './themes/strudel-theme.css?raw';
+import admiral from './themes/admiral.css?raw';
 import algoboy from './themes/algoboy.css?raw';
 import androidstudio from './themes/androidstudio.css?raw';
 import archBtw from './themes/archBtw.css?raw';
@@ -46,6 +47,7 @@ import { tags } from '@lezer/highlight';
 
 export const themes = {
   strudelTheme,
+  admiral,
   algoboy,
   androidstudio,
   archBtw,
