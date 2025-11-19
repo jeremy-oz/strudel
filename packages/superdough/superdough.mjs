@@ -525,6 +525,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
                 ch?.node?.gain?.setValueAtTime(0, t + 0.01);
                 ch?.stop?.(t + 0.1);
                 activeSoundSources.delete(id);
+                break;
               }
             }
           }
