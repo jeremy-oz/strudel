@@ -92,8 +92,17 @@ const miniLocationHighlights = EditorView.decorations.compute([miniLocations, vi
 
     if (haps.has(id)) {
       const hap = haps.get(id);
-      const color = hap.value?.color ?? 'var(--foreground)';
-      const style = hap.value?.markcss || `outline: solid 2px ${color}`;
+      const customColor = hap.value?.color;
+      const customMarkcss = hap.value?.markcss;
+      
+      // Build attributes: only set style if custom color or customMarkcss is provided
+      const attributes = { class: 'highlighted' };
+      if (customMarkcss) {
+        attributes.style = customMarkcss;
+      } else if (customColor) {
+        attributes.style = `--highlight-color: ${customColor}`;
+      }
+      
       // Get explicit channels for color values
       /* 
       const swatch = document.createElement('div');
@@ -115,7 +124,7 @@ const miniLocationHighlights = EditorView.decorations.compute([miniLocations, vi
         to,
         Decoration.mark({
           // attributes: { style: `outline: solid 2px rgba(${channels.join(', ')})` },
-          attributes: { style },
+          attributes,
         }),
       );
     }

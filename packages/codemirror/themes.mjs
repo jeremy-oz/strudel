@@ -1,3 +1,4 @@
+import baseTheme from './themes/base-theme.css?raw';
 import strudelTheme from './themes/strudel-theme.css?raw';
 import algoboy from './themes/algoboy.css?raw';
 import androidstudio from './themes/androidstudio.css?raw';
@@ -13,6 +14,7 @@ import darcula from './themes/darcula.css?raw';
 import dracula from './themes/dracula.css?raw';
 import duotoneDark from './themes/duotoneDark.css?raw';
 import eclipse from './themes/eclipse.css?raw';
+import epaper from './themes/epaper.css?raw';
 import fruitDaw from './themes/fruitDaw.css?raw';
 import githubDark from './themes/githubDark.css?raw';
 import githubLight from './themes/githubLight.css?raw';
@@ -29,6 +31,7 @@ import solarizedDark from './themes/solarizedDark.css?raw';
 import solarizedLight from './themes/solarizedLight.css?raw';
 import sonicPink from './themes/sonic-pink.css?raw';
 import sublime from './themes/sublime.css?raw';
+import synthwave from './themes/synthwave.css?raw';
 import teletext from './themes/teletext.css?raw';
 import tokyoNight from './themes/tokyoNight.css?raw';
 import tokyoNightDay from './themes/tokyoNightDay.css?raw';
@@ -40,7 +43,6 @@ import xcodeLight from './themes/xcodeLight.css?raw';
 
 import { syntaxHighlighting, HighlightStyle } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
-import { EditorView } from '@codemirror/view';
 
 export const themes = {
   strudelTheme,
@@ -58,6 +60,7 @@ export const themes = {
   dracula,
   duotoneDark,
   eclipse,
+  epaper,
   fruitDaw,
   githubDark,
   githubLight,
@@ -74,6 +77,7 @@ export const themes = {
   solarizedLight,
   sonicPink,
   sublime,
+  synthwave,
   teletext,
   tokyoNight,
   tokyoNightDay,
@@ -85,86 +89,71 @@ export const themes = {
 };
 
 /**
- * Create a CodeMirror theme extension from CSS variables
- * This includes both base editor styles (via EditorView.theme) and syntax highlighting
- * @returns {Array} CodeMirror theme extensions [EditorView.theme, syntaxHighlighting]
+ * Create a CodeMirror theme extension for syntax highlighting
+ * Base editor styles are handled by base-theme.css
+ * This only defines class mappings - colors are handled by CSS
+ * @returns {Array} CodeMirror theme extensions [syntaxHighlighting]
  */
 export function createCodeMirrorTheme() {
-  // Create EditorView.theme extension that uses CSS variables for base editor styles
-  // This ensures CodeMirror's internal theme uses CSS variables instead of hardcoded colors
-  const baseTheme = EditorView.theme({
-    '&': {
-      color: 'var(--foreground)',
-      backgroundColor: 'var(--background)',
-    },
-    '.cm-content': {
-      caretColor: 'var(--caret)',
-    },
-    '.cm-cursor, .cm-dropCursor': {
-      borderLeftColor: 'var(--caret)',
-    },
-    '.cm-gutters': {
-      backgroundColor: 'var(--gutterBackground, transparent)',
-      color: 'var(--gutterForeground)',
-      border: 'none'
-    },
-    '.cm-activeLine': {
-      backgroundColor: 'var(--lineHighlight)',
-    },
-    '.cm-activeLineGutter': {
-      backgroundColor: 'var(--lineHighlight)',
-    },
-    '&.cm-focused .cm-selectionBackground, & .cm-line::selection, & .cm-selectionLayer .cm-selectionBackground, .cm-content ::selection': {
-      background: 'var(--selection) !important',
-    },
-    '.cm-selectionMatch': {
-      backgroundColor: 'var(--selectionMatch, var(--selection))',
-    },
-  });
-  
-  // Create HighlightStyle for syntax highlighting using CSS variables directly
+  // Create HighlightStyle that maps syntax tags to well-known CSS class names
+  // Colors are handled by base-theme.css and theme-specific CSS files
   const highlightStyles = [
-    { tag: tags.keyword, color: 'var(--syntax-keyword)' },
-    { tag: tags.string, color: 'var(--syntax-string)' },
-    { tag: tags.number, color: 'var(--syntax-number)' },
-    { tag: tags.comment, color: 'var(--syntax-comment)' },
-    { tag: tags.variableName, color: 'var(--syntax-variable)' },
-    { tag: tags.function(tags.variableName), color: 'var(--syntax-function)' },
-    { tag: [tags.typeName, tags.definition(tags.typeName)], color: 'var(--syntax-type)' },
-    { tag: tags.propertyName, color: 'var(--syntax-property)' },
-    { tag: tags.attributeName, color: 'var(--syntax-attribute)' },
-    { tag: tags.tagName, color: 'var(--syntax-tag)' },
-    { tag: tags.bracket, color: 'var(--syntax-bracket)' },
-    { tag: tags.meta, color: 'var(--syntax-meta)' },
-    { tag: tags.className, color: 'var(--syntax-class)' },
-    { tag: tags.operator, color: 'var(--syntax-operator)' },
-    { tag: tags.atom, color: 'var(--syntax-atom)' },
-    { tag: tags.labelName, color: 'var(--syntax-label)' },
-    { tag: tags.escape, color: 'var(--syntax-special)' },
-    { tag: tags.punctuation, color: 'var(--syntax-punctuation)' },
-    { tag: tags.unit, color: 'var(--syntax-unit)' },
-    { tag: tags.invalid, color: 'var(--syntax-invalid)' },
+    { tag: tags.keyword, class: 'cm-keyword' },
+    { tag: tags.string, class: 'cm-string' },
+    { tag: tags.number, class: 'cm-number' },
+    { tag: tags.comment, class: 'cm-comment' },
+    { tag: tags.variableName, class: 'cm-variable' },
+    { tag: tags.function(tags.variableName), class: 'cm-function' },
+    { tag: [tags.typeName, tags.definition(tags.typeName)], class: 'cm-type' },
+    { tag: tags.propertyName, class: 'cm-property' },
+    { tag: tags.attributeName, class: 'cm-attribute' },
+    { tag: tags.tagName, class: 'cm-tag' },
+    { tag: tags.bracket, class: 'cm-bracket' },
+    { tag: tags.meta, class: 'cm-meta' },
+    { tag: tags.className, class: 'cm-class' },
+    { tag: tags.operator, class: 'cm-operator' },
+    { tag: tags.atom, class: 'cm-atom' },
+    { tag: tags.labelName, class: 'cm-label' },
+    { tag: tags.escape, class: 'cm-special' },
+    { tag: tags.punctuation, class: 'cm-punctuation' },
+    { tag: tags.unit, class: 'cm-unit' },
+    { tag: tags.invalid, class: 'cm-invalid' },
   ];
   
   const highlightStyle = HighlightStyle.define(highlightStyles);
   
-  return [baseTheme, syntaxHighlighting(highlightStyle)];
+  return [syntaxHighlighting(highlightStyle)];
 }
 
 let currentTheme,
   themeStyle,
-  styleID = 'strudel-theme-vars';
+  baseThemeStyle,
+  styleID = 'strudel-theme-vars',
+  baseStyleID = 'strudel-base-theme';
+
 export function initTheme(theme) {
-  // Remove existing style if present to ensure clean slate
+  // Load base theme CSS (only once)
+  if (!baseThemeStyle || !document.getElementById(baseStyleID)) {
+    const existing = document.getElementById(baseStyleID);
+    if (existing) {
+      existing.remove();
+    }
+    baseThemeStyle = document.createElement('style');
+    baseThemeStyle.id = baseStyleID;
+    baseThemeStyle.textContent = baseTheme;
+    document.head.append(baseThemeStyle);
+  }
+  
+  // Remove existing theme style if present to ensure clean slate
   const existing = document.getElementById(styleID);
   if (existing) {
     existing.remove();
   }
   
-  // Create new style element
+  // Create new style element for theme-specific CSS
   themeStyle = document.createElement('style');
   themeStyle.id = styleID;
-  // Append to end of head to ensure it has priority over earlier styles
+  // Append to end of head to ensure it has priority over base theme
   document.head.append(themeStyle);
   
   // Force activation by resetting currentTheme

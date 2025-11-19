@@ -1,0 +1,193 @@
+/**
+ * Base Theme CSS
+ * 
+ * This is the default base theme that all CodeMirror themes build upon.
+ * Themes can override CSS variables and class styles as needed.
+ */
+
+/* --- Core UI variables --- */
+/* Default values are based on strudel-theme.css */
+/* Should be overridden by themes. */
+:root {
+  --lightDark: 'dark';
+  --background: #222;
+  --lineBackground: #22222299;
+  --foreground: #fff;
+  --caret: #ffcc00;
+  --selection: rgba(128, 203, 196, 0.5);
+  --selectionMatch: #036dd626;
+  --lineHighlight: #00000050;
+  --gutterBackground: transparent;
+  --gutterForeground: #8a919966;
+  
+  --font-family: monospace;
+  --font-size: 18px;
+}
+
+/* --- Syntax highlighting colour variables --- */
+/* Derived from Core UI variables, may be overridden by themes. */
+:root {
+  --syntax-keyword: var(--foreground);
+  --syntax-string: color-mix(in oklab, var(--caret) 50%, var(--foreground));
+  --syntax-number: color-mix(in oklab, var(--caret) 50%, var(--foreground));
+  --syntax-comment: var(--gutterForeground);
+  --syntax-variable: var(--foreground);
+  --syntax-function: var(--foreground);
+  --syntax-type: var(--foreground);
+  --syntax-property: var(--foreground);
+  --syntax-attribute: var(--foreground);
+  --syntax-tag: var(--foreground);
+  --syntax-bracket: var(--gutterForeground);
+  --syntax-meta: var(--foreground);
+  --syntax-class: var(--foreground);
+  --syntax-operator: var(--gutterForeground);
+  --syntax-atom: var(--foreground);
+  --syntax-label: var(--foreground);
+  --syntax-special: var(--foreground);
+  --syntax-punctuation: var(--gutterForeground);
+  --syntax-unit: var(--foreground);
+  --syntax-invalid: var(--foreground);
+}
+
+
+/* --- Base Editor styles --- */
+/* Derived from Core UI variables, may be overridden by themes. */
+/* Include `.cm-editor` selector on every style to ensure specificity exceeds
+   CodeMirror's scoped styles. */
+
+.cm-editor {
+  color: var(--foreground);
+  background-color: var(--background);
+}
+
+.cm-editor .cm-content {
+  caret-color: var(--caret);
+}
+
+.cm-editor .cm-cursor,
+.cm-editor .cm-dropCursor {
+  border-left-color: var(--caret);
+}
+
+.cm-editor .cm-gutters {
+  background-color: var(--gutterBackground, transparent);
+  color: var(--gutterForeground);
+  border: none;
+}
+
+.cm-editor .cm-activeLine {
+  background-color: var(--lineHighlight);
+}
+
+.cm-editor .cm-activeLineGutter {
+  background-color: var(--lineHighlight);
+}
+
+.cm-editor .cm-line > * {
+  background: var(--lineBackground);
+}
+
+.cm-editor.cm-focused .cm-selectionBackground,
+.cm-editor .cm-line::selection,
+.cm-editor .cm-selectionLayer .cm-selectionBackground,
+.cm-editor .cm-content ::selection {
+  background: var(--selection) !important;
+}
+
+.cm-editor .cm-selectionMatch {
+  background-color: var(--selectionMatch, var(--selection));
+}
+
+
+/* --- Syntax highlighting classes --- */
+/* Derived from syntax highlighting variables, may be overridden by themes. */
+/* Include `.cm-editor` selector on every style to ensure specificity exceeds
+   CodeMirror's scoped styles. */
+
+.cm-editor .cm-keyword {
+  color: var(--syntax-keyword);
+}
+
+.cm-editor .cm-string {
+  color: var(--syntax-string);
+}
+
+.cm-editor .cm-number {
+  color: var(--syntax-number);
+}
+
+.cm-editor .cm-comment {
+  color: var(--syntax-comment);
+}
+
+.cm-editor .cm-variable {
+  color: var(--syntax-variable);
+}
+
+.cm-editor .cm-function {
+  color: var(--syntax-function);
+}
+
+.cm-editor .cm-type {
+  color: var(--syntax-type);
+}
+
+.cm-editor .cm-property {
+  color: var(--syntax-property);
+}
+
+.cm-editor .cm-attribute {
+  color: var(--syntax-attribute);
+}
+
+.cm-editor .cm-tag {
+  color: var(--syntax-tag);
+}
+
+.cm-editor .cm-bracket {
+  color: var(--syntax-bracket);
+}
+
+.cm-editor .cm-meta {
+  color: var(--syntax-meta);
+}
+
+.cm-editor .cm-class {
+  color: var(--syntax-class);
+}
+
+.cm-editor .cm-operator {
+  color: var(--syntax-operator);
+}
+
+.cm-editor .cm-atom {
+  color: var(--syntax-atom);
+}
+
+.cm-editor .cm-label {
+  color: var(--syntax-label);
+}
+
+.cm-editor .cm-special {
+  color: var(--syntax-special);
+}
+
+.cm-editor .cm-punctuation {
+  color: var(--syntax-punctuation);
+}
+
+.cm-editor .cm-unit {
+  color: var(--syntax-unit);
+}
+
+.cm-editor .cm-invalid {
+  color: var(--syntax-invalid);
+}
+
+/* --- Minicode highlight styles --- */
+/* Derived from Core UI variables, may be overridden by themes. */
+
+.cm-editor .highlighted {
+  outline: solid 2px var(--highlight-color, var(--foreground));
+}
+
