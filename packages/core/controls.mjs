@@ -2596,7 +2596,7 @@ export const { eqmgain } = registerControl(['eqmgain', 'eqmfrequency', 'eqmq'], 
 export const { eqmfrequency } = registerControl('eqmfrequency', 'eqmf');
 export const { eqmq } = registerControl('eqmq');
 
-export const { abus } = registerControl('abus');
+export const { abusid } = registerControl('abusid', 'abus');
 export const { abusgain } = registerControl('abusgain');
 
 export const { ndjfcutoff } = registerControl('ndjfcutoff', 'ndjf');
@@ -2674,7 +2674,7 @@ export function nenv(depth = 1, attack = 0, decay = 0.25, sustain = 0, release =
   );
 }
 
-export function nbus(id, depth = 2) {
+export function nabus(id, depth = 2) {
   id = reify(id);
   depth = reify(depth);
   return id.innerBind((i) => depth.innerBind((de) => pure([{ program: 'bus', id: i, depth: de }])));

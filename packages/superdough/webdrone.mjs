@@ -289,6 +289,16 @@ export const webdroneAudio = (ac, value, chain, audioNodes, endWithRelease, t, h
       processModulation('eqmfrequency' + index, eqm.frequency, t, value, audioNodes);
       processModulation('eqmq' + index, eqm.q, t, value, audioNodes);
       chain.push(eqm);
+    } else if (key.startsWith('abusid')) {
+      const id = parseInt(val);
+      const bgain = GetIndexedValue(value, 'abusgain', index, 1);
+      const busGain = gainNode(bgain);
+      audioNodes.push(busGain);
+      if (audioBusses[id] === undefined) {
+        audioBusses[id] = gainNode(1);
+        audioNodes.push(audioBusses[id]);
+      }
+      busGain.connect(audioBusses[id]);
     } else if (key === 'distort' || key.startsWith('distort_')) {
       var distort = val;
       var distortvol = GetIndexedValue(value, 'distortvol', index, getDefaultValue('distortvol'));
@@ -336,18 +346,6 @@ export const webdroneAudio = (ac, value, chain, audioNodes, endWithRelease, t, h
     }
   }
 
-  const chainSum = gainNode(1);
-  chain.push(chainSum);
-
-  if (value.abus !== undefined) {
-    const busGain = gainNode(value.abusgain === undefined ? 1 : value.abusgain);
-    audioNodes.push(busGain);
-    const b = parseInt(value.abus);
-    if (audioBusses[b] === undefined) {
-      audioBusses[b] = gainNode(1);
-      audioNodes.push(audioBusses[b]);
-    }
-    busGain.connect(audioBusses[b]);
-    chainSum.connect(busGain);
-  }
+  // const chainSum = gainNode(1);
+  // chain.push(chainSum);
 };
