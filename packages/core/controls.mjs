@@ -2603,7 +2603,7 @@ export const { ndjfcutoff } = registerControl('ndjfcutoff', 'ndjf');
 export const { ndjfresonance } = registerControl('ndjfresonance', 'ndjfq');
 
 /**
- * Audio Engine: webdrone
+ * Audio Chain: webdrone
  * Used to modulate an audio parameter at audio rate with a webdrone modulator (nlfo, nenv, nbus, norbit)
  * - the following examples assume you have webdrone(true) in your code
  * @name nmod
@@ -2674,13 +2674,13 @@ export function nenv(depth = 1, attack = 0, decay = 0.25, sustain = 0, release =
   );
 }
 
-export function nabus(id, depth = 2) {
+export function nabus(id, depth = 1) {
   id = reify(id);
   depth = reify(depth);
   return id.innerBind((i) => depth.innerBind((de) => pure([{ program: 'bus', id: i, depth: de }])));
 }
 
-export function norb(id, depth = 2) {
+export function norb(id, depth = 1) {
   id = reify(id);
   depth = reify(depth);
   return id.innerBind((i) => depth.innerBind((de) => pure([{ program: 'orb', id: i, depth: de }])));

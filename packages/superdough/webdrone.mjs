@@ -6,7 +6,7 @@ import { midiToFreq } from './util.mjs';
 import { getSuperdoughAudioController } from './index.mjs';
 import { getPhaser } from './index.mjs';
 
-let audioBusses = {};
+export const audioBusses = {};
 
 // Utility Functions
 
@@ -59,8 +59,8 @@ export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, t, dur
 }
 
 export function modulateParameterWithLfo(param, type, freq, depth, t, audioNodes) {
-  var lfo = getModulator(t, type, freq);
-  var lfoGain = gainNode(depth);
+  const lfo = getModulator(t, type, freq);
+  const lfoGain = gainNode(depth);
   lfo.node.connect(lfoGain);
   lfoGain.connect(param);
   audioNodes.push(lfo.node);
@@ -69,10 +69,12 @@ export function modulateParameterWithLfo(param, type, freq, depth, t, audioNodes
 }
 
 export function modulateParameterWithNode(param, node, depth, t, audioNodes) {
-  var nodeGain = gainNode(depth);
-  node.connect(nodeGain);
-  nodeGain.connect(param);
-  audioNodes.push(nodeGain);
+  // const nodeGain = gainNode(depth);
+  // audioNodes.push(nodeGain);
+  // node.connect(nodeGain);
+  // nodeGain.connect(param);
+  // return nodeGain.gain;
+  node.connect(param);
   return node.gain;
 }
 
@@ -293,12 +295,14 @@ export const webdroneAudio = (ac, value, chain, audioNodes, endWithRelease, t, h
       const id = parseInt(val);
       const bgain = GetIndexedValue(value, 'abusgain', index, 1);
       const busGain = gainNode(bgain);
-      audioNodes.push(busGain);
       if (audioBusses[id] === undefined) {
         audioBusses[id] = gainNode(1);
-        audioNodes.push(audioBusses[id]);
       }
       busGain.connect(audioBusses[id]);
+      audioNodes.push(busGain);
+      const through = gainNode(1);
+      through.connect(busGain);
+      chain.push(through);
     } else if (key === 'distort' || key.startsWith('distort_')) {
       var distort = val;
       var distortvol = GetIndexedValue(value, 'distortvol', index, getDefaultValue('distortvol'));
