@@ -2604,7 +2604,7 @@ export const { ndjfresonance } = registerControl('ndjfresonance', 'ndjfq');
 
 /**
  * Audio Chain: webdrone
- * Used to modulate an audio parameter at audio rate with a webdrone modulator (nlfo, nenv, nbus, norbit)
+ * Used to modulate an audio parameter at audio rate with a webdrone modulator (nlfo, nenv, nbus, norb)
  * - the following examples assume you have webdrone(true) in your code
  * @name nmod
  * @example
