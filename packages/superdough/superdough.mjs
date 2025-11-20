@@ -508,7 +508,10 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5, 
   } else if (getSound(s)) {
     const { onTrigger } = getSound(s);
     const onEnded = () => {
-      audioNodes.forEach((n) => n?.disconnect());
+      audioNodes.forEach((n) => {
+        n?.disconnect?.();
+        n?.stop?.();
+      });
       activeSoundSources.delete(chainID);
     };
     soundHandle = await onTrigger(t, value, onEnded, cps);
