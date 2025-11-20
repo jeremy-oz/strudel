@@ -2596,7 +2596,7 @@ export const { eqmgain } = registerControl(['eqmgain', 'eqmfrequency', 'eqmq'], 
 export const { eqmfrequency } = registerControl('eqmfrequency', 'eqmf');
 export const { eqmq } = registerControl('eqmq');
 
-export const { abusid } = registerControl('abusid', 'abus');
+export const { abusid } = registerControl(['abusid', 'abusgain'], 'abus');
 export const { abusgain } = registerControl('abusgain');
 
 export const { ndjfcutoff } = registerControl('ndjfcutoff', 'ndjf');
