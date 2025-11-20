@@ -36,9 +36,11 @@ export function getModulator(t, type, frequency) {
 export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, t, duration, audioNodes) {
   let offset = param.value;
   if (type.startsWith('exp')) {
-    if (s === 0) s = 0.001;
-    if (offset === 0) offset = 0.001;
-    if (depth === 0) depth = 0.001;
+    if (offset === 0)
+    {
+      offset = 0.001;
+      param.value = 0.001;
+    }
     param.exponentialRampToValueAtTime(depth + offset, t + a);
     if (d > 0) param.exponentialRampToValueAtTime(depth * s + offset, t + a + d);
     param.exponentialRampToValueAtTime(depth * s + offset, t + a + d);
