@@ -68,7 +68,7 @@ export function registerSamplesFromDB(config = userSamplesDBConfig, onComplete =
           sounds.forEach((titlePathMap, key) => {
             const value = Array.from(titlePathMap.keys())
               .sort((a, b) => {
-                return a.localeCompare(b);
+                return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
               })
               .map((title) => titlePathMap.get(title));
 
