@@ -206,7 +206,7 @@ export function registerSynthSounds() {
 
       return {
         node: envGain,
-        frequency: o.parameters.get('detune'),
+        frequency: o.parameters.get('frequency'),
         stop: (time) => {
           timeoutNode.stop(time);
         },
