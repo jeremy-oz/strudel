@@ -37,8 +37,8 @@ export function modulateParameterWithAdsr(param, type, a, d, s, r, depth, t, dur
   let offset = param.value;
   if (type.startsWith('exp')) {
     if (param.value === 0) {
-      offset = 0.001;
-      param.value = 0.001;
+      offset = 0.01;
+      param.value = 0.01;
     }
     param.exponentialRampToValueAtTime(depth + offset, t + a);
     if (d > 0) param.exponentialRampToValueAtTime(depth * s + offset, t + a + d);
