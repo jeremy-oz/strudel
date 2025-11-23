@@ -10,7 +10,7 @@ export function processTrack(trackEvents, trackIndex, ticksToSeconds) {
   const trackName = nameEvent ? nameEvent.text : '';
 
   // Get channel (from first noteOn event, like @tonejs/midi)
-  let channel = 0;
+  let channel = undefined;
 
   // Get instrument (from first programChange)
   let instrument = null;
@@ -31,7 +31,7 @@ export function processTrack(trackEvents, trackIndex, ticksToSeconds) {
     const currentNote = noteOns.shift();
 
     // Set channel based on note (like @tonejs/midi)
-    if (channel === 0) {
+    if (channel == null) {
       channel = currentNote.channel;
     }
 
@@ -83,12 +83,12 @@ export function processTrack(trackEvents, trackIndex, ticksToSeconds) {
   // Calculate track duration (like Track.duration getter)
   let trackDuration = 0;
   if (notes.length > 0) {
-    trackDuration = Math.max(...notes.map((n) => n.time + n.duration));
+    trackDuration = notes.reduce((max, n) => Math.max(max, n.time + n.duration), 0);
   }
 
   return {
     name: trackName || `Track ${trackIndex + 1}`,
-    channel: channel !== 0 ? channel : undefined,
+    channel: channel,
     instrument: instrument,
     notes,
     controlChanges,

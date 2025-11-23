@@ -1,7 +1,7 @@
 /**
  * Split tracks by channel/program
  * (from @tonejs/midi's splitTracks function)
- * Ensures each channel corresponds to at most one channel and at most one instrument.
+ * Ensures each resulting track corresponds to at most one channel and at most one instrument.
  */
 export function splitTracksByChannelProgram(tracks) {
   const newTracks = [];

@@ -61,7 +61,7 @@ export function getTrackSound(trackName, program) {
     if (sound) return sound;
   }
   if (program !== null && program !== undefined) {
-    // Handle both object { number: 0 } or { name: "..." } and plain number
+    // Handle object { number: 0 } or plain number
     const programNumber = typeof program === 'object' ? program.number : program;
     if (programNumber !== null && programNumber !== undefined) {
       return gmProgramToSound(programNumber);
