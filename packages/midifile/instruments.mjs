@@ -61,7 +61,11 @@ export function getTrackSound(trackName, program) {
     if (sound) return sound;
   }
   if (program !== null && program !== undefined) {
-    return gmProgramToSound(program);
+    // Handle both object { number: 0 } or { name: "..." } and plain number
+    const programNumber = typeof program === 'object' ? program.number : program;
+    if (programNumber !== null && programNumber !== undefined) {
+      return gmProgramToSound(programNumber);
+    }
   }
   return 'piano';
 }

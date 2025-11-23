@@ -1,4 +1,7 @@
-import { Midi } from '@tonejs/midi';
+import { parseMidi } from 'midi-file';
+import { buildTempoMap, createTicksToSeconds } from './tempo.mjs';
+import { splitTracksByChannelProgram } from './track-splitter.mjs';
+import { processTrack } from './track-processor.mjs';
 
 const midiCache = new Map();
 const loadCache = new Map();
@@ -19,9 +22,9 @@ export async function loadMidiFile(url) {
     }
 
     const arrayBuffer = await response.arrayBuffer();
-    const midi = new Midi(arrayBuffer);
+    const midiData = parseMidi(new Uint8Array(arrayBuffer));
 
-    const parsed = parseMidi(midi);
+    const parsed = processMidiData(midiData);
     midiCache.set(url, parsed);
     return parsed;
   })();
@@ -30,50 +33,59 @@ export async function loadMidiFile(url) {
   return promise;
 }
 
-function parseMidi(midi) {
-  const bpm = midi.header.tempos[0]?.bpm || 120;
-  const timeSignature = midi.header.timeSignatures[0] || { timeSignature: [4, 4] };
-  const ppq = midi.header.ppq;
+function processMidiData(midiData) {
+  const { header, tracks } = midiData;
+  const ppq = header.ticksPerBeat || 480;
 
-  const tracks = midi.tracks.map((track, trackIndex) => {
-    const notes = track.notes.map((note) => ({
-      midi: note.midi,
-      name: note.name,
-      time: note.time,
-      duration: note.duration,
-      velocity: note.velocity,
-      ticks: note.ticks,
-      durationTicks: note.durationTicks,
-    }));
-
-    const controlChanges = {};
-    Object.entries(track.controlChanges).forEach(([cc, changes]) => {
-      if (changes && changes.length > 0) {
-        controlChanges[cc] = changes.map((change) => ({
-          number: change.number,
-          value: change.value,
-          time: change.time,
-          ticks: change.ticks,
-        }));
-      }
+  // Add absolute times to each track (like @tonejs/midi does)
+  tracks.forEach((track) => {
+    let currentTicks = 0;
+    track.forEach((event) => {
+      currentTicks += event.deltaTime;
+      event.absoluteTime = currentTicks;
     });
-
-    return {
-      name: track.name || `Track ${trackIndex + 1}`,
-      channel: track.channel,
-      instrument: track.instrument?.name || track.instrument?.number,
-      notes,
-      controlChanges,
-      length: track.duration,
-    };
   });
 
+  // Split tracks by channel/program (like @tonejs/midi's splitTracks)
+  const splitTracks = splitTracksByChannelProgram(tracks);
+
+  // Build tempo map
+  const tempos = buildTempoMap(splitTracks, ppq);
+
+  // Get time signature
+  let firstTimeSignature = null;
+  splitTracks.forEach((track) => {
+    track.forEach((event) => {
+      if (event.meta && event.type === 'timeSignature' && !firstTimeSignature) {
+        firstTimeSignature = {
+          timeSignature: [event.numerator, event.denominator],
+        };
+      }
+    });
+  });
+
+  // Create tick-to-seconds converter
+  const ticksToSeconds = createTicksToSeconds(tempos, ppq);
+
+  // Process tracks
+  const processedTracks = splitTracks.map((trackEvents, trackIndex) => {
+    return processTrack(trackEvents, trackIndex, ticksToSeconds);
+  });
+
+  // Remove empty first track if format 1 (like @tonejs/midi does)
+  if (header.format === 1 && processedTracks[0] && processedTracks[0].notes.length === 0) {
+    processedTracks.shift();
+  }
+
+  // Calculate duration
+  const duration = Math.max(...processedTracks.map((t) => t.length), 0);
+
   return {
-    bpm,
-    timeSignature,
+    bpm: tempos[0]?.bpm || 120,
+    timeSignature: firstTimeSignature || { timeSignature: [4, 4] },
     ppq,
-    tracks,
-    duration: midi.duration,
+    tracks: processedTracks,
+    duration,
   };
 }
 

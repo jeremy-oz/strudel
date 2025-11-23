@@ -24,7 +24,7 @@
     "algorave",
     "midi"
   ],
-  "author": "Felix Roos <flix91@gmail.com>",
+  "author": "Nader Heidari <nader.c.heidari@gmail.com>",
   "license": "AGPL-3.0-or-later",
   "bugs": {
     "url": "https://codeberg.org/uzu/strudel/issues"
@@ -32,7 +32,7 @@
   "homepage": "https://codeberg.org/uzu/strudel#readme",
   "dependencies": {
     "@strudel/core": "workspace:*",
-    "@tonejs/midi": "^2.0.28"
+    "midi-file": "^1.2.4"
   },
   "devDependencies": {
     "vite": "^6.0.11",
