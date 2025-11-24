@@ -698,18 +698,20 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
 
   // grit
   if (grit > 0 && gritfreq > 0 && gritq > 0) {
-    const noise = getNoiseOscillator(); // TODO noise type/density
     const ac = getAudioContext();
+    const noise = getNoiseOscillator(); // TODO noise type/density
     const filter = ac.createBiquadFilter();
     filter.type = 'bandpass';
     filter.frequency.value = gritfreq;
     filter.Q.value = gritq;
     const ringmod = ac.createGain();
+    // set gain=0 to avoid ringmodding with 1+x instead of x
+    ringmod.gain.value = 0;
+    const gain = ac.createGain();
+    gain.gain.value = grit;
     noise.node.connect(filter);
     filter.connect(ringmod.gain);
     post.connect(ringmod);
-    const gain = ac.createGain();
-    gain.gain.value = grit;
     ringmod.connect(gain);
     gain.connect(orbitBus.summingNode);
   }
