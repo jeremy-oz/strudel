@@ -123,7 +123,7 @@ function createTrackPattern(track, bpm, timeSignature, trackMeta = {}) {
           freq: midiToFreq(note.midi),
           noteName: midiToNoteName(note.midi),
           gain: scaleVelocityToGain(note.velocity, false),
-          velocity: note.velocity,
+          midiVelocity: note.velocity, // raw normalized velocity (0-1) for reference
           duration: note.duration,
         };
 
