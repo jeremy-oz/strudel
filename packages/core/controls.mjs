@@ -695,6 +695,12 @@ export const { loopEnd, loope } = registerControl('loopEnd', 'loope');
  */
 // ['clhatdecay'],
 export const { crush } = registerControl('crush');
+// TODO doc
+export const { grit } = registerControl('grit');
+// TODO doc
+export const { gritfreq } = registerControl('gritfreq');
+// TODO doc
+export const { gritq } = registerControl('gritq');
 /**
  * Fake-resampling for lowering the sample rate. Caution: This effect seems to only work in chromium based browsers
  *

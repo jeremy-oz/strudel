@@ -13,6 +13,7 @@ import { createFilter, gainNode, getCompressor, getDistortion, getLfo, getWorkle
 import { map } from 'nanostores';
 import { logger } from './logger.mjs';
 import { loadBuffer } from './sampler.mjs';
+import { getNoiseOscillator } from './noise.mjs';
 import { getAudioContext } from './audioContext.mjs';
 import { SuperdoughAudioController } from './superdoughoutput.mjs';
 
@@ -155,6 +156,9 @@ let defaultDefaultValues = {
   byteBeatExpression: '0',
   delayfeedback: 0.5,
   delaysync: 3 / 16,
+  grit: 0,
+  gritfreq: 6000,
+  gritq: 5,
   orbit: 1,
   i: 1,
   velocity: 1,
@@ -433,6 +437,9 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     delayfeedback = getDefaultValue('delayfeedback'),
     delaysync = getDefaultValue('delaysync'),
     delaytime,
+    grit = getDefaultValue('grit'),
+    gritfreq = getDefaultValue('gritfreq'),
+    gritq = getDefaultValue('gritq'),
     orbit = getDefaultValue('orbit'),
     room,
     roomfade,
@@ -689,12 +696,31 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   const post = new GainNode(ac, { gain: postgain });
   chain.push(post);
 
+  // grit
+  if (grit > 0 && gritfreq > 0 && gritq > 0) {
+    const noise = getNoiseOscillator(); // TODO noise type/density
+    const ac = getAudioContext();
+    const filter = ac.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = gritfreq;
+    filter.Q.value = gritq;
+    const ringmod = ac.createGain();
+    noise.node.connect(filter);
+    filter.connect(ringmod.gain);
+    post.connect(ringmod);
+    const gain = ac.createGain();
+    gain.gain.value = grit;
+    ringmod.connect(gain);
+    gain.connect(orbitBus.summingNode);
+  }
+
   // delay
   if (delay > 0 && delaytime > 0 && delayfeedback > 0) {
     orbitBus.getDelay(delaytime, delayfeedback, t);
     const send = orbitBus.sendDelay(post, delay);
     audioNodes.push(send);
   }
+
   // reverb
   if (room > 0) {
     let roomIR;
