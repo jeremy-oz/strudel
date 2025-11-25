@@ -314,6 +314,35 @@ function getPhaser(time, end, frequency = 1, depth = 0.5, centerFrequency = 1000
   return filterChain[filterChain.length - 1];
 }
 
+function getGrit(ac, inputNode, grit, gritfreq, gritq) {
+  // wet = [noise] => [bandpass filter] => [ring modulate with input] 'grit' is
+  // the gain of the wet signal. gritfreq/gritq are params for the bandpass
+  // filter.
+  const gritNoise = getNoiseOscillator(); // TODO noise type/density
+  //
+  const gritFilter = ac.createBiquadFilter();
+  gritFilter.type = 'bandpass';
+  gritFilter.frequency.value = gritfreq;
+  gritFilter.Q.value = gritq;
+  gritNoise.node.connect(gritFilter);
+
+  const gritRingMod = ac.createGain();
+  // set gain=0 to avoid ringmodding with 1+x instead of x
+  gritRingMod.gain.value = 0;
+  inputNode.connect(gritRingMod);
+  gritFilter.connect(gritRingMod.gain);
+
+  const gritGain = ac.createGain();
+  gritGain.gain.value = grit;
+  gritRingMod.connect(gritGain);
+
+  const gritMix = ac.createGain();
+  gritMix.gain.value = 1;
+  gritGain.connect(gritMix);
+
+  return gritMix;
+}
+
 function getFilterType(ftype) {
   ftype = ftype ?? 0;
   const filterTypes = ['12db', 'ladder', '24db'];
@@ -695,29 +724,15 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     chain.push(phaserFX);
   }
 
+  // grit
+  if (grit > 0 && gritfreq > 0 && gritq > 0) {
+    const gritFX = getGrit(ac, chain[chain.length - 1], grit, gritfreq, gritq);
+    chain.push(gritFX);
+  }
+
   // last gain
   const post = new GainNode(ac, { gain: postgain });
   chain.push(post);
-
-  // grit
-  if (grit > 0 && gritfreq > 0 && gritq > 0) {
-    const ac = getAudioContext();
-    const noise = getNoiseOscillator(); // TODO noise type/density
-    const filter = ac.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = gritfreq;
-    filter.Q.value = gritq;
-    const ringmod = ac.createGain();
-    // set gain=0 to avoid ringmodding with 1+x instead of x
-    ringmod.gain.value = 0;
-    const gain = ac.createGain();
-    gain.gain.value = grit;
-    noise.node.connect(filter);
-    filter.connect(ringmod.gain);
-    post.connect(ringmod);
-    ringmod.connect(gain);
-    gain.connect(orbitBus.summingNode);
-  }
 
   // delay
   if (delay > 0 && delaytime > 0 && delayfeedback > 0) {
