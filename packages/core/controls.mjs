@@ -2633,15 +2633,72 @@ export const scrub = register(
 /**
  * Datorro Reverb (from https://github.com/khoin/DattorroReverbNode/).
  * @name dat
+ * @synonyms datverb
  * @example
  * s("bd").dat(1)
  */
 export const { datverb, dat } = registerControl('datverb', 'dat');
+
+/**
+ * Predelay for datorro reverb
+ * @name datpredel
+ * @example
+ * s("bd").dat(1).datpredel(0)
+ */
 export const { datpredel } = registerControl('datpredel');
+
+/**
+ * Band size for datorro reverb
+ * @name datpredel
+ * @example
+ * s("bd").dat(1).datband(1)
+ */
 export const { datband } = registerControl('datband');
+
+/**
+ * Input diffusion for datorro reverb
+ * @name datdiff
+ * @example
+ * s("bd").dat(1).datdiff(0)
+ */
 export const { datdiff } = registerControl('datdiff');
+
+/**
+ * Decay for datorro reverb
+ * @name datdec
+ * @example
+ * s("bd").dat(1).datdec(0)
+ */
 export const { datdec } = registerControl('datdec');
+
+/**
+ * Decay diffusion for datorro reverb
+ * @name datdecdiff
+ * @example
+ * s("bd").dat(1).datdecdiff(0)
+ */
 export const { datdecdiff } = registerControl('datdecdiff');
+
+/**
+ * Damp for datorro reverb
+ * @name datdamp
+ * @example
+ * s("bd").dat(1).datdamp(0)
+ */
 export const { datdamp } = registerControl('datdamp');
+
+/**
+ * Modulation rate for datorro reverb
+ * @name datrate
+ * @example
+ * s("bd").dat(1).datrate(1).datdepth(1)
+ */
 export const { datrate } = registerControl('datrate');
+
+/**
+ * Modulation depth for datorro reverb
+ * @name datdepth
+ * @example
+ * s("bd").dat(1).datrate(1).datdepth(1)
+ */
 export const { datdepth } = registerControl('datdepth');
