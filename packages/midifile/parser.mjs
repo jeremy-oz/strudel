@@ -89,7 +89,7 @@ function processMidiData(midiData) {
   };
 }
 
-export function clearMidiCache() {
+export function clearParserCache() {
   midiCache.clear();
   loadCache.clear();
 }

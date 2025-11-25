@@ -1,5 +1,5 @@
 import { Pattern, stack, TimeSpan, Fraction, Hap, silence, logger } from '@strudel/core';
-import { loadMidiFile } from './parser.mjs';
+import { loadMidiFile, clearParserCache } from './parser.mjs';
 import { gmDrumToSample, isDrumTrackName, isDrumChannel } from './drums.mjs';
 import { midiToNoteName, midiToFreq } from './notes.mjs';
 import { getTrackSound } from './instruments.mjs';
@@ -92,9 +92,10 @@ function isDrumTrack(track) {
 }
 
 function createTrackPattern(track, bpm, timeSignature, trackMeta = {}) {
-  const beatsPerCycle = timeSignature.timeSignature?.[0] || 4;
-  const secondsPerBeat = 60 / bpm;
-  const secondsPerCycle = secondsPerBeat * beatsPerCycle;
+  const [numerator, denominator] = timeSignature.timeSignature || [4, 4];
+  const quarterNotesPerCycle = numerator * (4 / denominator);
+  const secondsPerQuarter = 60 / bpm;
+  const secondsPerCycle = secondsPerQuarter * quarterNotesPerCycle;
 
   const isDrum = trackMeta.isDrum !== undefined ? trackMeta.isDrum : isDrumTrack(track);
   const suggestedSound = isDrum ? null : getTrackSound(track.name, track.instrument);
@@ -193,9 +194,10 @@ function createTrackPattern(track, bpm, timeSignature, trackMeta = {}) {
 }
 
 function applyControlChanges(pattern, controlChanges, bpm, timeSignature) {
-  const beatsPerCycle = timeSignature.timeSignature?.[0] || 4;
-  const secondsPerBeat = 60 / bpm;
-  const secondsPerCycle = secondsPerBeat * beatsPerCycle;
+  const [numerator, denominator] = timeSignature.timeSignature || [4, 4];
+  const quarterNotesPerCycle = numerator * (4 / denominator);
+  const secondsPerQuarter = 60 / bpm;
+  const secondsPerCycle = secondsPerQuarter * quarterNotesPerCycle;
 
   const ccMappings = {
     1: 'vibrato',
@@ -232,8 +234,7 @@ function applyControlChanges(pattern, controlChanges, bpm, timeSignature) {
         const intersection = whole.intersection(state.span);
 
         if (intersection) {
-          const normalizedValue = change.value / 127;
-          haps.push(new Hap(whole, intersection, { [ccName]: normalizedValue }));
+          haps.push(new Hap(whole, intersection, { [ccName]: change.value }));
         }
       }
 
@@ -284,8 +285,9 @@ function analyzeLoadedMidi(midiData) {
     }
   }
 
-  const beatsPerCycle = timeSignature.timeSignature?.[0] || 4;
-  const secondsPerBeat = 60 / bpm;
+  const [numerator, denominator] = timeSignature.timeSignature || [4, 4];
+  const quarterNotesPerCycle = numerator * (4 / denominator);
+  const secondsPerQuarter = 60 / bpm;
   let maxTime = 0;
   for (const track of tracks) {
     for (const note of track.notes) {
@@ -294,7 +296,7 @@ function analyzeLoadedMidi(midiData) {
     }
   }
 
-  const totalCycles = Math.ceil(maxTime / (secondsPerBeat * beatsPerCycle));
+  const totalCycles = Math.ceil(maxTime / (secondsPerQuarter * quarterNotesPerCycle));
 
   return {
     bpm,
@@ -376,4 +378,10 @@ export async function midifileAsync(url, options = {}, superdough = null) {
   }
 
   return createMidiPattern(midiData, options);
+}
+
+export function clearMidiCache() {
+  patternCache.clear();
+  midiDataCache.clear();
+  clearParserCache();
 }
