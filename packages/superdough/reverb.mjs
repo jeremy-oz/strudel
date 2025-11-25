@@ -1,5 +1,6 @@
 import reverbGen from './reverbGen.mjs';
 import { clamp } from './util.mjs';
+import { getAudioContext } from './audioContext.mjs';
 
 if (typeof AudioContext !== 'undefined') {
   AudioContext.prototype.adjustLength = function (duration, buffer, speed = 1, offsetAmount = 0) {
@@ -54,4 +55,67 @@ if (typeof AudioContext !== 'undefined') {
     convolver.generate(duration, fade, lp, dim, ir, irspeed, irbegin);
     return convolver;
   };
+
+  AudioContext.prototype.createDatorro = function (
+    preDelay,
+    bandwidth,
+    inputDiffusion1,
+    inputDiffusion2,
+    decay,
+    decayDiffusion1,
+    decayDiffusion2,
+    damping,
+    excursionRate,
+    excursionDepth,
+    wet = 1,
+    dry = 0,
+  ) {
+    let datorro = new AudioWorkletNode(getAudioContext(), 'datorro-reverb', { outputChannelCount: [2] });
+    setDatorro(
+      datorro,
+      preDelay,
+      bandwidth,
+      inputDiffusion1,
+      inputDiffusion2,
+      decay,
+      decayDiffusion1,
+      decayDiffusion2,
+      damping,
+      excursionRate,
+      excursionDepth,
+      wet,
+      dry,
+    );
+    return datorro;
+  };
+}
+
+export function setDatorro(
+  datorro,
+  preDelay,
+  bandwidth,
+  inputDiffusion1,
+  inputDiffusion2,
+  decay,
+  decayDiffusion1,
+  decayDiffusion2,
+  damping,
+  excursionRate,
+  excursionDepth,
+  wet = 1,
+  dry = 0,
+) {
+  datorro.preDelay = preDelay;
+  datorro.bandwidth = bandwidth;
+  datorro.inputDiffusion1 = inputDiffusion1;
+  datorro.inputDiffusion2 = inputDiffusion2;
+  datorro.decay = decay;
+  datorro.decayDiffusion1 = decayDiffusion1;
+  datorro.decayDiffusion2 = decayDiffusion2;
+  datorro.damping = damping;
+  datorro.excursionRate = excursionRate;
+  datorro.excursionDepth = excursionDepth;
+  datorro.wet = 1;
+  datorro.dry = 0;
+  return datorro;
 }

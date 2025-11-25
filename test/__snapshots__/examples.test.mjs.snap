@@ -2539,6 +2539,87 @@ exports[`runs examples > example "cut" example index 0 1`] = `
 ]
 `;
 
+exports[`runs examples > example "dat" example index 0 1`] = `
+[
+  "[ 0/1 → 1/1 | s:bd datverb:1 ]",
+  "[ 1/1 → 2/1 | s:bd datverb:1 ]",
+  "[ 2/1 → 3/1 | s:bd datverb:1 ]",
+  "[ 3/1 → 4/1 | s:bd datverb:1 ]",
+]
+`;
+
+exports[`runs examples > example "datdamp" example index 0 1`] = `
+[
+  "[ 0/1 → 1/1 | s:bd datverb:1 datdamp:0 ]",
+  "[ 1/1 → 2/1 | s:bd datverb:1 datdamp:0 ]",
+  "[ 2/1 → 3/1 | s:bd datverb:1 datdamp:0 ]",
+  "[ 3/1 → 4/1 | s:bd datverb:1 datdamp:0 ]",
+]
+`;
+
+exports[`runs examples > example "datdec" example index 0 1`] = `
+[
+  "[ 0/1 → 1/1 | s:bd datverb:1 datdec:0 ]",
+  "[ 1/1 → 2/1 | s:bd datverb:1 datdec:0 ]",
+  "[ 2/1 → 3/1 | s:bd datverb:1 datdec:0 ]",
+  "[ 3/1 → 4/1 | s:bd datverb:1 datdec:0 ]",
+]
+`;
+
+exports[`runs examples > example "datdecdiff" example index 0 1`] = `
+[
+  "[ 0/1 → 1/1 | s:bd datverb:1 datdecdiff:0 ]",
+  "[ 1/1 → 2/1 | s:bd datverb:1 datdecdiff:0 ]",
+  "[ 2/1 → 3/1 | s:bd datverb:1 datdecdiff:0 ]",
+  "[ 3/1 → 4/1 | s:bd datverb:1 datdecdiff:0 ]",
+]
+`;
+
+exports[`runs examples > example "datdepth" example index 0 1`] = `
+[
+  "[ 0/1 → 1/1 | s:bd datverb:1 datrate:1 datdepth:1 ]",
+  "[ 1/1 → 2/1 | s:bd datverb:1 datrate:1 datdepth:1 ]",
+  "[ 2/1 → 3/1 | s:bd datverb:1 datrate:1 datdepth:1 ]",
+  "[ 3/1 → 4/1 | s:bd datverb:1 datrate:1 datdepth:1 ]",
+]
+`;
+
+exports[`runs examples > example "datdiff" example index 0 1`] = `
+[
+  "[ 0/1 → 1/1 | s:bd datverb:1 datdiff:0 ]",
+  "[ 1/1 → 2/1 | s:bd datverb:1 datdiff:0 ]",
+  "[ 2/1 → 3/1 | s:bd datverb:1 datdiff:0 ]",
+  "[ 3/1 → 4/1 | s:bd datverb:1 datdiff:0 ]",
+]
+`;
+
+exports[`runs examples > example "datpredel" example index 0 1`] = `
+[
+  "[ 0/1 → 1/1 | s:bd datverb:1 datpredel:0 ]",
+  "[ 1/1 → 2/1 | s:bd datverb:1 datpredel:0 ]",
+  "[ 2/1 → 3/1 | s:bd datverb:1 datpredel:0 ]",
+  "[ 3/1 → 4/1 | s:bd datverb:1 datpredel:0 ]",
+]
+`;
+
+exports[`runs examples > example "datpredel" example index 0 2`] = `
+[
+  "[ 0/1 → 1/1 | s:bd datverb:1 datband:1 ]",
+  "[ 1/1 → 2/1 | s:bd datverb:1 datband:1 ]",
+  "[ 2/1 → 3/1 | s:bd datverb:1 datband:1 ]",
+  "[ 3/1 → 4/1 | s:bd datverb:1 datband:1 ]",
+]
+`;
+
+exports[`runs examples > example "datrate" example index 0 1`] = `
+[
+  "[ 0/1 → 1/1 | s:bd datverb:1 datrate:1 datdepth:1 ]",
+  "[ 1/1 → 2/1 | s:bd datverb:1 datrate:1 datdepth:1 ]",
+  "[ 2/1 → 3/1 | s:bd datverb:1 datrate:1 datdepth:1 ]",
+  "[ 3/1 → 4/1 | s:bd datverb:1 datrate:1 datdepth:1 ]",
+]
+`;
+
 exports[`runs examples > example "decay" example index 0 1`] = `
 [
   "[ 0/1 → 1/4 | note:c3 decay:0.1 sustain:0 ]",
