@@ -2629,3 +2629,19 @@ export const scrub = register(
   },
   false,
 );
+
+/**
+ * Datorro Reverb (from https://github.com/khoin/DattorroReverbNode/).
+ * @name dat
+ * @example
+ * s("bd").dat(1)
+ */
+export const { datverb, dat } = registerControl('datverb', 'dat');
+export const { datpredel } = registerControl('datpredel');
+export const { datband } = registerControl('datband');
+export const { datdiff } = registerControl('datdiff');
+export const { datdec } = registerControl('datdec');
+export const { datdecdiff } = registerControl('datdecdiff');
+export const { datdamp } = registerControl('datdamp');
+export const { datrate } = registerControl('datrate');
+export const { datdepth } = registerControl('datdepth');

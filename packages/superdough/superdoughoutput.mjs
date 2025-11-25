@@ -1,11 +1,13 @@
 import { effectSend, getWorklet, webAudioTimeout } from './helpers.mjs';
 import { errorLogger } from './logger.mjs';
 import { clamp } from './util.mjs';
+import { getAudioContext } from './audioContext.mjs';
 
 let hasChanged = (now, before) => now !== undefined && now !== before;
 
 export class Orbit {
   reverbNode;
+  datorro;
   delayNode;
   output;
   summingNode;
@@ -79,6 +81,75 @@ export class Orbit {
   }
   sendReverb(node, amount) {
     return effectSend(node, this.reverbNode, amount);
+  }
+
+  getDatorro(
+    preDelay,
+    bandwidth,
+    inputDiffusion1,
+    inputDiffusion2,
+    decay,
+    decayDiffusion1,
+    decayDiffusion2,
+    damping,
+    excursionRate,
+    excursionDepth,
+    wet = 1,
+    dry = 0,
+  ) {
+    // If no reverb has been created for a given orbit, create one
+    if (this.datorro == null) {
+      this.datorro = this.audioContext.createDatorro(
+        preDelay,
+        bandwidth,
+        inputDiffusion1,
+        inputDiffusion2,
+        decay,
+        decayDiffusion1,
+        decayDiffusion2,
+        damping,
+        excursionRate,
+        excursionDepth,
+        wet,
+        dry,
+      );
+      this.datorro.connect(this.summingNode);
+    }
+
+    if (
+      hasChanged(preDelay, this.datorro.preDelay) ||
+      hasChanged(bandwidth, this.datorro.bandwidth) ||
+      hasChanged(inputDiffusion1, this.datorro.inputDiffusion1) ||
+      hasChanged(inputDiffusion2, this.datorro.inputDiffusion2) ||
+      hasChanged(decay, this.datorro.decay) ||
+      hasChanged(decayDiffusion1, this.datorro.decayDiffusion1) ||
+      hasChanged(decayDiffusion2, this.datorro.decayDiffusion2) ||
+      hasChanged(damping, this.datorro.damping) ||
+      hasChanged(excursionRate, this.datorro.excursionRate) ||
+      hasChanged(excursionDepth, this.datorro.excursionDepth) ||
+      hasChanged(wet, this.datorro.wet) ||
+      hasChanged(dry, this.datorro.dry)
+    ) {
+      setDatorro(
+        this.datorro,
+        preDelay,
+        bandwidth,
+        inputDiffusion1,
+        inputDiffusion2,
+        decay,
+        decayDiffusion1,
+        decayDiffusion2,
+        damping,
+        excursionRate,
+        excursionDepth,
+        wet,
+        dry,
+      );
+    }
+    return this.datorro;
+  }
+  sendDatorro(node, amount) {
+    return effectSend(node, this.datorro, amount);
   }
 
   sendDelay(node, amount) {
@@ -207,3 +278,66 @@ export class SuperdoughAudioController {
     return this.nodes[orbitNum];
   }
 }
+
+export function setDatorro(
+  datorro,
+  preDelay,
+  bandwidth,
+  inputDiffusion1,
+  inputDiffusion2,
+  decay,
+  decayDiffusion1,
+  decayDiffusion2,
+  damping,
+  excursionRate,
+  excursionDepth,
+  wet = 1,
+  dry = 0,
+) {
+  datorro.preDelay = preDelay;
+  datorro.bandwidth = bandwidth;
+  datorro.inputDiffusion1 = inputDiffusion1;
+  datorro.inputDiffusion2 = inputDiffusion2;
+  datorro.decay = decay;
+  datorro.decayDiffusion1 = decayDiffusion1;
+  datorro.decayDiffusion2 = decayDiffusion2;
+  datorro.damping = damping;
+  datorro.excursionRate = excursionRate;
+  datorro.excursionDepth = excursionDepth;
+  datorro.wet = 1;
+  datorro.dry = 0;
+  return datorro;
+}
+
+AudioContext.prototype.createDatorro = function (
+  preDelay,
+  bandwidth,
+  inputDiffusion1,
+  inputDiffusion2,
+  decay,
+  decayDiffusion1,
+  decayDiffusion2,
+  damping,
+  excursionRate,
+  excursionDepth,
+  wet = 1,
+  dry = 0,
+) {
+  let datorro = new AudioWorkletNode(getAudioContext(), 'datorro-reverb', { outputChannelCount: [2] });
+  setDatorro(
+    datorro,
+    preDelay,
+    bandwidth,
+    inputDiffusion1,
+    inputDiffusion2,
+    decay,
+    decayDiffusion1,
+    decayDiffusion2,
+    damping,
+    excursionRate,
+    excursionDepth,
+    wet,
+    dry,
+  );
+  return datorro;
+};

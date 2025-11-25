@@ -451,6 +451,16 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     compressorKnee,
     compressorAttack,
     compressorRelease,
+    //datorro
+    datverb = 0,
+    datpredel = 0,
+    datband = 1,
+    datdiff = 0,
+    datdec = 0,
+    datdecdiff = 0,
+    datdamp = 0.005,
+    datrate = 0,
+    datdepth = 1,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
@@ -713,6 +723,26 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     }
     orbitBus.getReverb(roomsize, roomfade, roomlp, roomdim, roomIR, irspeed, irbegin);
     const send = orbitBus.sendReverb(post, room);
+    audioNodes.push(send);
+  }
+
+  // datorro reverb
+  if (datverb > 0) {
+    orbitBus.getDatorro(
+      datpredel,
+      datband,
+      datdiff,
+      datdiff,
+      datdec,
+      datdecdiff,
+      datdecdiff,
+      datdamp,
+      datrate,
+      datdepth,
+      1,
+      0,
+    );
+    const send = orbitBus.sendDatorro(post, datverb);
     audioNodes.push(send);
   }
 
