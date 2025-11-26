@@ -2638,3 +2638,5 @@ export const scrub = register(
   },
   false,
 );
+
+export const { harmonics, resn, resd, ress, resb } = createParams('harmonics', 'res', 'resn', 'resd', 'ress', 'resb');
