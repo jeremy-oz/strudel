@@ -10,12 +10,12 @@ import bbedit from './themes/bbedit.css?raw';
 import blackscreen from './themes/blackscreen.css?raw';
 import bluescreen from './themes/bluescreen.css?raw';
 import bluescreenlight from './themes/bluescreenlight.css?raw';
+import crt from './themes/crt.css?raw';
 import CutiePi from './themes/CutiePi.css?raw';
 import darcula from './themes/darcula.css?raw';
 import dracula from './themes/dracula.css?raw';
 import duotoneDark from './themes/duotoneDark.css?raw';
 import eclipse from './themes/eclipse.css?raw';
-import epaper from './themes/epaper.css?raw';
 import fruitDaw from './themes/fruitDaw.css?raw';
 import githubDark from './themes/githubDark.css?raw';
 import githubLight from './themes/githubLight.css?raw';
@@ -57,12 +57,12 @@ export const themes = {
   blackscreen,
   bluescreen,
   bluescreenlight,
+  crt,
   CutiePi,
   darcula,
   dracula,
   duotoneDark,
   eclipse,
-  epaper,
   fruitDaw,
   githubDark,
   githubLight,
