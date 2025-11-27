@@ -2098,6 +2098,10 @@ export const { shape } = registerControl(['shape', 'shapevol']);
  */
 export const { distort, dist } = registerControl(['distort', 'distortvol', 'distorttype'], 'dist');
 
+export const { pdist } = registerControl('pdist');
+export const { pdistf } = registerControl('pdistf');
+export const { pdistq } = registerControl('pdistq');
+
 /**
  * Postgain for waveshaping distortion.
  *

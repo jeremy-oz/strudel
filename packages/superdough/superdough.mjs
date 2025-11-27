@@ -155,6 +155,9 @@ let defaultDefaultValues = {
   byteBeatExpression: '0',
   delayfeedback: 0.5,
   delaysync: 3 / 16,
+  pdist: 0,
+  pdistf: 500,
+  pdistq: 1,
   orbit: 1,
   i: 1,
   velocity: 1,
@@ -310,6 +313,24 @@ function getPhaser(time, end, frequency = 1, depth = 0.5, centerFrequency = 1000
   return filterChain[filterChain.length - 1];
 }
 
+function getPhaseDistortion(ac, inputNode, amount, freq, q, delayTime = .006) {
+  const filter = ac.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = freq;
+  filter.Q.value = q;
+  inputNode.connect(filter);
+
+  const gain = ac.createGain();
+  gain.gain.value = amount * .004;
+  filter.connect(gain);
+
+  const delay = ac.createDelay();
+  delay.delayTime.value = delayTime;
+  gain.connect(delay.delayTime);
+
+  return delay;
+}
+
 function getFilterType(ftype) {
   ftype = ftype ?? 0;
   const filterTypes = ['12db', 'ladder', '24db'];
@@ -433,6 +454,9 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     delayfeedback = getDefaultValue('delayfeedback'),
     delaysync = getDefaultValue('delaysync'),
     delaytime,
+    pdist = getDefaultValue('pdist'),
+    pdistf = getDefaultValue('pdistf'),
+    pdistq = getDefaultValue('pdistq'),
     orbit = getDefaultValue('orbit'),
     room,
     roomfade,
@@ -683,6 +707,11 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   if (phaser !== undefined && phaserdepth > 0) {
     const phaserFX = getPhaser(t, endWithRelease, phaser, phaserdepth, phasercenter, phasersweep);
     chain.push(phaserFX);
+  }
+
+  // phase distortion
+  if (pdist > 0 && pdistf > 0 && pdistq > 0) {
+    chain.push(getPhaseDistortion(ac, chain[chain.length - 1], pdist, pdistf, pdistq));
   }
 
   // last gain
