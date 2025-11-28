@@ -318,29 +318,29 @@ function getGrit(ac, inputNode, amount, freq, q) {
   // wet = [noise] => [bandpass filter] => [ring modulate with input]
   // 'amount' is the gain of the wet signal. freq/q are params for the bandpass
   // filter.
-  const gritNoise = getNoiseOscillator(); // TODO noise type/density
+  const noise = getNoiseOscillator(); // TODO noise type/density
   //
-  const gritFilter = ac.createBiquadFilter();
-  gritFilter.type = 'bandpass';
-  gritFilter.frequency.value = freq;
-  gritFilter.Q.value = q;
-  gritNoise.node.connect(gritFilter);
+  const filter = ac.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = freq;
+  filter.Q.value = q;
+  noise.node.connect(filter);
 
-  const gritRingMod = ac.createGain();
+  const ringMod = ac.createGain();
   // set gain=0 to avoid ringmodding with 1+x instead of x
-  gritRingMod.gain.value = 0;
-  inputNode.connect(gritRingMod);
-  gritFilter.connect(gritRingMod.gain);
+  ringMod.gain.value = 0;
+  inputNode.connect(ringMod);
+  filter.connect(ringMod.gain);
 
-  const gritGain = ac.createGain();
-  gritGain.gain.value = grit;
-  gritRingMod.connect(gritGain);
+  const gain = ac.createGain();
+  gain.gain.value = amount;
+  ringMod.connect(gain);
 
-  const gritMix = ac.createGain();
-  gritMix.gain.value = 1;
-  gritGain.connect(gritMix);
+  const mix = ac.createGain();
+  mix.gain.value = 1;
+  gain.connect(mix);
 
-  return gritMix;
+  return mix;
 }
 
 function getFilterType(ftype) {
