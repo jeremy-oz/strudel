@@ -2142,9 +2142,35 @@ export const { shape } = registerControl(['shape', 'shapevol']);
  *
  */
 export const { distort, dist } = registerControl(['distort', 'distortvol', 'distorttype'], 'dist');
-
+/**
+ * Phase distortion.
+ *
+ * @name pdist
+ * @param {number | Pattern} phaseDistortion amount of phase distortion to apply
+ * @example
+ * s("<bd:3 gm_acoustic_guitar_nylon@2 gm_ocarina>*4").pdist("<0 .5 1 2 4 8>")
+ *
+ */
 export const { pdist } = registerControl('pdist');
+/**
+ * Lowpass filter frequency of phase distortion self-modulation signal.
+ *
+ * @name pdistf
+ * @param {number | Pattern} frequency lowpass frequency between 1 and 22000
+ * @example
+ * s("<bd:3 oh cr hh!2 gm_ocarina>*8").pdist(3).pdistf("<10 30 60 100 200 500 5e3>")
+ *
+ */
 export const { pdistf } = registerControl('pdistf');
+/**
+ * Lowpass filter Q-value of phase distortion self-modulation signal.
+ *
+ * @name pdistq
+ * @param {number | Pattern} Q lowpass Q-value above 0
+ * @example
+ * s("<<<gm_acoustic_guitar_nylon clap> oh> hh>*8").pdist(2).pdistf("<100 1e3>*2").pdistq("<.5 10 25 50>")
+ *
+ */
 export const { pdistq } = registerControl('pdistq');
 
 /**
