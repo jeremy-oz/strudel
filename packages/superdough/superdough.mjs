@@ -313,7 +313,7 @@ function getPhaser(time, end, frequency = 1, depth = 0.5, centerFrequency = 1000
   return filterChain[filterChain.length - 1];
 }
 
-function getPhaseDistortion(ac, inputNode, amount, freq, q, delayTime = .006) {
+function getPhaseDistortion(ac, inputNode, amount, freq, q, delayTime = 0.006) {
   const filter = ac.createBiquadFilter();
   filter.type = 'lowpass';
   filter.frequency.value = freq;
@@ -321,7 +321,7 @@ function getPhaseDistortion(ac, inputNode, amount, freq, q, delayTime = .006) {
   inputNode.connect(filter);
 
   const gain = ac.createGain();
-  gain.gain.value = amount * .004;
+  gain.gain.value = amount * 0.004;
   filter.connect(gain);
 
   const delay = ac.createDelay();
