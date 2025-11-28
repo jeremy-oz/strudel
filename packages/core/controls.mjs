@@ -695,11 +695,35 @@ export const { loopEnd, loope } = registerControl('loopEnd', 'loope');
  */
 // ['clhatdecay'],
 export const { crush } = registerControl('crush');
-// TODO doc
+/**
+ * Grit effect.
+ *
+ * @name grit
+ * @param {number | Pattern} gain grit gain.
+ * @example
+ * s("<<bd clap> saw>*4").grit("<0 1 6>")
+ *
+ */
 export const { grit } = registerControl('grit');
-// TODO doc
-export const { gritfreq } = registerControl('gritfreq');
-// TODO doc
+/**
+ * Lowpass filter frequency of grit.
+ *
+ * @name gritf
+ * @param {number | Pattern} frequency frequency of lowpass filter
+ * @example
+ * s("<<bd clap> hh saw hh>*8").grit(7).gritf("<800 2e3>")
+ *
+ */
+export const { gritf } = registerControl('gritf');
+/**
+ * Lowpass filter Q-value of grit.
+ *
+ * @name gritq
+ * @param {number | Pattern} Q Q-value of lowpass filter
+ * @example
+ * s("<<bd clap> saw@2 hh>*8").grit(8).gritf("<800 2e3>").gritq("<3 9>/2")
+ *
+ */
 export const { gritq } = registerControl('gritq');
 /**
  * Fake-resampling for lowering the sample rate. Caution: This effect seems to only work in chromium based browsers

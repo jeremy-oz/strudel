@@ -157,7 +157,7 @@ let defaultDefaultValues = {
   delayfeedback: 0.5,
   delaysync: 3 / 16,
   grit: 0,
-  gritfreq: 6000,
+  gritf: 6000,
   gritq: 5,
   orbit: 1,
   i: 1,
@@ -314,16 +314,16 @@ function getPhaser(time, end, frequency = 1, depth = 0.5, centerFrequency = 1000
   return filterChain[filterChain.length - 1];
 }
 
-function getGrit(ac, inputNode, grit, gritfreq, gritq) {
-  // wet = [noise] => [bandpass filter] => [ring modulate with input] 'grit' is
-  // the gain of the wet signal. gritfreq/gritq are params for the bandpass
+function getGrit(ac, inputNode, amount, freq, q) {
+  // wet = [noise] => [bandpass filter] => [ring modulate with input]
+  // 'amount' is the gain of the wet signal. freq/q are params for the bandpass
   // filter.
   const gritNoise = getNoiseOscillator(); // TODO noise type/density
   //
   const gritFilter = ac.createBiquadFilter();
   gritFilter.type = 'bandpass';
-  gritFilter.frequency.value = gritfreq;
-  gritFilter.Q.value = gritq;
+  gritFilter.frequency.value = freq;
+  gritFilter.Q.value = q;
   gritNoise.node.connect(gritFilter);
 
   const gritRingMod = ac.createGain();
@@ -467,7 +467,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     delaysync = getDefaultValue('delaysync'),
     delaytime,
     grit = getDefaultValue('grit'),
-    gritfreq = getDefaultValue('gritfreq'),
+    gritf = getDefaultValue('gritf'),
     gritq = getDefaultValue('gritq'),
     orbit = getDefaultValue('orbit'),
     room,
@@ -726,8 +726,8 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   }
 
   // grit
-  if (grit > 0 && gritfreq > 0 && gritq > 0) {
-    const gritFX = getGrit(ac, chain[chain.length - 1], grit, gritfreq, gritq);
+  if (grit > 0 && gritf > 0 && gritq > 0) {
+    const gritFX = getGrit(ac, chain[chain.length - 1], grit, gritf, gritq);
     chain.push(gritFX);
   }
 
