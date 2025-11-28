@@ -285,6 +285,43 @@ export function connectToDestination(input, channels) {
   controller.output.connectToDestination(input, channels);
 }
 
+// Global state management - allows getting/setting state from outside patterns
+const globalState = {};
+const stateHandlers = new Map();
+
+export function setState(key, value) {
+  globalState[key] = value;
+  // Call any registered handlers that match this key
+  for (const [pattern, handler] of stateHandlers) {
+    if (typeof pattern === 'string' ? key === pattern : pattern.test(key)) {
+      handler(key, value);
+    }
+  }
+  return value;
+}
+
+export function getState(key) {
+  return globalState[key];
+}
+
+export function onStateChange(pattern, handler) {
+  stateHandlers.set(pattern, handler);
+  return () => stateHandlers.delete(pattern);
+}
+
+// Register orbit gain handler - setState('orbitGain.5', 0) will mute orbit 5
+onStateChange(/^orbitGain\.(\d+)$/, (key, value) => {
+  const match = key.match(/^orbitGain\.(\d+)$/);
+  if (match) {
+    const orbitNum = parseInt(match[1], 10);
+    const controller = getSuperdoughAudioController();
+    const orbit = controller.nodes[orbitNum];
+    if (orbit) {
+      orbit.output.gain.value = value;
+    }
+  }
+});
+
 function getPhaser(time, end, frequency = 1, depth = 0.5, centerFrequency = 1000, sweep = 2000) {
   const ac = getAudioContext();
   const lfo = getLfo(ac, time, end, { frequency, depth: sweep * 2 });
