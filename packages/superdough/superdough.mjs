@@ -714,7 +714,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   }
 
   // phase distortion
-  if (pdist > 0 && pdistf > 0 && pdistq > 0) {
+  if (pdist != 0 && pdistf > 0 && pdistq > 0) {
     chain.push(getPhaseDistortion(ac, chain[chain.length - 1], pdist, pdistf, pdistq));
   }
 
