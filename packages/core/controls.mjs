@@ -706,20 +706,20 @@ export const { crush } = registerControl('crush');
  */
 export const { grit } = registerControl('grit');
 /**
- * Lowpass filter frequency of grit.
+ * Bandpass filter frequency of grit.
  *
  * @name gritf
- * @param {number | Pattern} frequency frequency of lowpass filter
+ * @param {number | Pattern} frequency frequency of bandpass filter
  * @example
  * s("<<bd clap> hh saw hh>*8").grit(7).gritf("<800 2e3>")
  *
  */
 export const { gritf } = registerControl('gritf');
 /**
- * Lowpass filter Q-value of grit.
+ * Bandpass filter Q-value of grit.
  *
  * @name gritq
- * @param {number | Pattern} Q Q-value of lowpass filter
+ * @param {number | Pattern} Q Q-value of bandpass filter
  * @example
  * s("<<bd clap> saw@2 hh>*8").grit(8).gritf("<800 2e3>").gritq("<3 9>/2")
  *
