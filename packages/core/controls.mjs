@@ -2146,7 +2146,7 @@ export const { distort, dist } = registerControl(['distort', 'distortvol', 'dist
  * Phase distortion.
  *
  * @name pdist
- * @param {number | Pattern} phaseDistortion amount of phase distortion to apply
+ * @param {number | Pattern} phaseDistortion amount of phase distortion to apply (similar to .fm())
  * @example
  * s("<bd:3 gm_acoustic_guitar_nylon@2 gm_ocarina>*4").pdist("<0 .5 1 2 4 8>")
  *
