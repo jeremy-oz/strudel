@@ -555,7 +555,18 @@ export const { fmi, fmi1, fmi2, fmi3, fmi4, fmi5, fmi6, fmi7, fmi8, fm, fm1, fm2
  * ._scope()
  *
  */
+<<<<<<< HEAD
 export const { fmenv } = registerControl('fmenv', 'fme');
+=======
+export const {
+  fmenv, fmenv1, fmenv2, fmenv3, fmenv4, fmenv5, fmenv6, fmenv7, fmenv8,
+  fme, fme1, fme2, fme3, fme4, fme5, fme6, fme7, fme8 
+} = registerMultiControl(
+  'fmenv',
+  8,
+  'fme'
+);
+>>>>>>> 4a6f54a4 (add lots of synonyms)
 /**
  * Attack time for the FM envelope: time it takes to reach maximum modulation
  *
@@ -615,7 +626,30 @@ export const { fmwave, fmwave1, fmwave2, fmwave3, fmwave4, fmwave5, fmwave6, fmw
  * ._scope()
  *
  */
+<<<<<<< HEAD
 export const { fmdecay } = registerControl('fmdecay', 'fmdec');
+=======
+export const {
+  fmdecay,
+  fmdecay1,
+  fmdecay2,
+  fmdecay3,
+  fmdecay4,
+  fmdecay5,
+  fmdecay6,
+  fmdecay7,
+  fmdecay8,
+  fmdec,
+  fmdec1,
+  fmdec2,
+  fmdec3,
+  fmdec4,
+  fmdec5,
+  fmdec6,
+  fmdec7,
+  fmdec8,
+} = registerMultiControl('fmdecay', 8, 'fmdec');
+>>>>>>> 4a6f54a4 (add lots of synonyms)
 /**
  * Sustain level for the FM envelope: how much modulation is applied after the decay phase
  *
@@ -635,9 +669,65 @@ export const { fmdecay } = registerControl('fmdecay', 'fmdec');
  * ._scope()
  *
  */
+<<<<<<< HEAD
 export const { fmsustain } = registerControl('fmsustain', 'fmsus');
 // these are not really useful... skipping for now
 export const { fmrelease } = registerControl('fmrelease', 'fmrel');
+=======
+export const {
+  fmsustain,
+  fmsustain1,
+  fmsustain2,
+  fmsustain3,
+  fmsustain4,
+  fmsustain5,
+  fmsustain6,
+  fmsustain7,
+  fmsustain8,
+  fmsus,
+  fmsus1,
+  fmsus2,
+  fmsus3,
+  fmsus4,
+  fmsus5,
+  fmsus6,
+  fmsus7,
+  fmsus8,
+} = registerMultiControl('fmsustain', 8, 'fmsus');
+
+/**
+ * Release time for the FM envelope: how much modulation is applied after the note is released
+ *
+ * A number may be added afterwards to control the release of the envelope of
+ * any of the 8 individual FMs (e.g. `fmrel8`)
+ *
+ * @name fmrelease
+ * @synonyms fmrel
+ * @param {number | Pattern} time release time
+ *
+ */
+export const {
+  fmrelease,
+  fmrelease1,
+  fmrelease2,
+  fmrelease3,
+  fmrelease4,
+  fmrelease5,
+  fmrelease6,
+  fmrelease7,
+  fmrelease8,
+  fmrel,
+  fmrel1,
+  fmrel2,
+  fmrel3,
+  fmrel4,
+  fmrel5,
+  fmrel6,
+  fmrel7,
+  fmrel8,
+} = registerMultiControl('fmrelease', 8, 'fmrel');
+// 
+>>>>>>> 4a6f54a4 (add lots of synonyms)
 export const { fmvelocity } = registerControl('fmvelocity', 'fmvel');
 
 /**
