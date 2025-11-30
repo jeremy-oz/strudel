@@ -65,10 +65,10 @@ async function getUndocumented(path, docs) {
 }
 
 // read doc.json file
-const { docs } = JSON.parse(await readFile(resolve(__dirname, '..', 'doc.json'), 'utf8'));
+const { docs } = JSON.parse(await readFile(resolve(__dirname, 'out', 'doc.json'), 'utf8'));
 
 const paths = dependencyTree.toList({
-  filename: 'index.mjs',
+  filename: '../../index.mjs', // points to the strudel entrypoint
   // filename: 'packages/core/index.mjs',
   directory: resolve(__dirname),
   filter: (path) => !path.includes('node_modules'),
@@ -77,7 +77,7 @@ const paths = dependencyTree.toList({
 
 const undocumented = Object.fromEntries(
   await Promise.all(
-    paths.map(async (path) => [path.replace(resolve(__dirname, '..'), ''), await getUndocumented(path, docs)]),
+    paths.map(async (path) => [path.replace(resolve(__dirname, '../..'), ''), await getUndocumented(path, docs)]),
   ),
 );
 
