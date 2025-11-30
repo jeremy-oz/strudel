@@ -24,6 +24,7 @@
     "@nanostores/persistent": "^0.10.2",
     "@nanostores/react": "^0.8.4",
     "@strudel/codemirror": "workspace:*",
+    "@strudel/docs": "workspace:*",
     "@strudel/core": "workspace:*",
     "@strudel/csound": "workspace:*",
     "@strudel/desktopbridge": "workspace:*",

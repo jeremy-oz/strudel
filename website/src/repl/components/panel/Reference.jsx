@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import jsdocJson from '../../../../../doc.json';
+import jsdocJson from '@strudel/docs/out/doc.json';
 import { Textbox } from '../textbox/Textbox';
 
 const isValid = ({ name, description }) => name && !name.startsWith('_') && !!description;

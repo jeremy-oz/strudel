@@ -1,4 +1,4 @@
-import jsdoc from '../../doc.json';
+import jsdoc from '@strudel/docs/out/doc.json';
 import { autocompletion } from '@codemirror/autocomplete';
 import { h } from './html';
 //TODO: fix tonal scale import

@@ -1,5 +1,5 @@
-import React, { Fragment } from 'react';
-import { docs } from '../../../doc.json';
+import { Fragment } from 'react';
+import { docs } from '@strudel/docs/out/doc.json';
 import { MiniRepl } from '../../../tutorial/MiniRepl';
 
 const visible = window.location.href.includes('?api=true');

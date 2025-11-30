@@ -1,6 +1,6 @@
 import { queryCode } from './runtime.mjs';
 import { describe, it } from 'vitest';
-import doc from '../doc.json';
+import doc from '@strudel/docs/out/doc.json';
 
 const skippedExamples = [
   'absoluteOrientationGamma',

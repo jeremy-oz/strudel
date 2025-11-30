@@ -1,5 +1,5 @@
 import { hoverTooltip } from '@codemirror/view';
-import jsdoc from '../../doc.json';
+import jsdoc from '@strudel/docs/out/doc.json';
 import { Autocomplete, getSynonymDoc } from './autocomplete.mjs';
 
 const getDocLabel = (doc) => doc.name || doc.longname;
