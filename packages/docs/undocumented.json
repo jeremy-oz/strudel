@@ -1,19 +1,18 @@
 {
-  "/doc.json": [
-    "acorn parse error: SyntaxError: undefined"
-  ],
   "/packages/codemirror/html.mjs": [
     "html",
     "h"
   ],
   "/packages/codemirror/autocomplete.mjs": [
     "Autocomplete",
+    "bankCompletions",
+    "getSynonymDoc",
     "strudelAutocomplete",
     "isAutoCompletionEnabled"
   ],
-  "/packages/codemirror/tooltip.mjs": [
-    "strudelTooltip",
-    "isTooltipEnabled"
+  "/packages/codemirror/basicSetup.mjs": [
+    "basicSetup",
+    "minimalSetup"
   ],
   "/packages/codemirror/flash.mjs": [
     "setFlash",
@@ -32,7 +31,15 @@
   "/packages/codemirror/keybindings.mjs": [
     "keybindings"
   ],
-  "/packages/codemirror/themes/strudel-theme.mjs": [],
+  "/packages/codemirror/slider.mjs": [
+    "acorn parse error: SyntaxError: undefined"
+  ],
+  "/packages/codemirror/themes/theme-helper.mjs": [
+    "createTheme"
+  ],
+  "/packages/codemirror/themes/strudel-theme.mjs": [
+    "settings"
+  ],
   "/packages/codemirror/themes/bluescreen.mjs": [
     "settings"
   ],
@@ -48,7 +55,103 @@
   "/packages/codemirror/themes/algoboy.mjs": [
     "settings"
   ],
-  "/packages/codemirror/themes/terminal.mjs": [
+  "/packages/codemirror/themes/CutiePi.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/sonic-pink.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/red-text.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/green-text.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/archBtw.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/fruitDaw.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/bluescreenlight.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/androidstudio.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/atomone.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/aura.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/darcula.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/dracula.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/duotoneDark.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/eclipse.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/githubDark.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/githubLight.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/gruvboxDark.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/gruvboxLight.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/materialDark.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/materialLight.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/nord.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/monokai.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/solarizedDark.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/solarizedLight.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/sublime.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/tokyoNight.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/tokioNightStorm.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/tokyoNightDay.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/vscodeDark.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/vscodeLight.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/xcodeLight.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/bbedit.mjs": [
+    "settings"
+  ],
+  "/packages/codemirror/themes/noctisLilac.mjs": [
     "settings"
   ],
   "/packages/codemirror/themes.mjs": [
@@ -60,8 +163,9 @@
     "initTheme",
     "activateTheme"
   ],
-  "/packages/codemirror/slider.mjs": [
-    "acorn parse error: SyntaxError: undefined"
+  "/packages/codemirror/tooltip.mjs": [
+    "strudelTooltip",
+    "isTooltipEnabled"
   ],
   "/packages/codemirror/widget.mjs": [
     "addWidget",
@@ -72,38 +176,26 @@
     "registerWidget"
   ],
   "/packages/codemirror/codemirror.mjs": [
-    "defaultSettings",
-    "codemirrorSettings",
-    "initEditor",
-    "StrudelMirror"
+    "acorn parse error: SyntaxError: undefined"
   ],
   "/packages/codemirror/index.mjs": [],
-  "/packages/core/fraction.mjs": [
-    "gcd",
-    "lcm"
-  ],
-  "/packages/core/timespan.mjs": [
-    "TimeSpan"
-  ],
-  "/packages/core/hap.mjs": [
-    "Hap"
-  ],
-  "/packages/core/state.mjs": [
-    "State"
-  ],
   "/packages/core/logger.mjs": [
     "logKey",
+    "errorLogger",
     "logger"
   ],
   "/packages/core/util.mjs": [
     "isNoteWithOctave",
     "isNote",
     "tokenizeNote",
+    "getAccidentalsOffset",
     "noteToMidi",
     "midiToFreq",
     "freqToMidi",
     "valueToMidi",
+    "getEventOffsetMs",
     "_mod",
+    "averageArray",
     "nanFallback",
     "getSoundIndex",
     "getPlayableNoteValue",
@@ -122,13 +214,37 @@
     "fractionalArgs",
     "splitAt",
     "zipWith",
+    "pairs",
     "clamp",
     "sol2note",
+    "uniq",
+    "uniqsort",
+    "uniqsortr",
     "unicodeToBase64",
     "base64ToUnicode",
     "code2hash",
     "hash2code",
-    "objectMap"
+    "objectMap",
+    "cycleToSeconds",
+    "ClockCollator",
+    "getPerformanceTimeSeconds",
+    "keyAlias",
+    "getCurrentKeyboardState",
+    "stringifyValues"
+  ],
+  "/packages/core/fraction.mjs": [
+    "gcd",
+    "lcm",
+    "isFraction"
+  ],
+  "/packages/core/timespan.mjs": [
+    "TimeSpan"
+  ],
+  "/packages/core/hap.mjs": [
+    "Hap"
+  ],
+  "/packages/core/state.mjs": [
+    "State"
   ],
   "/packages/core/value.mjs": [
     "unionWithObj",
@@ -138,72 +254,27 @@
   ],
   "/packages/core/drawLine.mjs": [],
   "/packages/core/pattern.mjs": [
-    "setStringParser",
-    "polyrhythm",
-    "pr",
-    "pm",
-    "nothing",
-    "isPattern",
-    "reify",
-    "stackLeft",
-    "stackRight",
-    "stackCentre",
-    "stackBy",
-    "fastcat",
-    "_polymeterListSteps",
-    "set",
-    "keep",
-    "keepif",
-    "mod",
-    "pow",
-    "band",
-    "bor",
-    "bxor",
-    "blshift",
-    "brshift",
-    "lt",
-    "gt",
-    "lte",
-    "gte",
-    "eq",
-    "eqt",
-    "ne",
-    "net",
-    "and",
-    "or",
-    "func",
-    "compressSpan",
-    "compressspan",
-    "fastgap",
-    "focusSpan",
-    "focusspan",
-    "density",
-    "sparsity",
-    "zoomArc",
-    "zoomarc",
-    "inv",
-    "juxby",
-    "echowith",
-    "stutWith",
-    "stutwith",
-    "iterback",
-    "slowchunk",
-    "slowChunk",
-    "chunkback",
-    "fastchunk",
-    "bypass",
-    "hsla",
-    "hsl",
-    "loopat",
-    "loopatcps"
+    "acorn parse error: SyntaxError: undefined"
   ],
   "/packages/core/controls.mjs": [
     "createParam",
+    "isControlName",
+    "registerControl",
     "sound",
+    "wavetablePosition",
+    "wtatt",
+    "wtdec",
+    "wtsus",
+    "wtrel",
+    "wavetableWarp",
+    "warpatt",
+    "warpdec",
+    "warpsus",
+    "warprel",
+    "wavetableWarpMode",
+    "wavetablePhaseRand",
     "src",
     "att",
-    "fmi",
-    "fmrelease",
     "fmvelocity",
     "analyze",
     "fft",
@@ -211,20 +282,20 @@
     "sus",
     "rel",
     "hold",
-    "bandf",
     "bp",
     "bandq",
     "loopb",
     "loope",
+    "duck",
+    "bbexpr",
+    "bbst",
     "ch",
     "phaserrate",
-    "phasr",
     "ph",
     "phs",
     "phc",
     "phd",
     "phasdp",
-    "cutoff",
     "ctf",
     "lp",
     "lpe",
@@ -242,26 +313,24 @@
     "lpr",
     "hpr",
     "bpr",
-    "fanchor",
+    "hpdepthfreq",
     "vibrato",
     "v",
     "vmod",
-    "hcutoff",
     "hp",
     "hresonance",
     "resonance",
     "delayfb",
     "dfb",
+    "delaytime",
     "delayt",
     "dt",
-    "lock",
     "det",
     "fadeTime",
     "fadeOutTime",
     "fadeInTime",
     "patt",
     "pdec",
-    "psustain",
     "psus",
     "prel",
     "gate",
@@ -274,6 +343,7 @@
     "stepsPerOctave",
     "octaveR",
     "nudge",
+    "oct",
     "overgain",
     "overshape",
     "panspan",
@@ -284,13 +354,7 @@
     "slide",
     "semitone",
     "voice",
-    "chord",
-    "dictionary",
     "dict",
-    "anchor",
-    "offset",
-    "octaves",
-    "mode",
     "rlp",
     "rdim",
     "rfade",
@@ -304,13 +368,8 @@
     "compressorAttack",
     "compressorRelease",
     "waveloss",
-    "density",
     "expression",
     "sustainpedal",
-    "tremolodepth",
-    "tremdp",
-    "tremolorate",
-    "tremr",
     "fshift",
     "fshiftnote",
     "fshiftphase",
@@ -329,27 +388,16 @@
     "real",
     "imag",
     "enhance",
-    "partials",
     "comb",
     "smear",
     "scram",
     "binshift",
     "hbrick",
     "lbrick",
-    "midichan",
-    "control",
-    "ccn",
-    "ccv",
-    "polyTouch",
-    "midibend",
-    "miditouch",
-    "ctlNum",
     "frameRate",
     "frames",
     "hours",
-    "midicmd",
     "minutes",
-    "progNum",
     "seconds",
     "songPtr",
     "uid",
@@ -368,44 +416,51 @@
     "zmod",
     "zcrush",
     "zdelay",
-    "tremolo",
     "zzfx",
     "colour",
     "createParams",
     "ad",
     "ds",
-    "ar"
+    "ar",
+    "midimap",
+    "ctlNum",
+    "polyTouch",
+    "getControlName"
   ],
   "/packages/core/euclid.mjs": [
+    "bjorklund",
     "bjork",
-    "euclidrot"
+    "euclidrot",
+    "eish"
   ],
   "/packages/core/zyklus.mjs": [],
   "/packages/core/signal.mjs": [
     "steady",
     "signal",
-    "isaw",
-    "isaw2",
-    "saw2",
-    "sine2",
-    "cosine2",
-    "square2",
-    "tri2",
-    "time",
+    "mouseY",
+    "mouseX",
+    "randrun",
     "_brandBy",
     "_irand",
-    "pickSqueeze",
-    "pickmodSqueeze",
     "__chooseWith",
+    "chooseIn",
+    "chooseOut",
     "randcat",
     "wrandcat",
     "perlinWith",
-    "degradeByWith"
+    "berlinWith",
+    "degradeByWith",
+    "_keyDown"
+  ],
+  "/packages/core/pick.mjs": [
+    "pickSqueeze",
+    "pickmodSqueeze"
   ],
   "/packages/core/speak.mjs": [
     "speak"
   ],
   "/packages/core/evaluate.mjs": [
+    "strudelScope",
     "evalScope",
     "evaluate"
   ],
@@ -440,13 +495,18 @@
     "isTauri"
   ],
   "/packages/desktopbridge/midibridge.mjs": [],
-  "/packages/desktopbridge/oscbridge.mjs": [],
+  "/packages/desktopbridge/oscbridge.mjs": [
+    "oscTriggerTauri"
+  ],
   "/packages/desktopbridge/index.mjs": [],
   "/packages/draw/draw.mjs": [
     "getDrawContext",
     "cleanupDraw",
     "Framer",
-    "Drawer"
+    "Drawer",
+    "getComputedPropertyValue",
+    "getTheme",
+    "setTheme"
   ],
   "/packages/draw/animate.mjs": [
     "x",
@@ -467,16 +527,74 @@
     "convertHexToNumber"
   ],
   "/packages/draw/pianoroll.mjs": [
+    "__pianoroll",
     "getDrawOptions",
     "getPunchcardPainter",
     "drawPianoroll"
   ],
   "/packages/draw/spiral.mjs": [],
+  "/packages/draw/pitchwheel.mjs": [],
   "/packages/draw/index.mjs": [],
+  "/packages/superdough/audioContext.mjs": [
+    "setDefaultAudioContext",
+    "getAudioContext",
+    "getAudioContextCurrentTime"
+  ],
+  "/packages/superdough/logger.mjs": [
+    "errorLogger",
+    "logger",
+    "setLogger"
+  ],
+  "/packages/superdough/util.mjs": [
+    "tokenizeNote",
+    "getAccidentalsOffset",
+    "noteToMidi",
+    "midiToFreq",
+    "clamp",
+    "freqToMidi",
+    "valueToMidi",
+    "nanFallback",
+    "_mod",
+    "getSoundIndex",
+    "cycleToSeconds",
+    "secondsToCycle",
+    "getCommonSampleInfo",
+    "getBaseURL"
+  ],
+  "/packages/superdough/noise.mjs": [
+    "getNoiseBuffer",
+    "getNoiseOscillator",
+    "getNoiseMix"
+  ],
+  "/packages/superdough/helpers.mjs": [
+    "noises",
+    "gainNode",
+    "effectSend",
+    "getWorklet",
+    "getParamADSR",
+    "getLfo",
+    "getCompressor",
+    "getADSRValues",
+    "getParamLfo",
+    "applyParameterModulators",
+    "createFilter",
+    "drywet",
+    "getPitchEnvelope",
+    "getVibratoOscillator",
+    "scheduleAtTime",
+    "webAudioTimeout",
+    "applyFM",
+    "distortionAlgorithms",
+    "getDistortionAlgorithm",
+    "getDistortion",
+    "getFrequencyFromValue",
+    "destroyAudioWorkletNode"
+  ],
   "/packages/midi/midi.mjs": [
     "WebMidi",
     "enableWebMidi",
-    "midin"
+    "midicontrolMap",
+    "midisoundMap"
   ],
   "/packages/midi/index.mjs": [],
   "/packages/mini/krill-parser.js": [],
@@ -502,6 +620,7 @@
   "/packages/repl/index.mjs": [],
   "/packages/soundfonts/gm.mjs": [],
   "/packages/soundfonts/fontloader.mjs": [
+    "setSoundfontUrl",
     "getFontBufferSource",
     "getFontPitch",
     "registerSoundfonts"
@@ -521,56 +640,46 @@
   "/packages/superdough/vowel.mjs": [
     "vowelFormant"
   ],
-  "/packages/superdough/logger.mjs": [
-    "logger",
-    "setLogger"
-  ],
-  "/packages/superdough/util.mjs": [
-    "tokenizeNote",
-    "noteToMidi",
-    "midiToFreq",
-    "clamp",
-    "freqToMidi",
-    "valueToMidi",
-    "nanFallback",
-    "_mod",
-    "getSoundIndex"
-  ],
-  "/packages/superdough/helpers.mjs": [
-    "gainNode",
-    "getParamADSR",
-    "getCompressor",
-    "getADSRValues",
-    "createFilter",
-    "drywet",
-    "getPitchEnvelope",
-    "getVibratoOscillator",
-    "webAudioTimeout",
-    "applyFM"
-  ],
   "/packages/superdough/sampler.mjs": [
     "getCachedBuffer",
+    "getSampleInfo",
+    "getSampleBuffer",
     "getSampleBufferSource",
     "loadBuffer",
     "reverseBuffer",
     "getLoadedBuffer",
     "processSampleMap",
     "registerSamplesPrefix",
-    "onTriggerSample"
+    "fetchSampleMap",
+    "onTriggerSample",
+    "registerSampleSource"
+  ],
+  "/packages/superdough/superdoughoutput.mjs": [
+    "acorn parse error: SyntaxError: undefined"
   ],
   "/packages/superdough/superdough.mjs": [
+    "DEFAULT_MAX_POLYPHONY",
+    "setMaxPolyphony",
+    "setMultiChannelOrbits",
     "soundMap",
     "registerSound",
+    "applyGainCurve",
+    "setGainCurve",
     "getSound",
+    "getAudioDevices",
+    "setDefault",
+    "resetDefaults",
+    "setDefaultValue",
+    "getDefaultValue",
+    "setDefaultValues",
+    "resetDefaultValues",
+    "setVersionDefaults",
     "resetLoadedSounds",
-    "setDefaultAudioContext",
-    "getAudioContext",
-    "getWorklet",
+    "registerWorklet",
     "initAudio",
     "initAudioOnFirstClick",
-    "initializeAudioOutput",
+    "getSuperdoughAudioController",
     "connectToDestination",
-    "panic",
     "analysers",
     "analysersData",
     "getAnalyserById",
@@ -578,10 +687,6 @@
     "resetGlobalEffects",
     "superdough",
     "superdoughTrigger"
-  ],
-  "/packages/superdough/noise.mjs": [
-    "getNoiseOscillator",
-    "getNoiseMix"
   ],
   "/packages/superdough/synth.mjs": [
     "registerSynthSounds",
@@ -599,6 +704,11 @@
     "dspWorklet",
     "dough",
     "doughTrigger"
+  ],
+  "/packages/superdough/wavetable.mjs": [
+    "Warpmode",
+    "registerWaveTable",
+    "onTriggerSynth"
   ],
   "/packages/superdough/index.mjs": [],
   "/packages/tonal/tonleiter.mjs": [
@@ -622,7 +732,11 @@
     "Step",
     "Note"
   ],
-  "/packages/tonal/tonal.mjs": [],
+  "/packages/tonal/tonal.mjs": [
+    "trans",
+    "scaleTrans",
+    "strans"
+  ],
   "/packages/tonal/ireal.mjs": [
     "simple",
     "complex"
@@ -640,11 +754,16 @@
   ],
   "/packages/transpiler/transpiler.mjs": [
     "registerWidgetType",
+    "registerLanguage",
     "transpiler",
     "getWidgetID"
   ],
   "/packages/transpiler/index.mjs": [
     "evaluate"
+  ],
+  "/packages/webaudio/supradough.mjs": [
+    "fetchSampleMap",
+    "doughsamples"
   ],
   "/packages/webaudio/webaudio.mjs": [
     "webaudioOutput",
@@ -654,6 +773,7 @@
     "drawTimeScope",
     "drawFrequencyScope"
   ],
+  "/packages/webaudio/spectrum.mjs": [],
   "/packages/webaudio/index.mjs": [],
   "/packages/xen/xen.mjs": [
     "edo",
