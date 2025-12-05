@@ -99,7 +99,7 @@ export function registerSynthSounds() {
       let f = getFrequencyFromValue(value);
       plaits.note = freqToMidi(f);
 
-      const { algo = 0, harm = 0, morph = 0, timbre = 0, pfade = 0.5, pfm = 0, plpg } = value;
+      const { algo = 0, harm = 0, morph = 0, timbre = 0, pfade = 0.5, pfm = 0, plpg, pmod } = value;
 
       plaits.engine = algo;
       plaits.harmonics = harm;
@@ -112,6 +112,11 @@ export function registerSynthSounds() {
         plaits.decay = plpg;
         plaits.modTriggerPatched = true;
         plaits.modTrigger = 1;
+      }
+
+      if (pmod !== undefined) {
+        plaits.modLevelPatched = true;
+        plaits.modLevel = pmod;
       }
 
       plaits.modulator.onended = () => {
@@ -138,7 +143,6 @@ export function registerSynthSounds() {
       return {
         node,
         stop: (endTime) => {
-          plaits.modulator.stop(endTime);
           g.disconnect();
           plaits.dispose?.();
           plaits.stop?.();

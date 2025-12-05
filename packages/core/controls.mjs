@@ -2851,7 +2851,14 @@ export const { pfm } = registerControl('pfm');
 /**
  * Plaits low-pass gate decay
  * @name plpg
- * @param {number | Pattern} pfade value (0-1)
+ * @param {number | Pattern} plpg decay value (0-1)
  * @example d1: note("[0 3 5 7 [12 |12 15 19]]*1".add(48)).plpg(0.5).s("plaits").harm(0.4)
  */
 export const { plpg } = registerControl('plpg');
+
+/**
+ * Plaits internal mod enveloppe
+ * @name pmod
+ * @param {number | Pattern} pmod smooth enveloppe value (0-1)
+ */
+export const { pmod } = registerControl('pmod');
