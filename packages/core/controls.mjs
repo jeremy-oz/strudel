@@ -2788,3 +2788,61 @@ export const scrub = register(
   },
   false,
 );
+
+/**
+ * Plaits synthesis algorithm
+ * @name algo
+ * @param {number | Pattern}  algo algorithm number
+ * 0 - "Virtual analog",
+ * 1 - "Waveshaping",
+ * 2 - "Fm",
+ * 3 - "Grain",
+ * 4 - "Additive",
+ * 5 - "Wavetable",
+ * 6 - "Chord",
+ * 7 - "Speech",
+ * 8 - "Swarm",
+ * 9 - "Noise",
+ * 10 - "Particle",
+ * 11 - "String",
+ * 12 - "Modal",
+ * 13 - "Bass drum",
+ * 14 - "Snare drum",
+ * 15 - "Hi hat",
+ */
+export const { algo } = registerControl('algo');
+
+/**
+ * Plaits harmonics control (algorithm dependant)
+ * @name harm
+ * @param {number | Pattern} harm value (0-1)
+ */
+export const { harm } = registerControl('harm');
+
+/**
+ * Plaits morph control (algorithm dependant)
+ * @name morph
+ * @param {number | Pattern} morph value (0-1)
+ */
+export const { morph } = registerControl('morph');
+
+/**
+ * Plaits timbre control (algorithm dependant)
+ * @name timbre
+ * @param {number | Pattern} timbre value (0-1)
+ */
+export const { timbre } = registerControl('timbre');
+
+/**
+ * Plaits fade between voices control
+ * @name pfade
+ * @param {number | Pattern} pfade value (0-1)
+ */
+export const { pfade } = registerControl('pfade');
+
+/**
+ * Plaits internal fm control
+ * @name pfm
+ * @param {number | Pattern} pfade value (0-1)
+ */
+export const { pfm } = registerControl('pfm');

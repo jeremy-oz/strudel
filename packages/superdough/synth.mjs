@@ -17,6 +17,8 @@ import {
 } from './helpers.mjs';
 import { logger } from './logger.mjs';
 import { getNoiseMix, getNoiseOscillator } from './noise.mjs';
+import { woscillators } from './plaits.mjs';
+await woscillators.wosc.loadOscillator(getAudioContext());
 
 const waveforms = ['triangle', 'square', 'sawtooth', 'sine', 'user'];
 const waveformAliases = [
@@ -77,6 +79,79 @@ export function registerSynthSounds() {
       { type: 'synth', prebake: true },
     );
   });
+
+  registerSound(
+    'plaits',
+    async (t, value, onended) => {
+      const [attack, decay, sustain, release] = getADSRValues(
+        [value.attack, value.decay, value.sustain, value.release],
+        'linear',
+        [0.001, 0.05, 0.6, 0.01],
+      );
+
+      // turn down
+      const g = gainNode(0.3);
+
+      const audioCtx = getAudioContext();
+      const plaits = woscillators.wosc.createOscillator(audioCtx);
+      plaits.volume = 1;
+      plaits.note = value.note;
+
+      const {
+        algo = 0,
+        harm = 0,
+        morph = 0,
+        timbre = 0,
+        pfade = 0.5,
+        pfm = 0,
+        // trig,
+        // decay = 0.5,
+        // mod,
+      } = value;
+
+      plaits.engine = algo;
+      plaits.harmonics = harm;
+      plaits.morph = morph;
+      plaits.timbre = timbre;
+      plaits.fade = pfade;
+      plaits.frequencyModulationAmount = pfm;
+
+      plaits.modulator.onended = () => {
+        g.disconnect();
+        plaits.dispose?.();
+        plaits.stop?.();
+        plaits.disconnect?.();
+        onended();
+      };
+
+      const { duration } = value;
+
+      const envGain = gainNode(1);
+      plaits.connect(g);
+      g.connect(envGain);
+      let node = envGain;
+
+      plaits.start();
+
+      const holdEnd = t + duration;
+      getParamADSR(node.gain, attack, decay, sustain, release, 0, 1, t, holdEnd, 'linear');
+      const envEnd = holdEnd + release + 0.01;
+      // triggerRelease?.(envEnd);
+      plaits.modulator.stop(envEnd);
+      return {
+        node,
+        stop: (endTime) => {
+          stop(endTime);
+          g.disconnect();
+          plaits.dispose?.();
+          plaits.stop?.();
+          plaits.disconnect?.();
+          onended();
+        },
+      };
+    },
+    { type: 'synth', prebake: true },
+  );
 
   registerSound(
     'sbd',
