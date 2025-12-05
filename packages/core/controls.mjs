@@ -2816,6 +2816,7 @@ export const { algo } = registerControl('algo');
  * Plaits harmonics control (algorithm dependant)
  * @name harm
  * @param {number | Pattern} harm value (0-1)
+ * @example d1: note("[0 3 5 7 [12 |12 15 19]]*1".add(48)).s("plaits").harm(0.4)
  */
 export const { harm } = registerControl('harm');
 
@@ -2834,7 +2835,7 @@ export const { morph } = registerControl('morph');
 export const { timbre } = registerControl('timbre');
 
 /**
- * Plaits fade between voices control
+ * Plaits - cross-fade between its 2 outputs
  * @name pfade
  * @param {number | Pattern} pfade value (0-1)
  */
@@ -2846,3 +2847,11 @@ export const { pfade } = registerControl('pfade');
  * @param {number | Pattern} pfade value (0-1)
  */
 export const { pfm } = registerControl('pfm');
+
+/**
+ * Plaits low-pass gate decay
+ * @name plpg
+ * @param {number | Pattern} pfade value (0-1)
+ * @example d1: note("[0 3 5 7 [12 |12 15 19]]*1".add(48)).plpg(0.5).s("plaits").harm(0.4)
+ */
+export const { plpg } = registerControl('plpg');

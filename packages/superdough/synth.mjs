@@ -1,4 +1,4 @@
-import { clamp } from './util.mjs';
+import { clamp, freqToMidi } from './util.mjs';
 import { registerSound, soundMap } from './superdough.mjs';
 import { getAudioContext } from './audioContext.mjs';
 import {
@@ -93,21 +93,13 @@ export function registerSynthSounds() {
       const g = gainNode(0.3);
 
       const audioCtx = getAudioContext();
-      const plaits = woscillators.wosc.createOscillator(audioCtx);
+      const plaits = woscillators.wosc.createOscillator(audioCtx, Math.random() * Number.MAX_VALUE);
       plaits.volume = 1;
-      plaits.note = value.note;
 
-      const {
-        algo = 0,
-        harm = 0,
-        morph = 0,
-        timbre = 0,
-        pfade = 0.5,
-        pfm = 0,
-        // trig,
-        // decay = 0.5,
-        // mod,
-      } = value;
+      let f = getFrequencyFromValue(value);
+      plaits.note = freqToMidi(f);
+
+      const { algo = 0, harm = 0, morph = 0, timbre = 0, pfade = 0.5, pfm = 0, plpg } = value;
 
       plaits.engine = algo;
       plaits.harmonics = harm;
@@ -116,22 +108,27 @@ export function registerSynthSounds() {
       plaits.fade = pfade;
       plaits.frequencyModulationAmount = pfm;
 
+      if (plpg !== undefined) {
+        plaits.decay = plpg;
+        plaits.modTriggerPatched = true;
+        plaits.modTrigger = 1;
+      }
+
       plaits.modulator.onended = () => {
         g.disconnect();
         plaits.dispose?.();
         plaits.stop?.();
         plaits.disconnect?.();
-        onended();
       };
 
       const { duration } = value;
+
+      plaits.start();
 
       const envGain = gainNode(1);
       plaits.connect(g);
       g.connect(envGain);
       let node = envGain;
-
-      plaits.start();
 
       const holdEnd = t + duration;
       getParamADSR(node.gain, attack, decay, sustain, release, 0, 1, t, holdEnd, 'linear');
@@ -141,7 +138,7 @@ export function registerSynthSounds() {
       return {
         node,
         stop: (endTime) => {
-          stop(endTime);
+          plaits.modulator.stop(endTime);
           g.disconnect();
           plaits.dispose?.();
           plaits.stop?.();
