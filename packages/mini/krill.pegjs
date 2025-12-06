@@ -58,8 +58,12 @@ start = statement
 
 // ----- Numbers -----
 
-number "number"
+number_ "number"
   = minus? int frac? exp? { return parseFloat(text()); }
+
+number 
+  = n:number_ divs:("%" x:number_ { return x; })* 
+    { return divs.reduce((acc, div) => acc / div, n); }
 
 decimal_point
   = "."
