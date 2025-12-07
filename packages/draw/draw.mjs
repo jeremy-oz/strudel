@@ -5,6 +5,7 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import { Pattern, getTime, State, TimeSpan } from '@strudel/core';
+import { getAudioContext } from '@strudel/webaudio';
 
 export const getDrawContext = (id = 'test-canvas', options) => {
   let { contextType = '2d', pixelated = false, pixelRatio = window.devicePixelRatio } = options || {};
@@ -154,15 +155,17 @@ export class Drawer {
           this.lastFrame = phase;
           return;
         }
+        // compensate for output latency, which may be significant on e.g. Bluetooth outputs
+        const latency = (getAudioContext().outputLatency ?? 0) * this.scheduler.cps;
         // query haps from last frame till now. take last 100ms max
-        const haps = this.scheduler.pattern.queryArc(Math.max(this.lastFrame, phase - 1 / 10), phase);
+        const haps = this.scheduler.pattern.queryArc(Math.max(this.lastFrame, phase - 1 / 10) - latency, phase - latency);
         this.lastFrame = phase;
         this.visibleHaps = (this.visibleHaps || [])
           // filter out haps that are too far in the past (think left edge of screen for pianoroll)
-          .filter((h) => h.whole && h.endClipped >= phase - lookbehind - lookahead)
+          .filter((h) => h.whole && h.endClipped >= phase - latency - lookbehind - lookahead)
           // add new haps with onset (think right edge bars scrolling in)
           .concat(haps.filter((h) => h.hasOnset()));
-        const time = phase - lookahead;
+        const time = phase - lookahead - latency;
         onDraw(this.visibleHaps, time, this, this.painters);
       },
       (err) => {
