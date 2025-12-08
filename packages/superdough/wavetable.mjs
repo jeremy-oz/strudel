@@ -312,10 +312,10 @@ export async function onTriggerSynth(t, value, onended, tables, cps, frameLen) {
   const handle = { node, source };
   onceEnded(source, () => {
     releaseAudioNode(source);
-    vibratoOscillator?.stop();
+    releaseAudioNode(vibratoOscillator);
     fm?.stop();
-    wtPosModulators?.disconnect();
-    wtWarpModulators?.disconnect();
+    releaseAudioNode(wtPosModulators);
+    releaseAudioNode(wtWarpModulators);
     onended();
   });
   source.start(t);
