@@ -10,7 +10,7 @@ export let ManagedAudioWorkletProcessor = null;
 const MAX_POOL_SIZE = 64;
 const GRACE_SECONDS_POOLED = 0.5;
 
-if (typeof AudioWorkletGlobalScope === 'undefined') {
+if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !== 'undefined') {
   ManagedAudioWorkletNode = class ManagedAudioWorkletNode extends AudioWorkletNode {
     static isManaged(processorName) {
       return (
