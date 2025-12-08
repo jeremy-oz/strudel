@@ -12,6 +12,7 @@ import {
   getVibratoOscillator,
   getWorklet,
   noises,
+  onceEnded,
   releaseAudioNode,
   webAudioTimeout,
 } from './helpers.mjs';
@@ -169,8 +170,6 @@ export function registerSynthSounds() {
         'supersaw-oscillator',
         {
           frequency,
-          begin,
-          end,
           freqspread: detune,
           voices,
           panspread,
@@ -189,23 +188,18 @@ export function registerSynthSounds() {
 
       getParamADSR(envGain.gain, attack, decay, sustain, release, 0, 0.3 * gainAdjustment, begin, holdend, 'linear');
 
-      let timeoutNode = webAudioTimeout(
-        ac,
-        () => {
-          releaseAudioNode(o);
-          onended();
-          fm?.stop();
-          vibratoOscillator?.stop();
-        },
-        begin,
-        end,
-      );
+      onceEnded(o, () => {
+        releaseAudioNode(o);
+        fm?.stop();
+        releaseAudioNode(vibratoOscillator);
+        onended();
+      });
+      o.start(begin);
+      o.stop(end);
 
       return {
         node: envGain,
-        stop: (time) => {
-          timeoutNode.stop(time);
-        },
+        stop: o.stop,
       };
     },
     { prebake: true, type: 'synth' },
