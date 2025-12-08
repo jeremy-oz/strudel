@@ -2,7 +2,7 @@ import { getAudioContext } from './audioContext.mjs';
 import { logger } from './logger.mjs';
 import { getNoiseBuffer } from './noise.mjs';
 import { clamp, nanFallback, midiToFreq, noteToMidi } from './util.mjs';
-
+import { ManagedAudioWorkletNode } from './worklets-managed.mjs';
 export const noises = ['pink', 'white', 'brown', 'crackle'];
 
 export function gainNode(value) {
@@ -26,13 +26,19 @@ const getSlope = (y1, y2, x1, x2) => {
   return (y2 - y1) / (x2 - x1);
 };
 
-export function getWorklet(ac, processor, params, config) {
-  const node = new AudioWorkletNode(ac, processor, config);
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined) {
-      node.parameters.get(key).value = value;
-    }
-  });
+export function getWorklet(ac, processor, params, constructorOptions, reInitOptions = {}) {
+  if (!ManagedAudioWorkletNode.isManaged(processor)) {
+    // backwards compat until all worklets are managed
+    const node = new AudioWorkletNode(ac, processor, constructorOptions);
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined) {
+        node.parameters.get(key).value = value;
+      }
+    });
+    return node;
+  }
+
+  const node = ManagedAudioWorkletNode.getWorklet(ac, processor, params, constructorOptions, reInitOptions);
   return node;
 }
 
@@ -551,8 +557,9 @@ export const getDistortionAlgorithm = (algo) => {
   return distortionAlgorithms[name];
 };
 
-export const getDistortion = (distort, postgain, algorithm) => {
-  return getWorklet(getAudioContext(), 'distort-processor', { distort, postgain }, { processorOptions: { algorithm } });
+export const getDistortion = (fullParams) => {
+  const { algorithm, ...params } = fullParams;
+  return getWorklet(getAudioContext(), 'distort-processor', params, {}, { algorithm });
 };
 
 export const getFrequencyFromValue = (value, defaultNote = 36) => {
@@ -611,11 +618,9 @@ export const releaseAudioNode = (node) => {
     }
   }
 
-  // https://www.w3.org/TR/webaudio-1.1/#AudioNode-actively-processing
-  // An AudioWorkletNode is actively processing when its AudioWorkletProcessor's [[callable process]]
-  // returns true and either its active source flag is true or
-  // any AudioNode connected to one of its inputs is actively processing.
-  if (node instanceof AudioWorkletNode) {
+  if (node instanceof ManagedAudioWorkletNode) {
+    node.release();
+  } else if (node instanceof AudioWorkletNode) {
     // while `end` is not native to the web audio API, it is common practice in superdough
     // to use that param in the worklets to trigger returning false from the processor
     node.parameters.get('end')?.setValueAtTime(0, 0);
