@@ -228,6 +228,7 @@ export class StrudelMirror {
       onStop: () => this.stop(),
       mondo: replOptions.mondo,
     });
+    window.__activeStrudelMirror = this;
     const cmEditor = this.root.querySelector('.cm-editor');
     if (cmEditor) {
       this.root.style.display = 'block';
