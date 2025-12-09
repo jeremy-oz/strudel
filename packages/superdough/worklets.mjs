@@ -115,7 +115,7 @@ const waveShapeNames = Object.keys(waveshapes);
 class LFOProcessor extends ManagedAudioWorkletProcessor {
   static get parameterDescriptors() {
     return [
-      ...(super.parameterDescriptors ?? []), 
+      ...(super.parameterDescriptors ?? []),
       { name: 'time', defaultValue: 0 },
       { name: 'frequency', defaultValue: 0.5 },
       { name: 'skew', defaultValue: 0.5 },
