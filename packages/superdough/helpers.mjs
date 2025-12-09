@@ -215,9 +215,10 @@ export function createFilter(context, start, end, params, cps, cycle) {
     sync,
   } = params;
 
+  console.log(model)
   let frequencyParam, filter;
   if (model === 'ladder') {
-    filter = getWorklet(context, 'ladder-processor', { frequency, q, drive });
+    filter = getWorklet(context, 'ladder-processor', { frequency, q, drive, begin: start, end });
     frequencyParam = filter.parameters.get('frequency');
   } else {
     filter = context.createBiquadFilter();
