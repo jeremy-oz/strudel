@@ -16,9 +16,11 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
       return (
         [
           'coarse-processor',
+          'crush-processor',
           'distort-processor',
           'ladder-processor',
           'lfo-processor',
+          'shape-processor',
           'supersaw-oscillator',
           'wavetable-oscillator-processor',
         ].indexOf(processorName) !== -1
@@ -31,9 +33,11 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
       return (
         [
           'coarse-processor',
+          'crush-processor',
           'distort-processor',
           'ladder-processor',
           'lfo-processor',
+          'shape-processor',
           'supersaw-oscillator',
           'wavetable-oscillator-processor',
         ].indexOf(processorName) !== -1

@@ -199,25 +199,14 @@ class CoarseProcessor extends ManagedAudioWorkletProcessor {
 }
 registerProcessor('coarse-processor', CoarseProcessor);
 
-class CrushProcessor extends AudioWorkletProcessor {
+class CrushProcessor extends ManagedAudioWorkletProcessor {
   static get parameterDescriptors() {
-    return [{ name: 'crush', defaultValue: 0 }];
+    return [...(super.parameterDescriptors ?? []), { name: 'crush', defaultValue: 0 }];
   }
 
-  constructor() {
-    super();
-    this.started = false;
-  }
-
-  process(inputs, outputs, parameters) {
+  processActive(inputs, outputs, parameters) {
     const input = inputs[0];
     const output = outputs[0];
-
-    const hasInput = !(input[0] === undefined);
-    if (this.started && !hasInput) {
-      return false;
-    }
-    this.started = hasInput;
 
     let crush = parameters.crush[0] ?? 8;
     crush = Math.max(1, crush);
@@ -233,28 +222,18 @@ class CrushProcessor extends AudioWorkletProcessor {
 }
 registerProcessor('crush-processor', CrushProcessor);
 
-class ShapeProcessor extends AudioWorkletProcessor {
+class ShapeProcessor extends ManagedAudioWorkletProcessor {
   static get parameterDescriptors() {
     return [
+      ...(super.parameterDescriptors ?? []),
       { name: 'shape', defaultValue: 0 },
       { name: 'postgain', defaultValue: 1 },
     ];
   }
 
-  constructor() {
-    super();
-    this.started = false;
-  }
-
-  process(inputs, outputs, parameters) {
+  processActive(inputs, outputs, parameters) {
     const input = inputs[0];
     const output = outputs[0];
-
-    const hasInput = !(input[0] === undefined);
-    if (this.started && !hasInput) {
-      return false;
-    }
-    this.started = hasInput;
 
     let shape = parameters.shape[0];
     shape = shape < 1 ? shape : 1.0 - 4e-10;
