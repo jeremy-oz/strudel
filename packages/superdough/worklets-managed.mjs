@@ -7,7 +7,6 @@ This program is free software: you can redistribute it and/or modify it under th
 export let ManagedAudioWorkletNode = null;
 export let ManagedAudioWorkletProcessor = null;
 
-const MAX_POOL_SIZE = 64;
 const GRACE_SECONDS_POOLED = 0.5;
 
 if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !== 'undefined') {
@@ -60,7 +59,7 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
       if (ManagedAudioWorkletNode.isPooled(processor)) {
         let pool = ManagedAudioWorkletNode.pool.get(processor);
         if (pool == null) {
-          pool = { items: [], poolHit: 0, poolMiss: 0, poolFull: 0, poolMax: 0 };
+          pool = { items: [], poolHit: 0, poolMiss: 0, poolMax: 0 };
           ManagedAudioWorkletNode.pool.set(processor, pool);
         }
         const items = pool.items;
@@ -152,11 +151,7 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
       if (ManagedAudioWorkletNode.isPooled(this.processor)) {
         const pool = ManagedAudioWorkletNode.pool.get(this.processor);
         const items = pool.items;
-        if (items.length < MAX_POOL_SIZE) {
-          items.push(new WeakRef(this));
-        } else {
-          pool.poolFull += 1;
-        }
+        items.push(new WeakRef(this));
         pool.poolMax = Math.max(pool.poolMax, items.length);
       }
     }
