@@ -27,7 +27,8 @@ export class Orbit {
 
   getDjf(value, t = 0) {
     if (this.djfNode == null) {
-      this.djfNode = getWorklet(this.audioContext, 'djf-processor', { value });
+      const now = this.audioContext.currentTime;
+      this.djfNode = getWorklet(this.audioContext, 'djf-processor', { value, begin: now });
       this.summingNode.disconnect();
       this.summingNode.connect(this.djfNode);
       this.djfNode.connect(this.output);

@@ -266,22 +266,18 @@ class TwoPoleFilter {
   }
 }
 
-class DJFProcessor extends AudioWorkletProcessor {
+class DJFProcessor extends ManagedAudioWorkletProcessor {
   static get parameterDescriptors() {
-    return [{ name: 'value', defaultValue: 0.5 }];
+    return [...(super.parameterDescriptors ?? []), { name: 'value', defaultValue: 0.5 }];
   }
 
-  constructor() {
-    super();
+  initialize() {
     this.filters = [new TwoPoleFilter(), new TwoPoleFilter()];
   }
 
-  process(inputs, outputs, parameters) {
+  processActive(inputs, outputs, parameters) {
     const input = inputs[0];
     const output = outputs[0];
-
-    const hasInput = !(input[0] === undefined);
-    this.started = hasInput;
 
     const value = clamp(parameters.value[0], 0, 1);
     let filterType = 'none';

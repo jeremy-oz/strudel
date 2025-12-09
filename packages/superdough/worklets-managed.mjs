@@ -18,6 +18,7 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
           'coarse-processor',
           'crush-processor',
           'distort-processor',
+          'djf-processor',
           'ladder-processor',
           'lfo-processor',
           'shape-processor',
