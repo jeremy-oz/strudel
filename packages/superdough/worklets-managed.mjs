@@ -15,6 +15,7 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
     static isManaged(processorName) {
       return (
         [
+          'byte-beat-processor',
           'coarse-processor',
           'crush-processor',
           'distort-processor',
@@ -31,12 +32,15 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
     }
     static isSource(processorName) {
       return (
-        ['pulse-oscillator', 'supersaw-oscillator', 'wavetable-oscillator-processor'].indexOf(processorName) !== -1
+        ['byte-beat-processor', 'pulse-oscillator', 'supersaw-oscillator', 'wavetable-oscillator-processor'].indexOf(
+          processorName,
+        ) !== -1
       );
     }
     static isPooled(processorName) {
       return (
         [
+          'byte-beat-processor',
           'coarse-processor',
           'crush-processor',
           'distort-processor',

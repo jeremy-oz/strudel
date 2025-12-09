@@ -245,36 +245,32 @@ export function registerSynthSounds() {
         'byte-beat-processor',
         {
           frequency,
-          begin,
-          end,
         },
         {
           outputChannelCount: [2],
         },
+        {
+          codeText: byteBeatExpression,
+          byteBeatStartTime,
+          frequency,
+        },
       );
-
-      o.port.postMessage({ codeText: byteBeatExpression, byteBeatStartTime, frequency });
 
       let envGain = gainNode(1);
       envGain = o.connect(envGain);
 
       getParamADSR(envGain.gain, attack, decay, sustain, release, 0, 1, begin, holdend, 'linear');
 
-      let timeoutNode = webAudioTimeout(
-        ac,
-        () => {
-          releaseAudioNode(o);
-          onended();
-        },
-        begin,
-        end,
-      );
+      onceEnded(o, () => {
+        releaseAudioNode(o);
+        onended();
+      });
 
+      o.start(begin);
+      o.stop(end);
       return {
         node: envGain,
-        stop: (time) => {
-          timeoutNode.stop(time);
-        },
+        stop: (time) => o.stop,
       };
     },
     { prebake: true, type: 'synth' },
