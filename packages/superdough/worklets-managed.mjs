@@ -15,6 +15,7 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
     static isManaged(processorName) {
       return (
         [
+          'coarse-processor',
           'distort-processor',
           'ladder-processor',
           'lfo-processor',
@@ -29,6 +30,7 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
     static isPooled(processorName) {
       return (
         [
+          'coarse-processor',
           'distort-processor',
           'ladder-processor',
           'lfo-processor',
