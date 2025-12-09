@@ -539,7 +539,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   const chain = []; // audio nodes that will be connected to each other sequentially
   chain.push(sourceNode);
   stretch !== undefined &&
-    chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch, begin: t, end: endWithRelease }));
+    chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch, begin: t }));
 
   transient !== undefined &&
     chain.push(
