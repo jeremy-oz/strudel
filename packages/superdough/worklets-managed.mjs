@@ -14,7 +14,7 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
   ManagedAudioWorkletNode = class ManagedAudioWorkletNode extends AudioWorkletNode {
     static isManaged(processorName) {
       return (
-        ['distort-processor', 'supersaw-oscillator', 'wavetable-oscillator-processor'].indexOf(processorName) !== -1
+        ['distort-processor', 'lfo-processor', 'supersaw-oscillator', 'wavetable-oscillator-processor'].indexOf(processorName) !== -1
       );
     }
     static isSource(processorName) {
@@ -22,7 +22,7 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
     }
     static isPooled(processorName) {
       return (
-        ['distort-processor', 'supersaw-oscillator', 'wavetable-oscillator-processor'].indexOf(processorName) !== -1
+        ['distort-processor', 'lfo-processor', 'supersaw-oscillator', 'wavetable-oscillator-processor'].indexOf(processorName) !== -1
       );
     }
     static pool = new Map();
