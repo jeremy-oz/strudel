@@ -5,7 +5,7 @@
 import OLAProcessor from './ola-processor';
 import FFT from './fft.js';
 import { getDistortionAlgorithm } from './helpers.mjs';
-import { ManagedAudioWorkletProcessor } from './worklets-managed.mjs';
+import { ManagedAudioWorkletProcessor } from './worklets-managed-processor.mjs';
 
 const blockSize = 128;
 const PI = Math.PI;

@@ -1,6 +1,6 @@
 'use strict';
 
-import { ManagedAudioWorkletProcessor } from './worklets-managed.mjs';
+import { ManagedAudioWorkletProcessor } from './worklets-managed-processor.mjs';
 
 // sourced from https://github.com/olvb/phaze/tree/master?tab=readme-ov-file
 const WEBAUDIO_BLOCK_SIZE = 128;

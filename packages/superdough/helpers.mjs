@@ -2,7 +2,7 @@ import { getAudioContext } from './audioContext.mjs';
 import { logger } from './logger.mjs';
 import { getNoiseBuffer } from './noise.mjs';
 import { clamp, nanFallback, midiToFreq, noteToMidi } from './util.mjs';
-import { ManagedAudioWorkletNode } from './worklets-managed.mjs';
+import { ManagedAudioWorkletNode } from './worklets-managed-node.mjs';
 export const noises = ['pink', 'white', 'brown', 'crackle'];
 
 export function gainNode(value) {
