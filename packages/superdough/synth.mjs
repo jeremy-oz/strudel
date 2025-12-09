@@ -312,8 +312,6 @@ export function registerSynthSounds() {
         'pulse-oscillator',
         {
           frequency,
-          begin,
-          end,
           pulsewidth,
         },
         {
@@ -333,24 +331,19 @@ export function registerSynthSounds() {
         lfo = getLfo(ac, begin, end, { frequency: pwrate, depth: pwsweep });
         lfo.connect(o.parameters.get('pulsewidth'));
       }
-      let timeoutNode = webAudioTimeout(
-        ac,
-        () => {
-          releaseAudioNode(o);
-          releaseAudioNode(lfo);
-          onended();
-          fm?.stop();
-          vibratoOscillator?.stop();
-        },
-        begin,
-        end,
-      );
+      onceEnded(o, () => {
+        releaseAudioNode(o);
+        releaseAudioNode(lfo);
+        onended();
+        fm?.stop();
+        releaseAudioNode(vibratoOscillator);
+      });
+      o.start(begin);
+      o.stop(end);
 
       return {
         node: envGain,
-        stop: (time) => {
-          timeoutNode.stop(time);
-        },
+        stop: (time) => o.stop,
       };
     },
     { prebake: true, type: 'synth' },

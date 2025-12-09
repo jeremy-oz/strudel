@@ -22,6 +22,7 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
           'ladder-processor',
           'lfo-processor',
           'phase-vocoder-processor',
+          'pulse-oscillator',
           'shape-processor',
           'supersaw-oscillator',
           'wavetable-oscillator-processor',
@@ -29,7 +30,9 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
       );
     }
     static isSource(processorName) {
-      return ['supersaw-oscillator', 'wavetable-oscillator-processor'].indexOf(processorName) !== -1;
+      return (
+        ['pulse-oscillator', 'supersaw-oscillator', 'wavetable-oscillator-processor'].indexOf(processorName) !== -1
+      );
     }
     static isPooled(processorName) {
       return (
@@ -40,6 +43,7 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
           'ladder-processor',
           'lfo-processor',
           'phase-vocoder-processor',
+          'pulse-oscillator',
           'shape-processor',
           'supersaw-oscillator',
           'wavetable-oscillator-processor',
