@@ -538,8 +538,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   }
   const chain = []; // audio nodes that will be connected to each other sequentially
   chain.push(sourceNode);
-  stretch !== undefined &&
-    chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch, begin: t }));
+  stretch !== undefined && chain.push(getWorklet(ac, 'phase-vocoder-processor', { pitchFactor: stretch, begin: t }));
 
   transient !== undefined &&
     chain.push(
@@ -669,12 +668,11 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   }
 
   // effects
-  coarse !== undefined && chain.push(getWorklet(ac, 'coarse-processor', { coarse, begin: t, end: endWithRelease }));
-  crush !== undefined && chain.push(getWorklet(ac, 'crush-processor', { crush, begin: t, end: endWithRelease }));
-  shape !== undefined &&
-    chain.push(getWorklet(ac, 'shape-processor', { shape, postgain: shapevol, begin: t, end: endWithRelease }));
+  coarse !== undefined && chain.push(getWorklet(ac, 'coarse-processor', { coarse, begin: t }));
+  crush !== undefined && chain.push(getWorklet(ac, 'crush-processor', { crush, begin: t }));
+  shape !== undefined && chain.push(getWorklet(ac, 'shape-processor', { shape, postgain: shapevol, begin: t }));
   distort !== undefined &&
-    chain.push(getDistortion({ distort, postgain: distortvol, algorithm: distorttype, begin: t, end: endWithRelease }));
+    chain.push(getDistortion({ distort, postgain: distortvol, algorithm: distorttype, begin: t }));
 
   if (tremolosync != null) {
     tremolo = cps * tremolosync;
