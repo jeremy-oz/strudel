@@ -111,7 +111,8 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
     start(when) {
       if (!this.isSource) throw new Error('InvalidStateError: Only a `source` ManagedAudioWorkletNode can be started');
       if (this.started) throw new Error('InvalidStateError: Node is already started');
-      this.parameters.get('begin').setValueAtTime(when, 0);
+      const now = this.context.currentTime;
+      this.parameters.get('begin').setValueAtTime(when, now);
       this.started = true;
       this.stopLocked = false;
     }
@@ -119,7 +120,8 @@ if (typeof AudioWorkletGlobalScope === 'undefined' && typeof AudioWorkletNode !=
       if (this.stopLocked) throw new Error('InvalidStateError: Only a started node can be stopped');
       this.stopCalled = true;
       const end = when ?? this.context.currentTime;
-      this.parameters.get('end').setValueAtTime(end, 0);
+      const now = this.context.currentTime;
+      this.parameters.get('end').setValueAtTime(end, now);
       this.validUntil = end + 0.9 * this.graceSeconds;
     }
     release() {
