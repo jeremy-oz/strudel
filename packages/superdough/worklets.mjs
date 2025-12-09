@@ -497,6 +497,7 @@ function genHannWindow(length) {
 class PhaseVocoderProcessor extends OLAProcessor {
   static get parameterDescriptors() {
     return [
+      ...(super.parameterDescriptors ?? []),
       {
         name: 'pitchFactor',
         defaultValue: 1.0,
@@ -509,9 +510,12 @@ class PhaseVocoderProcessor extends OLAProcessor {
       blockSize: BUFFERED_BLOCK_SIZE,
     };
     super(options);
-    this.timeCursor = 0;
     this.fftSize = this.blockSize;
     this.invfftSize = 1 / this.fftSize;
+  }
+  initialize(options) {
+    super.initialize(options);
+    this.timeCursor = 0;
     this.hannWindow = genHannWindow(this.fftSize);
     // prepare FFT and pre-allocate buffers
     this.fft = new FFT(this.fftSize);
