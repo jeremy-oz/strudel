@@ -171,11 +171,13 @@ export function registerSynthSounds() {
         {
           frequency,
           freqspread: detune,
-          voices,
           panspread,
         },
         {
           outputChannelCount: [2],
+        },
+        {
+          voices,
         },
       );
 
