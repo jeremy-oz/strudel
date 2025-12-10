@@ -3,6 +3,7 @@ worklets-managed.mjs - <short description TODO>
 Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/superdough/superdough.mjs>
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+import { AudioNodePool } from './audioNodePool.mjs';
 
 export let ManagedAudioWorkletNode = null;
 
@@ -57,25 +58,13 @@ if (typeof AudioWorkletNode !== 'undefined') {
     static getWorklet(ac, processor, params, constructorOptions, reInitOptions) {
       let node;
       if (ManagedAudioWorkletNode.isPooled(processor)) {
-        let pool = ManagedAudioWorkletNode.pool.get(processor);
-        if (pool == null) {
-          pool = { items: [], poolHit: 0, poolMiss: 0, poolMax: 0 };
-          ManagedAudioWorkletNode.pool.set(processor, pool);
-        }
-        const items = pool.items;
-        while (items.length) {
-          const ref = items.pop();
-          node = ref?.deref();
-          if (node != null && node.context.currentTime <= node.validUntil) break;
-        }
-        if (node == null || node.context.currentTime > node.validUntil) {
-          pool.poolMiss += 1;
-          node = new ManagedAudioWorkletNode(ac, processor, params, constructorOptions, reInitOptions);
-        } else {
-          pool.poolHit += 1;
-          node.init(reInitOptions);
-          node.setParams(params);
-        }
+        node = AudioNodePool.acquire('ManagedAudioWorkletNode', processor, {
+          ac,
+          processor,
+          params,
+          constructorOptions,
+          reInitOptions,
+        });
       } else {
         node = new ManagedAudioWorkletNode(ac, processor, params, constructorOptions, reInitOptions);
       }
@@ -100,8 +89,9 @@ if (typeof AudioWorkletNode !== 'undefined') {
           this.onended && this.onended();
         }
       };
-      this.init(reInitOptions);
-      this.setParams(params);
+      if (!ManagedAudioWorkletNode.isPooled(processor)) {
+        this.setParams(params);
+      }
     }
     init(reInitOptions) {
       this.started = false;
@@ -148,12 +138,16 @@ if (typeof AudioWorkletNode !== 'undefined') {
         this.stop();
         onended && onended();
       }
-      if (ManagedAudioWorkletNode.isPooled(this.processor)) {
-        const pool = ManagedAudioWorkletNode.pool.get(this.processor);
-        const items = pool.items;
-        items.push(new WeakRef(this));
-        pool.poolMax = Math.max(pool.poolMax, items.length);
-      }
     }
   };
+
+  AudioNodePool.createPool('ManagedAudioWorkletNode', {
+    create: (args) => {
+      const { ac, processor, params, constructorOptions, reInitOptions } = args;
+      return new ManagedAudioWorkletNode(ac, processor, params, constructorOptions, reInitOptions);
+    },
+    release: (node) => {
+      node.release();
+    },
+  });
 }

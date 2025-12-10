@@ -3,12 +3,27 @@ import { logger } from './logger.mjs';
 import { getNoiseBuffer } from './noise.mjs';
 import { clamp, nanFallback, midiToFreq, noteToMidi } from './util.mjs';
 import { ManagedAudioWorkletNode } from './worklets-managed-node.mjs';
+import { AudioNodePool } from './audioNodePool.mjs';
 export const noises = ['pink', 'white', 'brown', 'crackle'];
+
+AudioNodePool.createPool('gainNode', {
+  create: (args) => {
+    const { ac } = args;
+    return ac.createGain();
+  },
+  release: (node) => {},
+});
 
 export function gainNode(value) {
   const node = getAudioContext().createGain();
   node.gain.value = value;
   return node;
+  /*
+  const ac = getAudioContext();
+  const params = { gain: value }
+  const node = AudioNodePool.acquire('gainNode', null, { ac, params })
+  return node;
+*/
 }
 
 export function effectSend(input, effect, wet) {
@@ -39,6 +54,7 @@ export function getWorklet(ac, processor, params, constructorOptions, reInitOpti
   }
 
   const node = ManagedAudioWorkletNode.getWorklet(ac, processor, params, constructorOptions, reInitOptions);
+  node.init(reInitOptions);
   return node;
 }
 
@@ -618,12 +634,25 @@ export const releaseAudioNode = (node) => {
     }
   }
 
-  if (node instanceof ManagedAudioWorkletNode) {
-    node.release();
-  } else if (node instanceof AudioWorkletNode) {
-    // while `end` is not native to the web audio API, it is common practice in superdough
-    // to use that param in the worklets to trigger returning false from the processor
-    node.parameters.get('end')?.setValueAtTime(0, 0);
+  if (node instanceof AudioWorkletNode) {
+    if (node instanceof ManagedAudioWorkletNode) {
+      const processor = node.processor;
+      if (ManagedAudioWorkletNode.isPooled(processor)) {
+        AudioNodePool.release('ManagedAudioWorkletNode', processor, node);
+      } else {
+        node.release();
+      }
+    } else {
+      // while `end` is not native to the web audio API, it is common practice in superdough
+      // to use that param in the worklets to trigger returning false from the processor
+      node.parameters.get('end')?.setValueAtTime(0, 0);
+    }
+  }
+  if (node instanceof GainNode) {
+    const key = node[AudioNodePool.KEY];
+    if (key === 'gainNode') {
+      AudioNodePool.release(key, null, node);
+    }
   }
 };
 
