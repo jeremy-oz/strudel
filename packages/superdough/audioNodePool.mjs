@@ -38,7 +38,7 @@ export class AudioNodePool {
         paramMap.set(name, param);
       }
     } else {
-      for (const name of Object.getOwnPropertyNames(node)) {
+      for (const name of Object.getOwnPropertyNames(Object.getPrototypeOf(node))) {
         const value = node[name];
         if (value instanceof AudioParam) {
           paramMap.set(name, value);
