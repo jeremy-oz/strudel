@@ -1472,6 +1472,26 @@ export function arrange(...sections) {
 }
 
 /**
+ * Similar to `arrange`, but the patterns are restarted at each section.
+ * Useful when a given duration isn't a multiple of its pattern's length.
+ *
+ * @param {...Array} sections A sequence of [duration, pattern] pairs.
+ * @returns {Pattern}
+ *
+ * @example
+ * const drums = s("<bd>, <~ sd>")
+ * const melody = note("<C2 G2 F2 G2>")
+ * arrangeRestart(
+ *   [4, melody],
+ *   [6, stack(melody, drums)],
+ * )
+ */
+export function arrangeRestart(...sections) {
+  sections = sections.map(([cycles, section]) => [cycles, section.restart(pure(1).slow(cycles))]);
+  return arrange(...sections);
+}
+
+/**
  * Similarly to `arrange`, allows you to arrange multiple patterns together over multiple cycles.
  * Unlike `arrange`, you specify a start and stop time for each pattern rather than duration, which
  * means that patterns can overlap.
@@ -3193,11 +3213,11 @@ export const grow = register(
 
 /**
  * *Experimental*
- * 
- * Inserts a pattern into a list of patterns. On the first repetition it will be inserted at the end of the list, then moved backwards through the list 
- * on successive repetitions. The patterns are added together stepwise, with all repetitions taking place over a single cycle. Using `pace` to set the 
+ *
+ * Inserts a pattern into a list of patterns. On the first repetition it will be inserted at the end of the list, then moved backwards through the list
+ * on successive repetitions. The patterns are added together stepwise, with all repetitions taking place over a single cycle. Using `pace` to set the
  * number of steps per cycle is therefore usually recommended.
- * 
+ *
  * @return {Pattern}
  * @example
  * "[c g]".tour("e f", "e f g", "g f e c").note()
@@ -3220,10 +3240,10 @@ Pattern.prototype.tour = function (...many) {
 
 /**
  * *Experimental*
- * 
- * 'zips' together the steps of the provided patterns. This can create a long repetition, taking place over a single, dense cycle. 
+ *
+ * 'zips' together the steps of the provided patterns. This can create a long repetition, taking place over a single, dense cycle.
  * Using `pace` to set the number of steps per cycle is therefore usually recommended.
- * 
+ *
  * @returns {Pattern}
  * @example
  * zip("e f", "e f g", "g [f e] a f4 c").note()
