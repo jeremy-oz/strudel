@@ -1,5 +1,5 @@
 import { defaultSettings, settingsMap, useSettings } from '../../../settings.mjs';
-import { themes } from '@strudel/codemirror';
+import { themes } from '@strudel/themes';
 import { Textbox } from '../textbox/Textbox.jsx';
 import { isUdels } from '../../util.mjs';
 import { ButtonGroup } from './Forms.jsx';

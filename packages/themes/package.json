@@ -1,0 +1,49 @@
+{
+  "name": "@strudel/themes",
+  "version": "1.2.5",
+  "description": "CSS-based theming system for Strudel",
+  "main": "index.mjs",
+  "type": "module",
+  "publishConfig": {
+    "main": "dist/index.mjs"
+  },
+  "exports": {
+    ".": {
+      "import": "./index.mjs"
+    }
+  },
+  "scripts": {
+    "generate:registry": "node scripts/generate-registry.mjs",
+    "prebuild": "pnpm generate:registry",
+    "build": "vite build",
+    "prepublishOnly": "pnpm build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://codeberg.org/uzu/strudel.git"
+  },
+  "keywords": [
+    "strudel",
+    "themes",
+    "css",
+    "codemirror",
+    "livecoding"
+  ],
+  "author": "H2O <h2o.au.dev@gmail.com>",
+  "license": "AGPL-3.0-or-later",
+  "bugs": {
+    "url": "https://codeberg.org/uzu/strudel/issues"
+  },
+  "homepage": "https://strudel.cc",
+  "dependencies": {},
+  "devDependencies": {
+    "vite": "^6.0.11"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist",
+    "css"
+  ]
+}

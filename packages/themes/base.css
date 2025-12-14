@@ -1,13 +1,14 @@
 /**
  * Base Theme CSS
  * 
- * This is the default base theme that all CodeMirror themes build upon.
- * Themes can override CSS variables and class styles as needed.
+ * Foundation styles that all themes build upon.
+ * Defines CSS variables and CodeMirror class → variable mappings.
+ * 
+ * Themes override variables in :root; base styles remain unchanged.
  */
 
 /* --- Core UI variables --- */
-/* Default values are based on strudel-theme.css */
-/* Should be overridden by themes. */
+/* Default values (dark theme). Override in theme CSS files. */
 :root {
   --lightDark: 'dark';
   --background: #222;
@@ -25,7 +26,7 @@
 }
 
 /* --- Syntax highlighting colour variables --- */
-/* Derived from Core UI variables, may be overridden by themes. */
+/* Derived from Core UI variables by default; override in themes. */
 :root {
   --syntax-keyword: var(--foreground);
   --syntax-string: color-mix(in oklab, var(--caret) 50%, var(--foreground));
@@ -51,9 +52,7 @@
 
 
 /* --- Base Editor styles --- */
-/* Derived from Core UI variables, may be overridden by themes. */
-/* Include `.cm-editor` selector on every style to ensure specificity exceeds
-   CodeMirror's scoped styles. */
+/* Use `.cm-editor` selector to ensure specificity exceeds CodeMirror defaults. */
 
 .cm-editor {
   color: var(--foreground);
@@ -100,9 +99,7 @@
 
 
 /* --- Syntax highlighting classes --- */
-/* Derived from syntax highlighting variables, may be overridden by themes. */
-/* Include `.cm-editor` selector on every style to ensure specificity exceeds
-   CodeMirror's scoped styles. */
+/* Maps CodeMirror classes to syntax colour variables. */
 
 .cm-editor .cm-keyword {
   color: var(--syntax-keyword);
@@ -184,10 +181,9 @@
   color: var(--syntax-invalid);
 }
 
-/* --- Minicode highlight styles --- */
-/* Derived from Core UI variables, may be overridden by themes. */
+/* --- Pattern highlight styles --- */
+/* Used by minicode location highlighting. */
 
 .cm-editor .highlighted {
   outline: solid 2px var(--highlight-color, var(--foreground));
 }
-

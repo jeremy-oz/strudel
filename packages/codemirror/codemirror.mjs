@@ -20,7 +20,7 @@ import { flash, isFlashEnabled } from './flash.mjs';
 import { highlightMiniLocations, isPatternHighlightingEnabled, updateMiniLocations } from './highlight.mjs';
 import { keybindings } from './keybindings.mjs';
 import { sliderPlugin, updateSliderWidgets } from './slider.mjs';
-import { activateTheme, initTheme, createCodeMirrorTheme } from './themes.mjs';
+import { createCodeMirrorTheme } from './themes.mjs';
 import { isTooltipEnabled } from './tooltip.mjs';
 import { updateWidgets, widgetPlugin } from './widget.mjs';
 
@@ -78,8 +78,6 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
   const initialSettings = Object.keys(compartments).map((key) =>
     compartments[key].of(extensions[key](parseBooleans(settings[key]))),
   );
-
-  initTheme(settings.theme);
   
   // Create CodeMirror theme extension from CSS
   const themeExtensions = createCodeMirrorTheme();
@@ -346,9 +344,6 @@ export class StrudelMirror {
     this.editor.dispatch({
       effects: compartments[key].reconfigure(newValue),
     });
-    if (key === 'theme') {
-      activateTheme(value);
-    }
   }
   setLineWrappingEnabled(enabled) {
     this.reconfigureExtension('isLineWrappingEnabled', enabled);
@@ -362,16 +357,10 @@ export class StrudelMirror {
   setBracketClosingEnabled(enabled) {
     this.reconfigureExtension('isBracketClosingEnabled', enabled);
   }
-  setTheme(theme) {
-    this.reconfigureExtension('theme', theme);
-  }
   setAutocompletionEnabled(enabled) {
     this.reconfigureExtension('isAutoCompletionEnabled', enabled);
   }
   updateSettings(settings) {
-    if (settings.theme !== undefined) {
-      activateTheme(settings.theme);
-    }
     this.setFontSize(settings.fontSize);
     this.setFontFamily(settings.fontFamily);
     for (let key in extensions) {
@@ -382,7 +371,6 @@ export class StrudelMirror {
   }
   changeSetting(key, value) {
     if (key === 'theme') {
-      activateTheme(value);
       const updated = { ...codemirrorSettings.get(), theme: value };
       codemirrorSettings.set(updated);
       return;
