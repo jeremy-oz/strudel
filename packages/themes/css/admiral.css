@@ -18,7 +18,7 @@ By H2O
     /* Core UI Colors */
     --background: var(--ad-6);
     --lineBackground: color-mix(in srgb, var(--ad-6) 80%, transparent);
-    --foreground: var(--ad-2);
+    --foreground: var(--ad-3);
     --caret: var(--ad-1);
     --selection: var(--ad-4);
     --selectionMatch: var(--ad-4);
@@ -76,12 +76,17 @@ html:before {
 }
 
 .cm-editor .cm-string span.highlighted {
+    --anim-flash-color-1: var(--ad-2);
+    --anim-flash-color-2: var(--highlight-color, var(--foreground));
     outline: none;
     font-weight: bold;
     color: var(--highlight-color, var(--foreground));
-    --anim-flash-color-1: var(--ad-1);
-    --anim-flash-color-2: var(--highlight-color, var(--foreground));
-    animation: highlight-pulse 0.15s ease-in-out infinite;
+    animation: highlight-pulse 0.2s ease-in-out 1;
+    text-shadow: 0 0 10px var(--anim-flash-color-2);
+}
+
+.cm-editor .cm-string span:not(.highlighted) {
+    transition: color 0.15s ease-out, text-shadow 0.15s ease-out;
 }
 
 @keyframes highlight-pulse {
