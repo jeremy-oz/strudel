@@ -26,6 +26,7 @@ if (typeof AudioWorkletNode !== 'undefined') {
           'pulse-oscillator',
           'shape-processor',
           'supersaw-oscillator',
+          'transient-processor',
           'wavetable-oscillator-processor',
         ].indexOf(processorName) !== -1
       );
@@ -50,6 +51,7 @@ if (typeof AudioWorkletNode !== 'undefined') {
           'pulse-oscillator',
           'shape-processor',
           'supersaw-oscillator',
+          'transient-processor',
           'wavetable-oscillator-processor',
         ].indexOf(processorName) !== -1
       );

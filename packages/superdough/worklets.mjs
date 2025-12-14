@@ -1220,25 +1220,15 @@ class WavetableOscillatorProcessor extends ManagedAudioWorkletProcessor {
 
 registerProcessor('wavetable-oscillator-processor', WavetableOscillatorProcessor);
 
-class TransientProcessor extends AudioWorkletProcessor {
+class TransientProcessor extends ManagedAudioWorkletProcessor {
   static get parameterDescriptors() {
-    return [];
+    return [...(super.parameterDescriptors ?? [])];
   }
 
-  constructor(options) {
-    super();
+  initialize(options) {
     this.gainCoeff = timeToCoeff(0.2);
     this.avgGain = 1;
-    let {
-      attackTime = 0.003,
-      sustainTime = 0.08,
-      attack = 0,
-      sustain = 0,
-      sensitivity = 0.1,
-      mix = 1,
-      begin = 0,
-      end = 0,
-    } = options.processorOptions;
+    let { attackTime = 0.003, sustainTime = 0.08, attack = 0, sustain = 0, sensitivity = 0.1, mix = 1 } = options;
     attackTime = clamp(attackTime, 0.0005, 0.05);
     sustainTime = clamp(sustainTime, 0.01, 0.5);
     this.attackCoeff = timeToCoeff(attackTime);
@@ -1247,21 +1237,13 @@ class TransientProcessor extends AudioWorkletProcessor {
     this.sustainAmt = clamp(sustain, -1, 1);
     this.scaling = 0.5 + 5 * clamp(sensitivity, 0, 1);
     this.mix = clamp(mix, 0, 1);
-    this.begin = begin;
-    this.end = end;
     this.attackEnv = new Float32Array(2); // assume stereo
     this.sustainEnv = new Float32Array(2);
   }
 
-  process(inputs, outputs, _params) {
+  processActive(inputs, outputs, _params) {
     const input = inputs[0];
     const output = outputs[0];
-    if (currentTime >= this.end) {
-      return false;
-    }
-    if (currentTime <= this.begin) {
-      return true;
-    }
     const channels = input.length;
     if (channels > this.attackEnv.length) {
       this.attackEnv = new Float32Array(channels);

@@ -545,14 +545,13 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
       getWorklet(
         ac,
         'transient-processor',
+        {
+          begin: t,
+        },
         {},
         {
-          processorOptions: {
-            attack: transient,
-            sustain: transsustain,
-            begin: t,
-            end: endWithRelease,
-          },
+          attack: transient,
+          sustain: transsustain,
         },
       ),
     );
