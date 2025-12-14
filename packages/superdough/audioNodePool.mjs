@@ -14,10 +14,11 @@ export class AudioNodePool {
     if (pool == null) return null;
     let bucket = pool.buckets.get(partition);
     if (bucket == null) {
-      bucket = { items: [], poolHit: 0, poolMiss: 0, poolMax: 0 };
+      bucket = { items: [], poolHit: 0, poolMiss: 0, poolMax: 0, acquireCount: 0, releaseCount: 0 };
       pool.buckets.set(partition, bucket);
     }
     let node;
+    bucket.acquireCount += 1;
     const items = bucket.items;
     while (items.length) {
       const ref = items.pop();
@@ -63,6 +64,7 @@ export class AudioNodePool {
     const bucket = pool.buckets.get(partition);
     const items = bucket.items;
     items.push(new WeakRef(node));
+    bucket.releaseCount += 1;
     bucket.poolMax = Math.max(bucket.poolMax, items.length);
   }
 }
