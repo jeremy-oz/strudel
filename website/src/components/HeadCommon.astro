@@ -48,9 +48,9 @@ const baseNoTrailing = BASE_URL.endsWith('/') ? BASE_URL.slice(0, -1) : BASE_URL
 
 <script>
   import { codemirrorSettings } from '@strudel/codemirror';
-  import { activateTheme } from '@strudel/themes';
+  import { setTheme } from '@strudel/themes';
 
-  activateTheme(codemirrorSettings.get().theme);
+  setTheme(codemirrorSettings.get().theme);
 
   // https://medium.com/quick-code/100vh-problem-with-ios-safari-92ab23c852a8
   const appHeight = () => {

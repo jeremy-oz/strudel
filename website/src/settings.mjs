@@ -65,15 +65,15 @@ const settings_key = `strudel-settings${instance > 0 ? instance : ''}`;
 
 export const settingsMap = persistentMap(settings_key, defaultSettings);
 
+export const parseBoolean = (booleanlike) => ([true, 'true'].includes(booleanlike) ? true : false);
+
 // Initialize theme and animation settings on load and subscribe to changes
 setTheme(settingsMap.get().theme);
-setDisableAnimations(settingsMap.get().isCSSAnimationDisabled);
+setDisableAnimations(parseBoolean(settingsMap.get().isCSSAnimationDisabled));
 settingsMap.subscribe((settings) => {
   setTheme(settings.theme);
-  setDisableAnimations(settings.isCSSAnimationDisabled);
+  setDisableAnimations(parseBoolean(settings.isCSSAnimationDisabled));
 });
-
-export const parseBoolean = (booleanlike) => ([true, 'true'].includes(booleanlike) ? true : false);
 
 export function useSettings() {
   const state = useStore(settingsMap);
