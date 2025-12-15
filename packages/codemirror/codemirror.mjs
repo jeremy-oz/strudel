@@ -370,11 +370,6 @@ export class StrudelMirror {
     codemirrorSettings.set(updated);
   }
   changeSetting(key, value) {
-    if (key === 'theme') {
-      const updated = { ...codemirrorSettings.get(), theme: value };
-      codemirrorSettings.set(updated);
-      return;
-    }
     if (extensions[key]) {
       this.reconfigureExtension(key, value);
       return;
