@@ -6,14 +6,20 @@ CSS-based theming system for Strudel.
 
 ```javascript
 import { 
-  activateTheme, 
+  setTheme, 
+  getTheme,
+  setDisableAnimations,
+  getDisableAnimations,
   themes,
   getThemeVars,
   isDarkTheme
 } from '@strudel/themes';
 
 // Set the theme
-activateTheme('dracula');
+setTheme('dracula');
+
+// Get the currently active theme
+const current = getTheme();
 
 // Get list of available themes
 console.log(Object.keys(themes)); // ['strudelTheme', 'dracula', ...]
@@ -26,14 +32,25 @@ const vars = getThemeVars();
 if (isDarkTheme()) {
   // ...
 }
+
+// Respect accessibility settings: disable all animations
+setDisableAnimations(true); // adds 'disable-animations' class to <html>
+setDisableAnimations(false); // removes 'disable-animations' class from <html>
+
+// Check if animations are disabled
+if (getDisableAnimations()) {
+  // ...
+}
 ```
 
 ## API
 
 ### Theme Activation
 
-- `activateTheme(themeName)` - Switch to a theme
-- `getCurrentTheme()` - Get currently active theme name
+- `setTheme(themeName)` - Switch to a theme
+- `getTheme()` - Get currently active theme name
+- `setDisableAnimations(value)` - Enable/disable CSS animations globally via the `disable-animations` class
+- `getDisableAnimations()` - Check if CSS animations are disabled
 
 ### Theme Registry
 

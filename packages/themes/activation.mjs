@@ -2,6 +2,7 @@
  * Theme Activation
  * 
  * Handles injecting theme CSS into the DOM and switching themes.
+ * Also manages the disable-animations class based on accessibility settings.
  */
 
 import { themes, baseTheme, defaultTheme } from './registry.mjs';
@@ -10,6 +11,9 @@ import { isDarkTheme } from './utils.mjs';
 // Style element IDs
 const BASE_STYLE_ID = 'strudel-base-theme';
 const THEME_STYLE_ID = 'strudel-theme-vars';
+
+// Additional classes
+const DISABLE_ANIMATIONS_CLASS = 'disable-animations';
 
 // State
 let currentTheme = null;
@@ -32,12 +36,12 @@ function getOrCreateStyleElement(id) {
 }
 
 /**
- * Activate a theme by name
+ * Activates a theme by name
  * Injects the theme's CSS variables into the DOM
  * @param {string} themeName - Theme name from registry
  * @param {boolean} [force=false] - Force re-activation even if already active
  */
-export function activateTheme(themeName = defaultTheme, force = false) {
+export function setTheme(themeName = defaultTheme, force = false) {
   if (typeof window === 'undefined') {
     // No DOM, just pretend!
     currentTheme = themeName;
@@ -68,7 +72,7 @@ export function activateTheme(themeName = defaultTheme, force = false) {
       console.error('@strudel/themes: Default theme missing.');
       return
     }
-    activateTheme(defaultTheme, true);
+    setTheme(defaultTheme, true);
     return;
   }
   
@@ -85,6 +89,27 @@ export function activateTheme(themeName = defaultTheme, force = false) {
  * Get the currently active theme name
  * @returns {string|null} Current theme name, or null if not initialized
  */
-export function getCurrentTheme() {
+export function getTheme() {
   return currentTheme;
+}
+
+/**
+ * Set the whether the disable-animations class is applied to the document root.
+ * @param {boolean} disable - Whether to disable CSS animations
+ */
+export function setDisableAnimations(value) {
+  if (typeof window === 'undefined') {
+    // No DOM, just pretend!
+    return;
+  }
+  
+  document.documentElement.classList.toggle(DISABLE_ANIMATIONS_CLASS, value);
+}
+
+/**
+ * Get the disable-animations class value.
+ * @returns {boolean} Whether CSS animations are disabled.
+ */
+export function getDisableAnimations() {
+  return document.documentElement.classList.contains(DISABLE_ANIMATIONS_CLASS);
 }

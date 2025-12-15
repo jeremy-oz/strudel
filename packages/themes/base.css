@@ -187,3 +187,17 @@
 .cm-editor .highlighted {
   outline: solid 2px var(--highlight-color, var(--foreground));
 }
+
+/* --- Disable Animations --- */
+/* Applied when the 'Disable CSS Animations' setting is enabled.
+   Suppresses all animations and transitions globally. */
+
+.disable-animations,
+.disable-animations *,
+.disable-animations :before,
+.disable-animations :after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}

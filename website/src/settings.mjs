@@ -1,7 +1,7 @@
 import { persistentMap } from '@nanostores/persistent';
 import { useStore } from '@nanostores/react';
 import { register } from '@strudel/core';
-import { activateTheme } from '@strudel/themes';
+import { setTheme, setDisableAnimations } from '@strudel/themes';
 import { isUdels } from './repl/util.mjs';
 
 export const audioEngineTargets = {
@@ -65,10 +65,12 @@ const settings_key = `strudel-settings${instance > 0 ? instance : ''}`;
 
 export const settingsMap = persistentMap(settings_key, defaultSettings);
 
-// Initialize theme on load and subscribe to changes
-activateTheme(settingsMap.get().theme);
+// Initialize theme and animation settings on load and subscribe to changes
+setTheme(settingsMap.get().theme);
+setDisableAnimations(settingsMap.get().isCSSAnimationDisabled);
 settingsMap.subscribe((settings) => {
-  activateTheme(settings.theme);
+  setTheme(settings.theme);
+  setDisableAnimations(settings.isCSSAnimationDisabled);
 });
 
 export const parseBoolean = (booleanlike) => ([true, 'true'].includes(booleanlike) ? true : false);
