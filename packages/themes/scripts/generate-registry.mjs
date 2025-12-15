@@ -29,19 +29,15 @@ async function generateRegistry() {
       console.warn('⚠️  No CSS files found in css/ directory');
     }
 
-    // Fail if cssFiles does not contain strudel-theme.css (it's the default theme and required)
-    if (!cssFiles.includes('strudel-theme.css')) {
-      throw new Error("❌ Missing required theme: strudel-theme.css in css/ directory. Aborting registry generation.");
+    // Fail if cssFiles does not contain strudelTheme.css (it's the default theme and required)
+    if (!cssFiles.includes('strudelTheme.css')) {
+      throw new Error("❌ Missing required theme: strudelTheme.css in css/ directory. Aborting registry generation.");
     }
     
     // Convert filenames to theme names (remove .css extension)
-    // e.g., "strudel-theme.css" -> "strudelTheme"
-    // e.g., "dracula.css" -> "dracula"
     const themes = cssFiles.map(file => {
       const name = basename(file, '.css');
-      // Convert kebab-case to camelCase
-      const camelName = name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-      return { file, name: camelName, originalName: name };
+      return { file, name };
     });
     
     // Generate the file content

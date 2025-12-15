@@ -72,7 +72,8 @@ Themes are CSS files that override CSS variables defined in `base.css`.
 
 ### Adding a New Theme
 
-1. Create a `.css` file in the `css/` directory (e.g., `my-theme.css`)
+1. Create a `.css` file in the `css/` directory (e.g., `myTheme.css`).
+   Follow camelCase naming.
 2. Define CSS variables in `:root`:
 
 ```css
@@ -103,10 +104,3 @@ Themes are CSS files that override CSS variables defined in `base.css`.
 3. Run `pnpm generate:registry` to update `registry.mjs`
 
 The registry is automatically regenerated during the build process.
-
-### Theme Naming
-
-Theme files are automatically converted from kebab-case to camelCase:
-- `my-theme.css` → `myTheme`
-- `dracula.css` → `dracula`
-- `tokyo-night-storm.css` → `tokyoNightStorm`
