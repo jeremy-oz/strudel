@@ -20,29 +20,40 @@
   --st-gutter-foreground: #7c6f64;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #fb4934;      /* Red - keywords */
-  --st-name: #8ec07c;         /* Aqua - variables, properties */
-  --st-literal: #d3869b;      /* Purple - numbers, bools */
-  --st-mini-notation: #ebdbb2; /* Light - strings */
-  --st-operator: #fb4934;     /* Red - operators */
+  --st-keyword: #f84934;      /* Red - keywords (corrected from #fb4934 typo) */
+  --st-name: #ebdbb2;         /* Light - variables, properties, def, callee */
+  --st-literal: #d3869b;      /* Purple - numbers, atoms */
+  --st-mini-notation: #b8bb26; /* Yellow-green - strings (original cm-string) */
+  --st-operator: #ebdbb2;     /* Light - operators */
   --st-punctuation: #ebdbb2;  /* Light - punctuation */
   --st-comment: #928374;      /* Gray - comments (italic in original) */
-  --st-meta: #fabd2f;         /* Yellow - meta */
+  --st-meta: #83a598;         /* Blue - meta */
 }
 
 .cm-editor .cm-variable {
-  color: #83a598; /* Blue for variables */
+  color: #ebdbb2; /* Light for variables (original cm-variable) */
+}
+
+.cm-editor .cm-variable-3,
+.cm-editor .cm-type {
+  color: #fabd2f; /* Yellow for variable-3 and type (original) */
 }
 
 .cm-editor .cm-function-call,
-.cm-editor .cm-method-call {
-  color: #8ec07c; /* Aqua for function calls */
-  font-style: bold;
+.cm-editor .cm-method-call,
+.cm-editor .cm-qualifier,
+.cm-editor .cm-attribute {
+  color: #8ec07c; /* Aqua for function calls, qualifiers, attributes (original cm-string-2) */
 }
 
 .cm-editor .cm-class-definition,
 .cm-editor .cm-type-definition {
-  color: #fabd2f; /* Yellow for class/type names */
+  color: #fabd2f; /* Yellow for class/type names (original cm-variable-3/cm-type) */
+}
+
+.cm-editor .cm-builtin,
+.cm-editor .cm-tag {
+  color: #fe8019; /* Orange for builtin and tags (original) */
 }
 
 .cm-editor .cm-comment,
@@ -52,11 +63,13 @@
 }
 
 /* Migration notes:
- * - Original theme was very detailed with many specific color assignments
- * - Using semantic groups as base, with specific overrides for key elements
- * - Original distinguished strings (#ebdbb2 light) from numbers (#d3869b purple)
- * - Following migration guide tip #7: string color mapped to mini-notation
- * - Original t.variableName was #83a598 (blue), different from properties (#8ec07c aqua)
+ * - Verified against original CodeMirror 5 gruvbox-dark.css source
+ * - Original distinguished strings (#b8bb26 yellow-green) from string-2 (#8ec07c aqua)
+ * - Following migration guide tip #7: string color (#b8bb26) mapped to mini-notation
+ * - Original cm-string-2, cm-qualifier, cm-attribute all used #8ec07c (aqua)
+ * - Original cm-variable-3 and cm-type used #fabd2f (yellow)
+ * - Original cm-builtin and cm-tag used #fe8019 (orange)
+ * - Original cm-meta used #83a598 (blue)
  * - Added specific overrides to preserve the distinctive Gruvbox look
  * - Original included many markdown/formatting tags that may not appear in JavaScript:
  *   t.deleted, t.character, t.macroName, t.color, t.constant, t.standard, t.separator,
@@ -64,5 +77,15 @@
  *   t.quote, t.link, t.url, t.escape, t.strong, t.emphasis, t.strikethrough, t.heading,
  *   t.processingInstruction, t.inserted, t.contentSeparator
  * - Original t.invalid had red color with dotted underline border
+ * 
+ * Fidelity improvements (2024-12-16):
+ * - Fixed keyword color: was #fb4934 (typo), corrected to #f84934
+ * - Fixed string color: was #ebdbb2, corrected to #b8bb26 (original cm-string yellow-green)
+ * - Fixed variable color: was #83a598, corrected to #ebdbb2 (original cm-variable)
+ * - Fixed name color: was #8ec07c (string-2), corrected to #ebdbb2 (variables)
+ * - Fixed meta color: was #fabd2f (yellow), corrected to #83a598 (blue)
+ * - Added variable-3/type override: #fabd2f (yellow) per original
+ * - Added qualifier/attribute override: #8ec07c (aqua) per original
+ * - Added builtin/tag override: #fe8019 (orange) per original
  */
 

@@ -8,7 +8,7 @@
   --st-light-dark: 'dark';
 
   /* Core UI */
-  --st-background: #2e3440;
+  --st-background: #2e3440;  /* nord0 */
   --st-line-background: #2e344099;
   --st-foreground: #FFFFFF;
   --st-caret: #FFFFFF;
@@ -20,28 +20,34 @@
   --st-gutter-foreground: #4c566a;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #5e81ac;      /* Blue - keywords */
-  --st-name: #8fbcbb;         /* Cyan - variables, properties */
-  --st-literal: #b48ead;      /* Purple - numbers */
-  --st-mini-notation: #a3be8c; /* Green - strings */
-  --st-operator: #a3be8c;     /* Green - operators */
-  --st-punctuation: #8fbcbb;  /* Cyan - punctuation */
-  --st-comment: #4c566a;      /* Gray - comments (italic in original) */
-  --st-meta: #88c0d0;         /* Light cyan - meta */
+  --st-keyword: #81a1c1;      /* nord9 - keywords, operators, tags, units, punctuation */
+  --st-name: #d8dee9;         /* nord4 - variables, constants, attributes, fields */
+  --st-literal: #b48ead;      /* nord15 - numbers */
+  --st-mini-notation: #a3be8c; /* nord14 - strings */
+  --st-operator: #81a1c1;     /* nord9 - operators */
+  --st-punctuation: #eceff4;  /* nord6 - brackets, reserved syntax characters */
+  --st-comment: #4c566a;      /* nord3 - comments, invisible characters */
+  --st-meta: #d08770;         /* nord12 - decorators, annotations, pragmas */
 }
 
 .cm-editor .cm-class-definition,
 .cm-editor .cm-type-definition {
-  color: #ebcb8b; /* Yellow for class/type names */
+  color: #8fbcbb; /* nord7 - classes, types, primitives */
+}
+
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call,
+.cm-editor .cm-function-declaration {
+  color: #88c0d0; /* nord8 - function declarations, calls, execution statements */
 }
 
 .cm-editor .cm-label {
-  color: #81a1c1; /* Light blue for labels */
+  color: #81a1c1; /* nord9 - labels */
 }
 
 .cm-editor .cm-variable-definition,
 .cm-editor .cm-property-definition {
-  color: #a3be8c; /* Green for definitions */
+  color: #d8dee9; /* nord4 - variable/property definitions */
 }
 
 .cm-editor .cm-comment,
@@ -63,5 +69,15 @@
  *   t.tagName, t.regexp
  * - Original t.invalid had gray color with dotted red underline border
  * - Preserved italic font-style for comments from original theme
+ * 
+ * Fidelity improvements (2024-12-16):
+ * - Fixed keyword color: was #5e81ac (nord10), corrected to #81a1c1 (nord9) per official Nord docs
+ * - Fixed name color: was #8fbcbb (nord7), corrected to #d8dee9 (nord4) for variables/constants per docs
+ * - Fixed operator color: was #a3be8c (nord14), corrected to #81a1c1 (nord9) per docs
+ * - Fixed punctuation color: was #8fbcbb (nord7), corrected to #eceff4 (nord6) for brackets per docs
+ * - Fixed meta color: was #88c0d0 (nord8), corrected to #d08770 (nord12) for decorators/annotations per docs
+ * - Added function call color: #88c0d0 (nord8) for function declarations/calls per docs
+ * - Fixed class/type color: was #ebcb8b (nord13), corrected to #8fbcbb (nord7) per docs
+ * - Fixed variable definition color: was #a3be8c (nord14), corrected to #d8dee9 (nord4) per docs
  */
 

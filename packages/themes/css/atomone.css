@@ -21,22 +21,40 @@
   --st-gutter-foreground: #465063;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: hsl(286, 60%, 67%);   /* Purple - keywords */
-  --st-name: hsl(220, 14%, 71%);      /* Light gray - variables, properties */
-  --st-literal: hsl(29, 54%, 61%);    /* Orange - numbers */
-  --st-mini-notation: #98c379;        /* Green - strings */
-  --st-operator: hsl(220, 14%, 71%);  /* Light gray - operators */
-  --st-punctuation: hsl(220, 14%, 71%); /* Light gray - punctuation */
-  --st-comment: #54636D;              /* Gray - comments */
-  --st-meta: hsl(29, 54%, 61%);       /* Orange - meta */
+  --st-keyword: hsl(286, 60%, 67%);   /* @hue-3 - Purple - keywords */
+  --st-name: hsl(220, 14%, 71%);      /* @mono-1 - Light gray - variables, properties */
+  --st-literal: hsl(29, 54%, 61%);    /* @hue-6 - Orange - numbers */
+  --st-mini-notation: hsl(95, 38%, 62%); /* @hue-4 - Green - strings */
+  --st-operator: hsl(220, 14%, 71%);  /* @mono-1 - Light gray - operators */
+  --st-punctuation: hsl(220, 14%, 71%); /* @mono-1 - Light gray - punctuation */
+  --st-comment: hsl(220, 9%, 55%);    /* @mono-2 - Gray - comments */
+  --st-meta: hsl(29, 54%, 61%);       /* @hue-6 - Orange - meta */
+}
+
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call,
+.cm-editor .cm-function-declaration {
+  color: hsl(207, 82%, 66%); /* @hue-2 - Blue - function calls/declarations */
+}
+
+.cm-editor .cm-class-definition,
+.cm-editor .cm-type-definition {
+  color: hsl(39, 67%, 69%); /* @hue-6-2 - Yellow - class names */
 }
 
 /* Migration notes:
- * - Original theme distinguished strings (#98c379 green) from numbers (orange)
+ * - Original theme distinguished strings (green) from numbers (orange)
  * - Following migration guide tip #7: string color mapped to mini-notation
  * - Original t.function(t.variableName) was hsl(207, 82%, 66%) blue, now grouped with names
  * - Original t.className was hsl(39, 67%, 69%) yellow, now grouped with names
  * - Original included t.url, t.processingInstruction, t.tagName, t.heading which may not
  *   appear in JavaScript parser output
+ * 
+ * Fidelity improvements (2024-12-16):
+ * - Fixed string color: was #98c379 (hardcoded), corrected to hsl(95, 38%, 62%) (@hue-4) per colors.less
+ * - Fixed comment color: was #54636D (hardcoded), corrected to hsl(220, 9%, 55%) (@mono-2) per colors.less
+ * - Added function call color: hsl(207, 82%, 66%) (@hue-2) for function calls/declarations per colors.less
+ * - Added class definition color: hsl(39, 67%, 69%) (@hue-6-2) for class names per colors.less
+ * - All colors now use HSL values from original colors.less for consistency
  */
 
