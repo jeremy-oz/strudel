@@ -1,49 +1,48 @@
-/**
- * Strudel Theme (CSS Version)
- * 
- * This is the default Strudel theme, converted from strudel-theme.mjs
- * Original .mjs file kept for reference during migration.
+/*
+ * Strudel Theme
+ * Default theme for Strudel
  */
 
 :root {
-  /* Light/dark indicator */
-  --lightDark: 'dark';
+  /* Core UI */
+  --st-background: #222;
+  --st-line-background: #22222299;
+  --st-foreground: #fff;
+  --st-caret: #ffcc00;
+  --st-selection: rgba(128, 203, 196, 0.5);
+  --st-line-highlight: #00000050;
+  
+  --st-gutter-background: transparent;
+  --st-gutter-foreground: #8a919966;
+  
+  --st-light-dark: 'dark';
 
-  /* Core UI Colors */
-  --background: #222;
-  --lineBackground: #22222299;
-  --foreground: #fff;
-  --caret: #ffcc00;
-  --selection: rgba(128, 203, 196, 0.5);
-  --selectionMatch: #036dd626;
-  --lineHighlight: #00000050;
-  --gutterBackground: transparent;
-  --gutterForeground: #8a919966;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-atom: #89ddff;
-  --syntax-label: #89ddff;
-  --syntax-keyword: #c792ea;
-  --syntax-operator: #89ddff;
-  --syntax-special: #eeffff;
-  --syntax-type: #c3e88d;
-  --syntax-number: #c3e88d;
-  --syntax-function: #82aaff;
-  --syntax-string: #c3e88d;
-  --syntax-comment: #7d8799;
-  --syntax-variable: #c792ea;
-  --syntax-tag: #c3e88d;
-  --syntax-bracket: #525154;
-  --syntax-meta: #ffcb6b;
-  --syntax-attribute: #c792ea;
-  --syntax-property: #c792ea;
-  --syntax-class: #decb6b;
-  --syntax-invalid: #ffffff;
-  --syntax-unit: #82aaff;
-  --syntax-punctuation: #82aaff;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #c792ea;      /* Purple for keywords */
+  --st-name: #c792ea;         /* Purple for identifiers */
+  --st-literal: #c3e88d;      /* Green for strings, numbers */
+  --st-operator: #89ddff;     /* Cyan for operators */
+  --st-punctuation: #82aaff;  /* Blue for punctuation */
+  --st-comment: #7d8799;      /* Gray for comments */
+  --st-meta: #ffcb6b;         /* Yellow for meta */
 }
+
+/* Migration notes:
+ * This theme was migrated using the semantic groups approach. The following
+ * differences exist from the original:
+ * 
+ * - Original used #89ddff (cyan) for t.bool and t.labelName; now uses green
+ * - Original used #f78c6c (orange) for t.atom; now uses green (note: original
+ *   had conflicting definitions for t.atom)
+ * - Original used #525154 (dark gray) for t.bracket; now uses blue
+ * - Original used #82aaff (blue) for t.definition(t.variableName); now purple
+ * - Original used #eeffff (very light) for t.special(t.variableName); now purple
+ * - Original used #decb6b (yellow) for t.className; now purple
+ * - Original used #ffffff (white) for t.invalid; now yellow (via --st-meta)
+ * - Original used #c3e88d (green) for t.typeName and t.tagName; preserved
+ * - Original used #82aaff (blue) for t.unit; now uses blue via punctuation
+ * 
+ * Original theme included commented-out color variations showing the evolution
+ * of the theme design.
+ */
 

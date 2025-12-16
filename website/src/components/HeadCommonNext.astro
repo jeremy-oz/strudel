@@ -32,15 +32,15 @@ const baseNoTrailing = BASE_URL.endsWith('/') ? BASE_URL.slice(0, -1) : BASE_URL
 <!-- the following variables are just a fallback to make sure everything is readable without JS -->
 <style is:global>
   :root {
-    --background: #222;
-    --lineBackground: #22222299;
-    --foreground: #fff;
-    --caret: #ffcc00;
-    --selection: rgba(128, 203, 196, 0.5);
-    --selectionMatch: #036dd626;
-    --lineHighlight: #00000050;
-    --gutterBackground: transparent;
-    --gutterForeground: #8a919966;
+    --st-background: #222;
+    --st-line-background: #22222299;
+    --st-foreground: #fff;
+    --st-caret: #ffcc00;
+    --st-selection: rgba(128, 203, 196, 0.5);
+    --st-selection-match: #036dd626;
+    --st-line-highlight: #00000050;
+    --st-gutter-background: transparent;
+    --st-gutter-foreground: #8a919966;
   }
 </style>
 {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}

@@ -7,47 +7,50 @@
  * Themes override variables in :root; base styles remain unchanged.
  */
 
+
 /* --- Core UI variables --- */
-/* Default values (dark theme). Override in theme CSS files. */
+/* The minimum set of variables that a theme should set. */
 :root {
-  --lightDark: 'dark';
-  --background: #222;
-  --lineBackground: #22222299;
-  --foreground: #fff;
-  --caret: #ffcc00;
-  --selection: rgba(128, 203, 196, 0.5);
-  --selectionMatch: #036dd626;
-  --lineHighlight: #00000050;
-  --gutterBackground: transparent;
-  --gutterForeground: #8a919966;
-  
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  --st-font-family: monospace;
+  --st-font-size: 18px;
+
+  --st-foreground: #fff;
+  --st-background: #222;
+
 }
 
-/* --- Syntax highlighting colour variables --- */
-/* Derived from Core UI variables by default; override in themes. */
+/* --- Code editor variables --- */
+/* Specific formatting for the code editor. */
 :root {
-  --syntax-keyword: var(--foreground);
-  --syntax-string: color-mix(in oklab, var(--caret) 50%, var(--foreground));
-  --syntax-number: color-mix(in oklab, var(--caret) 50%, var(--foreground));
-  --syntax-comment: var(--gutterForeground);
-  --syntax-variable: var(--foreground);
-  --syntax-function: var(--foreground);
-  --syntax-type: var(--foreground);
-  --syntax-property: var(--foreground);
-  --syntax-attribute: var(--foreground);
-  --syntax-tag: var(--foreground);
-  --syntax-bracket: var(--gutterForeground);
-  --syntax-meta: var(--foreground);
-  --syntax-class: var(--foreground);
-  --syntax-operator: var(--gutterForeground);
-  --syntax-atom: var(--foreground);
-  --syntax-label: var(--foreground);
-  --syntax-special: var(--foreground);
-  --syntax-punctuation: var(--gutterForeground);
-  --syntax-unit: var(--foreground);
-  --syntax-invalid: var(--foreground);
+
+  --st-caret: var(--st-foreground);
+  --st-selection: color-mix(in srgb, var(--st-foreground) 50%, transparent);
+  --st-line-background: color-mix(in srgb, var(--st-background) 50%, transparent);
+  --st-line-highlight: color-mix(in srgb, var(--st-background) 50%, transparent);
+
+  --st-gutter-background: transparent;
+  --st-gutter-foreground: color-mix(in srgb, var(--st-foreground) 50%, transparent);
+}
+
+/* --- Syntax highlighting semantic groups --- */
+/* --st-keyword ........... All keywords (control, operator, definition, module)
+ * --st-name .............. Identifiers (variables, properties, functions, classes, types)
+ * --st-literal ........... Constant values (strings, numbers, bools, null, regexp)
+ * --st-operator .......... All operators (arithmetic, logic, bitwise, compare, etc.)
+ * --st-punctuation ....... Brackets, separators, arrows
+ * --st-comment ........... Comments (line and block)
+ * --st-meta .............. Meta/special (decorators, modifiers, invalid)
+ */
+:root {
+  --st-keyword: var(--st-foreground);
+  --st-name: var(--st-foreground);
+  --st-literal: var(--st-foreground);
+  --st-operator: color-mix(in srgb, var(--st-foreground) 80%, transparent);
+  --st-punctuation: color-mix(in srgb, var(--st-foreground) 60%, transparent);
+  --st-comment: color-mix(in srgb, var(--st-foreground) 50%, transparent);
+  --st-meta: color-mix(in srgb, var(--st-foreground) 70%, transparent);
 }
 
 
@@ -55,138 +58,140 @@
 /* Use `.cm-editor` selector to ensure specificity exceeds CodeMirror defaults. */
 
 .cm-editor {
-  color: var(--foreground);
-  background-color: var(--background);
+  color: var(--st-foreground);
+  background-color: var(--st-background);
 }
 
 .cm-editor .cm-content {
-  caret-color: var(--caret);
+  caret-color: var(--st-caret);
 }
 
 .cm-editor .cm-cursor,
 .cm-editor .cm-dropCursor {
-  border-left-color: var(--caret);
+  border-left-color: var(--st-caret);
 }
 
 .cm-editor .cm-gutters {
-  background-color: var(--gutterBackground, transparent);
-  color: var(--gutterForeground);
+  background-color: var(--st-gutter-background);
+  color: var(--st-gutter-foreground);
   border: none;
 }
 
 .cm-editor .cm-activeLine {
-  background-color: var(--lineHighlight);
+  background-color: var(--st-line-highlight);
 }
 
 .cm-editor .cm-activeLineGutter {
-  background-color: var(--lineHighlight);
+  background-color: var(--st-line-highlight);
 }
 
 .cm-editor .cm-line > * {
-  background: var(--lineBackground);
+  background: var(--st-line-background);
 }
 
 .cm-editor.cm-focused .cm-selectionBackground,
 .cm-editor .cm-line::selection,
 .cm-editor .cm-selectionLayer .cm-selectionBackground,
 .cm-editor .cm-content ::selection {
-  background: var(--selection) !important;
+  background: var(--st-selection) !important;
 }
 
 .cm-editor .cm-selectionMatch {
-  background-color: var(--selectionMatch, var(--selection));
+  background-color: var(--st-selection-match, var(--st-selection));
 }
 
 
 /* --- Syntax highlighting classes --- */
 /* Maps CodeMirror classes to syntax colour variables. */
+/* Classes are organized by semantic group */
 
+/* Keywords */
+.cm-editor .cm-control-keyword,
+.cm-editor .cm-operator-keyword,
+.cm-editor .cm-definition-keyword,
+.cm-editor .cm-module-keyword,
 .cm-editor .cm-keyword {
-  color: var(--syntax-keyword);
+  color: var(--st-keyword);
 }
 
-.cm-editor .cm-string {
-  color: var(--syntax-string);
+/* Names and Identifiers */
+.cm-editor .cm-variable,
+.cm-editor .cm-variable-definition,
+.cm-editor .cm-property,
+.cm-editor .cm-property-definition,
+.cm-editor .cm-private-property,
+.cm-editor .cm-private-property-definition,
+.cm-editor .cm-label,
+.cm-editor .cm-class,
+.cm-editor .cm-class-definition,
+.cm-editor .cm-type,
+.cm-editor .cm-type-definition,
+.cm-editor .cm-function-call,
+.cm-editor .cm-function-declaration,
+.cm-editor .cm-method-call {
+  color: var(--st-name);
 }
 
-.cm-editor .cm-number {
-  color: var(--syntax-number);
+/* Literals */
+.cm-editor .cm-string,
+.cm-editor .cm-template-string,
+.cm-editor .cm-number,
+.cm-editor .cm-bool,
+.cm-editor .cm-null,
+.cm-editor .cm-atom,
+.cm-editor .cm-regexp,
+.cm-editor .cm-escape,
+.cm-editor .cm-self {
+  color: var(--st-literal);
 }
 
-.cm-editor .cm-comment {
-  color: var(--syntax-comment);
+/* Operators */
+.cm-editor .cm-arithmetic-operator,
+.cm-editor .cm-logic-operator,
+.cm-editor .cm-bitwise-operator,
+.cm-editor .cm-compare-operator,
+.cm-editor .cm-update-operator,
+.cm-editor .cm-definition-operator,
+.cm-editor .cm-deref-operator {
+  color: var(--st-operator);
 }
 
-.cm-editor .cm-variable {
-  color: var(--syntax-variable);
+/* Punctuation */
+.cm-editor .cm-paren,
+.cm-editor .cm-square-bracket,
+.cm-editor .cm-brace,
+.cm-editor .cm-interpolation-brace,
+.cm-editor .cm-punctuation,
+.cm-editor .cm-separator,
+.cm-editor .cm-arrow {
+  color: var(--st-punctuation);
 }
 
-.cm-editor .cm-function {
-  color: var(--syntax-function);
+/* Comments */
+.cm-editor .cm-line-comment,
+.cm-editor .cm-block-comment {
+  color: var(--st-comment);
 }
 
-.cm-editor .cm-type {
-  color: var(--syntax-type);
-}
-
-.cm-editor .cm-property {
-  color: var(--syntax-property);
-}
-
-.cm-editor .cm-attribute {
-  color: var(--syntax-attribute);
-}
-
-.cm-editor .cm-tag {
-  color: var(--syntax-tag);
-}
-
-.cm-editor .cm-bracket {
-  color: var(--syntax-bracket);
-}
-
-.cm-editor .cm-meta {
-  color: var(--syntax-meta);
-}
-
-.cm-editor .cm-class {
-  color: var(--syntax-class);
-}
-
-.cm-editor .cm-operator {
-  color: var(--syntax-operator);
-}
-
-.cm-editor .cm-atom {
-  color: var(--syntax-atom);
-}
-
-.cm-editor .cm-label {
-  color: var(--syntax-label);
-}
-
-.cm-editor .cm-special {
-  color: var(--syntax-special);
-}
-
-.cm-editor .cm-punctuation {
-  color: var(--syntax-punctuation);
-}
-
-.cm-editor .cm-unit {
-  color: var(--syntax-unit);
+/* Meta and Special */
+.cm-editor .cm-meta,
+.cm-editor .cm-modifier {
+  color: var(--st-meta);
 }
 
 .cm-editor .cm-invalid {
-  color: var(--syntax-invalid);
+  color: var(--st-foreground);
+  text-decoration: underline wavy red;
 }
+
 
 /* --- Pattern highlight styles --- */
 /* Used by minicode location highlighting. */
 
 .cm-editor .highlighted {
-  outline: solid 2px var(--highlight-color, var(--foreground));
+  outline: solid 2px var(--st-foreground);
 }
+
 
 /* --- Disable Animations --- */
 /* Applied when the 'Disable CSS Animations' setting is enabled.

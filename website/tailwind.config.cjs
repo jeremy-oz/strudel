@@ -21,16 +21,16 @@ module.exports = {
       },
       colors: {
         // codemirror-theme settings
-        background: 'var(--background)',
-        lineBackground: 'var(--lineBackground)',
-        foreground: 'var(--foreground)',
-        caret: 'var(--caret)',
-        selection: 'var(--selection)',
-        selectionMatch: 'var(--selectionMatch)',
-        gutterBackground: 'var(--gutterBackground)',
-        gutterForeground: 'var(--gutterForeground)',
-        gutterBorder: 'var(--gutterBorder)',
-        lineHighlight: 'var(--lineHighlight)',
+        background: 'var(--st-background)',
+        lineBackground: 'var(--st-line-background)',
+        foreground: 'var(--st-foreground)',
+        caret: 'var(--st-caret)',
+        selection: 'var(--st-selection)',
+        selectionMatch: 'var(--st-selection-match)',
+        gutterBackground: 'var(--st-gutter-background)',
+        gutterForeground: 'var(--st-gutter-foreground)',
+        gutterBorder: 'var(--st-gutter-border)',
+        lineHighlight: 'var(--st-line-highlight)',
       },
       spacing: {
         'app-height': 'var(--app-height)',
@@ -46,28 +46,28 @@ module.exports = {
               'code::after': {
                 content: 'none',
               },
-              color: 'var(--foreground)',
+              color: 'var(--st-foreground)',
               a: {
-                color: 'var(--foreground)',
+                color: 'var(--st-foreground)',
               },
               h1: {
-                color: 'var(--foreground)',
+                color: 'var(--st-foreground)',
               },
               h2: {
-                color: 'var(--foreground)',
+                color: 'var(--st-foreground)',
               },
               h3: {
-                color: 'var(--foreground)',
+                color: 'var(--st-foreground)',
               },
               h4: {
-                color: 'var(--foreground)',
+                color: 'var(--st-foreground)',
               },
               pre: {
-                color: 'var(--foreground)',
-                background: 'var(--background)',
+                color: 'var(--st-foreground)',
+                background: 'var(--st-background)',
               },
               code: {
-                color: 'var(--foreground)',
+                color: 'var(--st-foreground)',
               },
             },
           },
