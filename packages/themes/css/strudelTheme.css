@@ -20,13 +20,14 @@
   
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #c792ea;      /* Purple for keywords */
-  --st-name: #c792ea;         /* Purple for identifiers */
-  --st-literal: #c3e88d;      /* Green for strings, numbers */
-  --st-operator: #89ddff;     /* Cyan for operators */
-  --st-punctuation: #82aaff;  /* Blue for punctuation */
-  --st-comment: #7d8799;      /* Gray for comments */
-  --st-meta: #ffcb6b;         /* Yellow for meta */
+  --st-keyword: #c792ea;       /* Purple for keywords */
+  --st-name: #c792ea;          /* Purple for identifiers */
+  --st-literal: #c3e88d;       /* Green for strings, numbers */
+  --st-mini-notation: #c3e88d; /* Green for mini-notation (same as literals) */
+  --st-operator: #89ddff;      /* Cyan for operators */
+  --st-punctuation: #82aaff;   /* Blue for punctuation */
+  --st-comment: #7d8799;       /* Gray for comments */
+  --st-meta: #ffcb6b;          /* Yellow for meta */
   
   /* Extended UI Variables */
   --st-accent: #ffcc00;       /* Yellow accent (caret color) */
@@ -49,6 +50,10 @@
  * - Original used #ffffff (white) for t.invalid; now yellow (via --st-meta)
  * - Original used #c3e88d (green) for t.typeName and t.tagName; preserved
  * - Original used #82aaff (blue) for t.unit; now uses blue via punctuation
+ * 
+ * Mini-notation styling:
+ * - Original theme did not distinguish strings from other literals, so
+ *   --st-mini-notation is set to the same green as --st-literal
  * 
  * Extended UI variables use colors from the theme palette:
  * - success: green (matches string/literal color)
