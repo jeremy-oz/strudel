@@ -1,93 +1,54 @@
-/**
+/*
  * Tokyo Night Theme
- * 
- * Converted from tokyoNight.mjs
+ * A clean, dark theme with vibrant colors
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Core UI Colors */
-  --background: #1a1b26;
-  --lineBackground: #1a1b2699;
-  --foreground: #787c99;
-  --caret: #c0caf5;
-  --selection: #515c7e40;
-  --selectionMatch: #16161e;
-  --lineHighlight: #474b6611;
-  --gutterBackground: #1a1b26;
-  --gutterForeground: #787c99;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-keyword: #bb9af7;
-  --syntax-name: #c0caf5;
-  --syntax-deleted: #c0caf5;
-  --syntax-character: #c0caf5;
-  --syntax-macroName: #c0caf5;
-  --syntax-property: #7aa2f7;
-  --syntax-processingInstruction: #9ece6a;
-  --syntax-string: #9ece6a;
-  --syntax-inserted: #9ece6a;
-  --syntax-special: #9ece6a;
-  --syntax-function: #7aa2f7;
-  --syntax-label: #7aa2f7;
-  --syntax-color: #bb9af7;
-  --syntax-constant: #bb9af7;
-  --syntax-standard: #bb9af7;
-  --syntax-definition: #c0caf5;
-  --syntax-separator: #c0caf5;
-  --syntax-class: #c0caf5;
-  --syntax-number: #ff9e64;
-  --syntax-changed: #ff9e64;
-  --syntax-annotation: #ff9e64;
-  --syntax-modifier: #ff9e64;
-  --syntax-self: #ff9e64;
-  --syntax-namespace: #ff9e64;
-  --syntax-type: #0db9d7;
-  --syntax-operator: #bb9af7;
-  --syntax-operatorKeyword: #bb9af7;
-  --syntax-url: #b4f9f8;
-  --syntax-escape: #b4f9f8;
-  --syntax-regexp: #b4f9f8;
-  --syntax-link: #b4f9f8;
-  --syntax-meta: #444b6a;
-  --syntax-comment: #444b6a;
-  --syntax-strong: #787c99;
-  --syntax-emphasis: #787c99;
-  --syntax-heading: #89ddff;
-  --syntax-atom: #c0caf5;
-  --syntax-bool: #c0caf5;
-  --syntax-invalid: #ff5370;
-  --syntax-variable: #c0caf5;
-  --syntax-tag: #c0caf5;
-  --syntax-attribute: #c0caf5;
-  --syntax-bracket: #c0caf5;
-  --syntax-punctuation: #c0caf5;
-  --syntax-unit: #c0caf5;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: #1a1b26;
+  --st-line-background: #1a1b2699;
+  --st-foreground: #787c99;
+  --st-caret: #c0caf5;
+  --st-selection: #515c7e40;
+  --st-line-highlight: #474b6611;
+
+  /* Gutter */
+  --st-gutter-background: #1a1b26;
+  --st-gutter-foreground: #787c99;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #bb9af7;      /* Purple - keywords */
+  --st-name: #c0caf5;         /* Light blue - variables */
+  --st-literal: #ff9e64;      /* Orange - numbers */
+  --st-mini-notation: #9ece6a; /* Green - strings */
+  --st-operator: #bb9af7;     /* Purple - operators */
+  --st-punctuation: #c0caf5;  /* Light blue - punctuation */
+  --st-comment: #444b6a;      /* Gray - comments */
+  --st-meta: #444b6a;         /* Gray - meta */
 }
 
-/* Formatting */
-.cm-strong {
-  font-weight: bold;
+.cm-editor .cm-property,
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call,
+.cm-editor .cm-label {
+  color: #7aa2f7; /* Blue for properties and functions */
 }
 
-.cm-emphasis {
-  font-style: italic;
+.cm-editor .cm-type-definition {
+  color: #0db9d7; /* Cyan for type names */
 }
 
-.cm-link {
-  text-decoration: underline;
-}
-
-.cm-heading {
-  font-weight: bold;
-}
-
-.cm-strikethrough {
-  text-decoration: line-through;
-}
-
+/* Migration notes:
+ * - Original theme distinguished strings (#9ece6a green) from numbers (#ff9e64 orange)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Added specific overrides to preserve the Tokyo Night aesthetic
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.deleted, t.character, t.macroName, t.processingInstruction, t.inserted,
+ *   t.color, t.constant, t.standard, t.separator, t.changed, t.annotation,
+ *   t.modifier, t.namespace, t.url, t.escape, t.regexp, t.link, t.strong,
+ *   t.emphasis, t.heading, t.strikethrough
+ * - Original t.invalid was #ff5370 (red)
+ */
 

@@ -1,59 +1,45 @@
-/**
- * Blue Screen Light Theme
- * 
+/*
+ * Bluescreen Light Theme
  * A lighter blue screen theme
  * Made by Jade
- * Converted from bluescreenlight.mjs
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Palette */
-  --bluescreenlight-hex-0: rgb(75, 130, 247);
-  --bluescreenlight-hex-1: rgb(47, 108, 246);
-  --bluescreenlight-hex-2: rgb(255, 255, 255);
-  --bluescreenlight-hex-3: rgba(255, 255, 255, .3);
+  --st-light-dark: 'dark';
 
-  /* Core UI Colors */
-  --background: var(--bluescreenlight-hex-0);
-  --lineBackground: transparent;
-  --foreground: var(--bluescreenlight-hex-2);
-  --caret: var(--bluescreenlight-hex-2);
-  --selection: var(--bluescreenlight-hex-3);
-  --selectionMatch: var(--bluescreenlight-hex-0);
-  --lineHighlight: var(--bluescreenlight-hex-1);
-  --gutterBackground: var(--bluescreenlight-hex-0);
-  --gutterForeground: var(--bluescreenlight-hex-2);
-  
-  /* Syntax Highlighting Colors */
-  --syntax-function: var(--bluescreenlight-hex-2);
-  --syntax-url: var(--bluescreenlight-hex-2);
-  --syntax-processingInstruction: var(--bluescreenlight-hex-2);
-  --syntax-atom: var(--bluescreenlight-hex-2);
-  --syntax-bool: var(--bluescreenlight-hex-2);
-  --syntax-special: var(--bluescreenlight-hex-2);
-  --syntax-comment: var(--bluescreenlight-hex-3);
-  --syntax-bracket: var(--bluescreenlight-hex-3);
-  --syntax-brace: var(--bluescreenlight-hex-3);
-  --syntax-operator: var(--bluescreenlight-hex-3);
-  --syntax-variable: var(--bluescreenlight-hex-2);
-  --syntax-property: var(--bluescreenlight-hex-2);
-  --syntax-label: var(--bluescreenlight-hex-2);
-  --syntax-attribute: var(--bluescreenlight-hex-2);
-  --syntax-number: var(--bluescreenlight-hex-2);
-  --syntax-keyword: var(--bluescreenlight-hex-2);
-  --syntax-string: var(--bluescreenlight-hex-2);
-  --syntax-regexp: var(--bluescreenlight-hex-2);
-  --syntax-type: var(--bluescreenlight-hex-2);
-  --syntax-class: var(--bluescreenlight-hex-2);
-  --syntax-meta: var(--bluescreenlight-hex-2);
-  --syntax-invalid: var(--bluescreenlight-hex-2);
-  --syntax-unit: var(--bluescreenlight-hex-2);
-  --syntax-punctuation: var(--bluescreenlight-hex-2);
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  /* Palette */
+  --hex-0: rgb(75, 130, 247);
+  --hex-1: rgb(47, 108, 246);
+  --hex-2: rgb(255, 255, 255);
+  --hex-3: rgba(255, 255, 255, .3);
+
+  /* Core UI */
+  --st-background: var(--hex-0);
+  --st-line-background: transparent;
+  --st-foreground: var(--hex-2);
+  --st-caret: var(--hex-2);
+  --st-selection: var(--hex-3);
+  --st-line-highlight: var(--hex-1);
+
+  /* Gutter */
+  --st-gutter-background: var(--hex-0);
+  --st-gutter-foreground: var(--hex-2);
+
+  /* Syntax Highlighting - Two-color scheme */
+  --st-keyword: var(--hex-2);      /* White */
+  --st-name: var(--hex-2);         /* White */
+  --st-literal: var(--hex-2);      /* White */
+  --st-mini-notation: var(--hex-2); /* White */
+  --st-operator: var(--hex-2);     /* White */
+  --st-punctuation: var(--hex-3);  /* Dimmed white */
+  --st-comment: var(--hex-3);      /* Dimmed white */
+  --st-meta: var(--hex-2);         /* White */
 }
 
+/* Migration notes:
+ * - Original theme used t.url and t.processingInstruction which don't appear
+ *   in JavaScript parser output
+ * - Simple two-color scheme: bright white for code, dimmed white for comments/punctuation
+ * - Original t.compareOperator mapped separately, now grouped with punctuation
+ */
 

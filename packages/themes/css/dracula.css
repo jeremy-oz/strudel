@@ -1,54 +1,50 @@
-/**
+/*
  * Dracula Theme
- * 
+ * @name dracula
  * Michael Kaminsky (http://github.com/mkaminsky11)
  * Original dracula color scheme by Zeno Rocha (https://github.com/zenorocha/dracula-theme)
- * This is different from https://thememirror.net/dracula
- * Converted from dracula.mjs
+ * 
+ * Note: This is different from https://thememirror.net/dracula
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Color Variables */
-  --dracula-purple: #BD93F9;
+  --st-light-dark: 'dark';
 
-  /* Core UI Colors */
-  --background: #282a36;
-  --lineBackground: #282a3699;
-  --foreground: #f8f8f2;
-  --caret: #f8f8f0;
-  --selection: rgba(255, 255, 255, 0.1);
-  --selectionMatch: rgba(255, 255, 255, 0.2);
-  --lineHighlight: rgba(255, 255, 255, 0.1);
-  --gutterBackground: #282a36;
-  --gutterForeground: #6272a4;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-comment: #6272a4;
-  --syntax-string: #f1fa8c;
-  --syntax-atom: var(--dracula-purple);
-  --syntax-number: var(--dracula-purple);
-  --syntax-meta: #f8f8f2;
-  --syntax-label: #f8f8f2;
-  --syntax-variable: #f8f8f2;
-  --syntax-keyword: #ff79c6;
-  --syntax-tag: #ff79c6;
-  --syntax-operator: #ff79c6;
-  --syntax-function: #50fa7b;
-  --syntax-property: #50fa7b;
-  --syntax-type: #f8f8f2;
-  --syntax-class: #f8f8f2;
-  --syntax-attribute: #f8f8f2;
-  --syntax-bracket: #f8f8f2;
-  --syntax-punctuation: #f8f8f2;
-  --syntax-unit: #f8f8f2;
-  --syntax-invalid: #f8f8f2;
-  --syntax-special: #f8f8f2;
-  --syntax-bool: var(--dracula-purple);
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  /* Core UI */
+  --st-background: #282a36;
+  --st-line-background: #282a3699;
+  --st-foreground: #f8f8f2;
+  --st-caret: #f8f8f0;
+  --st-selection: rgba(255, 255, 255, 0.1);
+  --st-line-highlight: rgba(255, 255, 255, 0.1);
+
+  /* Gutter */
+  --st-gutter-background: #282a36;
+  --st-gutter-foreground: #6272a4;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #ff79c6;      /* Pink - keywords */
+  --st-name: #f8f8f2;         /* Light gray - variables */
+  --st-literal: #bd93f9;      /* Purple - numbers, bools */
+  --st-mini-notation: #f1fa8c; /* Yellow - strings */
+  --st-operator: #ff79c6;     /* Pink - operators */
+  --st-punctuation: #f8f8f2;  /* Light gray - punctuation */
+  --st-comment: #6272a4;      /* Blue-gray - comments */
+  --st-meta: #f8f8f2;         /* Light gray - meta */
 }
 
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call,
+.cm-editor .cm-property {
+  color: #50fa7b; /* Green for function calls and properties */
+}
+
+/* Migration notes:
+ * - Original theme distinguished strings (#f1fa8c yellow) from numbers (#bd93f9 purple)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.atom had conflicting mappings (purple in array, then purple again separately)
+ * - Added specific override for function calls and properties (#50fa7b green) to preserve
+ *   the distinctive Dracula look where functions are green
+ * - Original t.tagName may not appear in JavaScript parser output
+ */
 

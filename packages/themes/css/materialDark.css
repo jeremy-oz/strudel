@@ -1,121 +1,65 @@
-/**
+/*
  * Material Dark Theme
- * 
- * Converted from materialDark.mjs
+ * Based on Material Design colors
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Core UI Colors */
-  --background: #212121;
-  --lineBackground: #21212199;
-  --foreground: #bdbdbd;
-  --caret: #a0a4ae;
-  --selection: #d7d4f063;
-  --selectionMatch: #d7d4f063;
-  --lineHighlight: #333333;
-  --gutterBackground: #212121;
-  --gutterForeground: #999;
-  --gutterActiveForeground: #4f5b66;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-keyword: #cf6edf;
-  --syntax-name: #56c8d8;
-  --syntax-deleted: #56c8d8;
-  --syntax-character: #56c8d8;
-  --syntax-macroName: #56c8d8;
-  --syntax-property: #82AAFF;
-  --syntax-variable: #bdbdbd;
-  --syntax-function: #82AAFF;
-  --syntax-label: #cf6edf;
-  --syntax-color: #facf4e;
-  --syntax-constant: #facf4e;
-  --syntax-standard: #facf4e;
-  --syntax-definition: #56c8d8;
-  --syntax-separator: #56c8d8;
-  --syntax-brace: #cf6edf;
-  --syntax-annotation: #f07178;
-  --syntax-number: #f07178;
-  --syntax-changed: #f07178;
-  --syntax-modifier: #f07178;
-  --syntax-self: #f07178;
-  --syntax-namespace: #f07178;
-  --syntax-type: #f07178;
-  --syntax-class: #f07178;
-  --syntax-operator: #82AAFF;
-  --syntax-operatorKeyword: #82AAFF;
-  --syntax-tag: #99d066;
-  --syntax-squareBracket: #f07178;
-  --syntax-angleBracket: #606f7a;
-  --syntax-attribute: #bdbdbd;
-  --syntax-regexp: #f07178;
-  --syntax-quote: #6abf69;
-  --syntax-string: #99d066;
-  --syntax-link: #56c8d8;
-  --syntax-url: #facf4e;
-  --syntax-escape: #facf4e;
-  --syntax-special: #facf4e;
-  --syntax-meta: #707d8b;
-  --syntax-comment: #707d8b;
-  --syntax-monospace: #bdbdbd;
-  --syntax-strong: #f07178;
-  --syntax-emphasis: #99d066;
-  --syntax-heading: #facf4e;
-  --syntax-heading1: #facf4e;
-  --syntax-heading2: #facf4e;
-  --syntax-heading3: #facf4e;
-  --syntax-heading4: #facf4e;
-  --syntax-heading5: #facf4e;
-  --syntax-heading6: #facf4e;
-  --syntax-atom: #56c8d8;
-  --syntax-bool: #56c8d8;
-  --syntax-processingInstruction: #f07178;
-  --syntax-inserted: #f07178;
-  --syntax-contentSeparator: #56c8d8;
-  --syntax-invalid: #606f7a;
-  --syntax-punctuation: #bdbdbd;
-  --syntax-unit: #bdbdbd;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: #212121;
+  --st-line-background: #21212199;
+  --st-foreground: #bdbdbd;
+  --st-caret: #a0a4ae;
+  --st-selection: #d7d4f063;
+  --st-line-highlight: #333333;
+
+  /* Gutter */
+  --st-gutter-background: #212121;
+  --st-gutter-foreground: #999;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #cf6edf;      /* Purple - keywords */
+  --st-name: #bdbdbd;         /* Light gray - variables */
+  --st-literal: #f07178;      /* Red - numbers */
+  --st-mini-notation: #99d066; /* Green - strings */
+  --st-operator: #82AAFF;     /* Blue - operators */
+  --st-punctuation: #cf6edf;  /* Purple - punctuation, braces */
+  --st-comment: #707d8b;      /* Gray - comments (italic in original) */
+  --st-meta: #707d8b;         /* Gray - meta */
 }
 
-/* Formatting */
-.cm-link {
-  text-decoration: underline;
-  text-underline-position: under;
+.cm-editor .cm-property {
+  color: #82AAFF; /* Blue for properties */
 }
 
-.cm-comment {
-  font-style: italic;
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call {
+  color: #82AAFF; /* Blue for function calls */
 }
 
-.cm-strong {
-  font-weight: bold;
+.cm-editor .cm-class-definition,
+.cm-editor .cm-type-definition {
+  color: #f07178; /* Red for class/type names */
 }
 
-.cm-emphasis {
-  font-style: italic;
+.cm-editor .cm-comment,
+.cm-editor .cm-line-comment,
+.cm-editor .cm-block-comment {
+  font-style: italic; /* Italic comments as in original */
 }
 
-.cm-strikethrough {
-  text-decoration: line-through;
-}
-
-.cm-heading,
-.cm-heading1 {
-  font-weight: bold;
-}
-
-.cm-heading2,
-.cm-heading3,
-.cm-heading4 {
-  font-weight: bold;
-}
-
-.cm-invalid {
-  border-bottom: 1px dotted #f07178;
-}
-
+/* Migration notes:
+ * - Original theme distinguished strings (#99d066 green) from numbers (#f07178 red)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.variableName was #bdbdbd (light gray), different from properties (#82AAFF blue)
+ * - Added specific overrides to maintain the Material Design aesthetic
+ * - Original included many markdown/formatting tags that may not appear in JavaScript:
+ *   t.deleted, t.character, t.macroName, t.color, t.constant, t.standard, t.separator,
+ *   t.changed, t.annotation, t.modifier, t.namespace, t.squareBracket, t.angleBracket,
+ *   t.attributeName, t.quote, t.link, t.url, t.escape, t.strong, t.emphasis, t.monospace,
+ *   t.strikethrough, t.heading, t.processingInstruction, t.inserted, t.contentSeparator,
+ *   t.tagName, t.regexp
+ * - Original t.invalid had gray color with dotted red underline border
+ */
 

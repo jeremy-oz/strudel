@@ -1,10 +1,9 @@
 /*
  * Strudel Theme
- * Default theme for Strudel
+ * The default theme for Strudel
  */
 
 :root {
-  /* Light/dark mode indicator */
   --st-light-dark: 'dark';
 
   /* Core UI */
@@ -14,53 +13,37 @@
   --st-caret: #ffcc00;
   --st-selection: rgba(128, 203, 196, 0.5);
   --st-line-highlight: #00000050;
-  
+
+  /* Gutter */
   --st-gutter-background: transparent;
   --st-gutter-foreground: #8a919966;
-  
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #c792ea;       /* Purple for keywords */
-  --st-name: #c792ea;          /* Purple for identifiers */
-  --st-literal: #c3e88d;       /* Green for strings, numbers */
-  --st-mini-notation: #c3e88d; /* Green for mini-notation (same as literals) */
-  --st-operator: #89ddff;      /* Cyan for operators */
-  --st-punctuation: #82aaff;   /* Blue for punctuation */
-  --st-comment: #7d8799;       /* Gray for comments */
-  --st-meta: #ffcb6b;          /* Yellow for meta */
-  
-  /* Extended UI Variables */
-  --st-accent: #ffcc00;       /* Yellow accent (caret color) */
-  --st-success: #c3e88d;      /* Green (matches string/literal color) */
-  --st-warning: #ffcb6b;      /* Yellow (matches meta color) */
-  --st-error: #ff5370;        /* Red (original theme's commented-out number color) */
+  --st-keyword: #c792ea;       /* Purple - keywords */
+  --st-name: #c792ea;          /* Purple - identifiers (variables, properties) */
+  --st-literal: #c3e88d;       /* Green - strings, numbers */
+  --st-mini-notation: #c3e88d; /* Green - double-quoted strings */
+  --st-operator: #89ddff;      /* Cyan - operators */
+  --st-punctuation: #82aaff;   /* Blue - punctuation, brackets */
+  --st-comment: #7d8799;       /* Gray - comments */
+  --st-meta: #ffcb6b;          /* Yellow - meta, decorators */
 }
 
 /* Migration notes:
- * This theme was migrated using the semantic groups approach. The following
- * differences exist from the original:
- * 
- * - Original used #89ddff (cyan) for t.bool and t.labelName; now uses green
- * - Original used #f78c6c (orange) for t.atom; now uses green (note: original
- *   had conflicting definitions for t.atom)
- * - Original used #525154 (dark gray) for t.bracket; now uses blue
- * - Original used #82aaff (blue) for t.definition(t.variableName); now purple
- * - Original used #eeffff (very light) for t.special(t.variableName); now purple
- * - Original used #decb6b (yellow) for t.className; now purple
- * - Original used #ffffff (white) for t.invalid; now yellow (via --st-meta)
- * - Original used #c3e88d (green) for t.typeName and t.tagName; preserved
- * - Original used #82aaff (blue) for t.unit; now uses blue via punctuation
- * 
- * Mini-notation styling:
- * - Original theme did not distinguish strings from other literals, so
- *   --st-mini-notation is set to the same green as --st-literal
- * 
- * Extended UI variables use colors from the theme palette:
- * - success: green (matches string/literal color)
- * - warning: yellow (matches meta color)
- * - error: red from original commented-out number color (#ff5370)
- * 
- * Original theme included commented-out color variations showing the evolution
- * of the theme design.
+ * - Original theme had some duplicate/conflicting tag mappings:
+ *   - t.atom was mapped to both #89ddff (cyan) and #f78c6c (orange)
+ *   - t.special(t.variableName) was mapped to both #89ddff and #eeffff
+ * - Using Semantic Groups approach, some fine distinctions are simplified:
+ *   - t.bracket (#525154 dark gray) is now grouped with punctuation (#82aaff blue)
+ *   - t.className (#decb6b yellow-tan) is now grouped with names (#c792ea purple)
+ *   - t.typeName (#c3e88d green) is now grouped with names (#c792ea purple)
+ *   - t.invalid (#ffffff white) is now grouped with meta (#ffcb6b yellow)
+ *   - t.bool/t.atom (#89ddff cyan) are now grouped with literals (#c3e88d green)
+ *   - t.labelName (#89ddff cyan) is now grouped with names (#c792ea purple)
+ * - Original included t.unit, t.attributeName, t.tagName which may not appear in 
+ *   JavaScript parser output
+ * - The core color palette is preserved: purple for keywords/names, green for 
+ *   literals, cyan for operators, blue for punctuation, gray for comments, 
+ *   yellow for meta
  */
 

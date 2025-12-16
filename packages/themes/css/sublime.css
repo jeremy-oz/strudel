@@ -1,53 +1,60 @@
-/**
+/*
  * Sublime Theme
- * 
- * Converted from sublime.mjs
+ * Inspired by Sublime Text editor
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Core UI Colors */
-  --background: #303841;
-  --lineBackground: #30384199;
-  --foreground: #FFFFFF;
-  --caret: #FBAC52;
-  --selection: #4C5964;
-  --selectionMatch: #3A546E;
-  --lineHighlight: #00000059;
-  --gutterBackground: #303841;
-  --gutterForeground: #FFFFFF70;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-label: #A2A9B5;
-  --syntax-meta: #A2A9B5;
-  --syntax-comment: #A2A9B5;
-  --syntax-attribute: #B78FBA;
-  --syntax-keyword: #B78FBA;
-  --syntax-function: #5AB0B0;
-  --syntax-string: #99C592;
-  --syntax-regexp: #99C592;
-  --syntax-attributeValue: #99C592;
-  --syntax-operator: #f47954;
-  --syntax-tag: #E35F63;
-  --syntax-modifier: #E35F63;
-  --syntax-number: #fbac52;
-  --syntax-definition: #fbac52;
-  --syntax-class: #fbac52;
-  --syntax-definitionVariable: #fbac52;
-  --syntax-atom: #E35F63;
-  --syntax-bool: #E35F63;
-  --syntax-special: #E35F63;
-  --syntax-variable: #539ac4;
-  --syntax-property: #36b7b5;
-  --syntax-type: #629ccd;
-  --syntax-invalid: #FFFFFF;
-  --syntax-unit: #FFFFFF;
-  --syntax-punctuation: #FFFFFF;
-  --syntax-bracket: #FFFFFF;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: #303841;
+  --st-line-background: #30384199;
+  --st-foreground: #FFFFFF;
+  --st-caret: #FBAC52;
+  --st-selection: #4C5964;
+  --st-line-highlight: #00000059;
+
+  /* Gutter */
+  --st-gutter-background: #303841;
+  --st-gutter-foreground: #FFFFFF70;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #B78FBA;      /* Purple - keywords */
+  --st-name: #539ac4;         /* Blue - variables */
+  --st-literal: #fbac52;      /* Orange - numbers */
+  --st-mini-notation: #99C592; /* Green - strings */
+  --st-operator: #f47954;     /* Orange - operators */
+  --st-punctuation: #FFFFFF;  /* White - punctuation */
+  --st-comment: #A2A9B5;      /* Gray - comments */
+  --st-meta: #A2A9B5;         /* Gray - meta */
 }
 
+.cm-editor .cm-property {
+  color: #36b7b5; /* Cyan for properties */
+}
+
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call {
+  color: #5AB0B0; /* Cyan for function calls */
+}
+
+.cm-editor .cm-class-definition,
+.cm-editor .cm-variable-definition {
+  color: #fbac52; /* Orange for class/variable definitions */
+}
+
+.cm-editor .cm-type {
+  color: #629ccd; /* Blue for types */
+}
+
+/* Migration notes:
+ * - Original theme distinguished strings (#99C592 green) from numbers (#fbac52 orange)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.propertyName had conflicting mappings (#629ccd blue and #36b7b5 cyan)
+ * - Using final mapping (#36b7b5 cyan) for properties
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.attributeName, t.attributeValue, t.tagName, t.modifier, t.regexp
+ * - Added specific overrides to preserve the Sublime aesthetic
+ * - Original t.labelName was #A2A9B5 (gray), now grouped with names
+ */
 

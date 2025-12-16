@@ -1,55 +1,48 @@
-/**
+/*
  * Teletext Theme
- * 
- * Converted from teletext.mjs
+ * Inspired by classic teletext/videotext systems
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Color Variables */
-  --teletext-colorA: #6edee4;
-  --teletext-colorB: white;
-  --teletext-colorC: red;
-  --teletext-colorD: #f8fc55;
-  --teletext-punctuation: var(--teletext-colorD);
-  --teletext-mini: var(--teletext-colorB);
+  --st-light-dark: 'dark';
 
-  /* Core UI Colors */
-  --background: #000000;
-  --lineBackground: #00000040;
-  --foreground: var(--teletext-colorA);
-  --caret: var(--teletext-colorC);
-  --selection: var(--teletext-colorD);
-  --selectionMatch: var(--teletext-colorA);
-  --lineHighlight: #6edee440;
-  --gutterBackground: transparent;
-  --gutterForeground: #8a919966;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-label: var(--teletext-colorB);
-  --syntax-keyword: var(--teletext-colorA);
-  --syntax-operator: var(--teletext-mini);
-  --syntax-special: var(--teletext-colorA);
-  --syntax-type: var(--teletext-colorA);
-  --syntax-atom: var(--teletext-colorA);
-  --syntax-number: var(--teletext-mini);
-  --syntax-function: var(--teletext-colorA);
-  --syntax-string: var(--teletext-mini);
-  --syntax-comment: var(--teletext-punctuation);
-  --syntax-variable: var(--teletext-colorA);
-  --syntax-tag: var(--teletext-colorA);
-  --syntax-bracket: var(--teletext-punctuation);
-  --syntax-meta: var(--teletext-colorA);
-  --syntax-attribute: var(--teletext-colorA);
-  --syntax-property: var(--teletext-colorA);
-  --syntax-class: var(--teletext-colorA);
-  --syntax-invalid: var(--teletext-colorC);
-  --syntax-unit: var(--teletext-punctuation);
-  --syntax-punctuation: var(--teletext-punctuation);
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  /* Color Palette */
+  --color-a: #6edee4; /* Cyan */
+  --color-b: white;   /* White */
+  --color-c: red;     /* Red */
+  --color-d: #f8fc55; /* Yellow */
+
+  /* Core UI */
+  --st-background: #000000;
+  --st-line-background: #00000040;
+  --st-foreground: var(--color-a);
+  --st-caret: var(--color-c);
+  --st-selection: var(--color-d);
+  --st-line-highlight: #6edee440;
+
+  /* Gutter */
+  --st-gutter-background: transparent;
+  --st-gutter-foreground: #8a919966;
+
+  /* Syntax Highlighting - Simple scheme */
+  --st-keyword: var(--color-a);      /* Cyan - keywords */
+  --st-name: var(--color-a);         /* Cyan - variables, properties */
+  --st-literal: var(--color-b);      /* White - numbers */
+  --st-mini-notation: var(--color-b); /* White - strings */
+  --st-operator: var(--color-b);     /* White - operators */
+  --st-punctuation: var(--color-d);  /* Yellow - punctuation */
+  --st-comment: var(--color-d);      /* Yellow - comments */
+  --st-meta: var(--color-a);         /* Cyan - meta */
 }
 
+.cm-editor .cm-invalid {
+  color: var(--color-c); /* Red for invalid */
+}
+
+/* Migration notes:
+ * - Original theme used simple color scheme inspired by teletext systems
+ * - Cyan for most code elements, white for literals, yellow for punctuation/comments
+ * - Original included t.tagName, t.unit which may not appear in JavaScript parser output
+ * - Maintains the retro teletext aesthetic with limited color palette
+ */
 

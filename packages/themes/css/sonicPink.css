@@ -1,58 +1,48 @@
-/**
+/*
  * Sonic Pink Theme
- * 
- * Converted from sonic-pink.mjs
+ * Vibrant retro-inspired theme with hot pink accent
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Palette */
-  --sonicpink-hex-0: #1e1e1e;
-  --sonicpink-hex-1: #fbde2d;
-  --sonicpink-hex-2: #ff1493;
-  --sonicpink-hex-3: #4c83ff;
-  --sonicpink-hex-4: #ededed;
-  --sonicpink-hex-5: #cccccc;
-  --sonicpink-hex-6: #ffffff30;
-  --sonicpink-hex-7: #dc2f8c;
+  --st-light-dark: 'dark';
 
-  /* Core UI Colors */
-  --background: #000000;
-  --lineBackground: transparent;
-  --foreground: var(--sonicpink-hex-4);
-  --caret: var(--sonicpink-hex-4);
-  --selection: var(--sonicpink-hex-6);
-  --lineHighlight: var(--sonicpink-hex-0);
-  --gutterBackground: var(--sonicpink-hex-0);
-  --gutterForeground: var(--sonicpink-hex-5);
-  
-  /* Syntax Highlighting Colors */
-  --syntax-function: var(--sonicpink-hex-4);
-  --syntax-url: var(--sonicpink-hex-4);
-  --syntax-processingInstruction: var(--sonicpink-hex-4);
-  --syntax-atom: var(--sonicpink-hex-3);
-  --syntax-bool: var(--sonicpink-hex-3);
-  --syntax-special: var(--sonicpink-hex-3);
-  --syntax-comment: #54636D;
-  --syntax-variable: var(--sonicpink-hex-4);
-  --syntax-property: var(--sonicpink-hex-4);
-  --syntax-label: var(--sonicpink-hex-4);
-  --syntax-attribute: var(--sonicpink-hex-3);
-  --syntax-number: var(--sonicpink-hex-3);
-  --syntax-keyword: var(--sonicpink-hex-1);
-  --syntax-string: var(--sonicpink-hex-2);
-  --syntax-regexp: var(--sonicpink-hex-2);
-  --syntax-type: var(--sonicpink-hex-4);
-  --syntax-class: var(--sonicpink-hex-4);
-  --syntax-meta: var(--sonicpink-hex-4);
-  --syntax-invalid: var(--sonicpink-hex-4);
-  --syntax-unit: var(--sonicpink-hex-4);
-  --syntax-punctuation: var(--sonicpink-hex-4);
-  --syntax-bracket: var(--sonicpink-hex-4);
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  /* Color Palette */
+  --hex-0: #1e1e1e;
+  --hex-1: #fbde2d; /* Yellow */
+  --hex-2: #ff1493; /* Hot pink */
+  --hex-3: #4c83ff; /* Blue */
+  --hex-4: #ededed; /* Light gray */
+  --hex-5: #cccccc; /* Gray */
+  --hex-6: #ffffff30; /* Transparent white */
+  --hex-7: #dc2f8c; /* Dark pink */
+
+  /* Core UI */
+  --st-background: #000000;
+  --st-line-background: transparent;
+  --st-foreground: var(--hex-4);
+  --st-caret: var(--hex-4);
+  --st-selection: var(--hex-6);
+  --st-line-highlight: var(--hex-0);
+
+  /* Gutter */
+  --st-gutter-background: var(--hex-0);
+  --st-gutter-foreground: var(--hex-5);
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: var(--hex-1);      /* Yellow - keywords */
+  --st-name: var(--hex-4);         /* Light gray - variables, properties */
+  --st-literal: var(--hex-3);      /* Blue - numbers, bools */
+  --st-mini-notation: var(--hex-2); /* Hot pink - strings */
+  --st-operator: var(--hex-1);     /* Yellow - operators */
+  --st-punctuation: var(--hex-4);  /* Light gray - punctuation */
+  --st-comment: #54636D;           /* Gray - comments */
+  --st-meta: var(--hex-4);         /* Light gray - meta */
 }
 
+/* Migration notes:
+ * - Original theme used t.url and t.processingInstruction which don't appear
+ *   in JavaScript parser output
+ * - Vibrant color scheme with hot pink for strings, yellow for keywords
+ * - Original t.atom and t.bool were blue (#4c83ff), now grouped with literals
+ */
 

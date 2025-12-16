@@ -1,56 +1,45 @@
-/**
+/*
  * Red Text Theme
- * 
- * Converted from red-text.mjs
+ * Retro red monochrome terminal theme
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Palette */
-  --redtext-hex-0: #000000;
-  --redtext-hex-1: #ff5356;
-  --redtext-hex-2: #bd312a;
-  --redtext-hex-3: #54636D;
-  --redtext-hex-4: #171717;
+  --st-light-dark: 'dark';
 
-  /* Core UI Colors */
-  --background: var(--redtext-hex-0);
-  --lineBackground: transparent;
-  --foreground: var(--redtext-hex-2);
-  --caret: var(--redtext-hex-2);
-  --selection: var(--redtext-hex-4);
-  --selectionMatch: var(--redtext-hex-0);
-  --lineHighlight: var(--redtext-hex-0);
-  --gutterBackground: var(--redtext-hex-0);
-  --gutterForeground: var(--redtext-hex-3);
-  
-  /* Syntax Highlighting Colors */
-  --syntax-function: var(--redtext-hex-2);
-  --syntax-url: var(--redtext-hex-2);
-  --syntax-processingInstruction: var(--redtext-hex-2);
-  --syntax-atom: var(--redtext-hex-1);
-  --syntax-bool: var(--redtext-hex-1);
-  --syntax-special: var(--redtext-hex-1);
-  --syntax-comment: var(--redtext-hex-3);
-  --syntax-variable: var(--redtext-hex-2);
-  --syntax-property: var(--redtext-hex-2);
-  --syntax-label: var(--redtext-hex-2);
-  --syntax-attribute: var(--redtext-hex-1);
-  --syntax-number: var(--redtext-hex-1);
-  --syntax-keyword: var(--redtext-hex-2);
-  --syntax-string: var(--redtext-hex-1);
-  --syntax-regexp: var(--redtext-hex-1);
-  --syntax-type: var(--redtext-hex-2);
-  --syntax-class: var(--redtext-hex-2);
-  --syntax-meta: var(--redtext-hex-2);
-  --syntax-invalid: var(--redtext-hex-2);
-  --syntax-unit: var(--redtext-hex-2);
-  --syntax-punctuation: var(--redtext-hex-2);
-  --syntax-bracket: var(--redtext-hex-2);
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  /* Palette */
+  --hex-0: #000000;
+  --hex-1: #ff5356;
+  --hex-2: #bd312a;
+  --hex-3: #54636D;
+  --hex-4: #171717;
+
+  /* Core UI */
+  --st-background: var(--hex-0);
+  --st-line-background: transparent;
+  --st-foreground: var(--hex-2);
+  --st-caret: var(--hex-2);
+  --st-selection: var(--hex-4);
+  --st-line-highlight: var(--hex-0);
+
+  /* Gutter */
+  --st-gutter-background: var(--hex-0);
+  --st-gutter-foreground: var(--hex-3);
+
+  /* Syntax Highlighting - Two-color red scheme */
+  --st-keyword: var(--hex-2);      /* Dark red */
+  --st-name: var(--hex-2);         /* Dark red */
+  --st-literal: var(--hex-1);      /* Bright red */
+  --st-mini-notation: var(--hex-1); /* Bright red */
+  --st-operator: var(--hex-2);     /* Dark red */
+  --st-punctuation: var(--hex-2);  /* Dark red */
+  --st-comment: var(--hex-3);      /* Gray */
+  --st-meta: var(--hex-2);         /* Dark red */
 }
 
+/* Migration notes:
+ * - Original theme used t.url and t.processingInstruction which don't appear
+ *   in JavaScript parser output
+ * - Simple two-tone red scheme: dark red for most code, bright red for literals
+ * - Maintains retro terminal aesthetic with minimal color variation
+ */
 

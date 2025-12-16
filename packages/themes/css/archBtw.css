@@ -1,60 +1,45 @@
-/**
+/*
  * Arch Btw Theme
- * 
  * Modern terminal inspired theme
  * Made by Jade
- * Converted from archBtw.mjs
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Palette */
-  --archbtw-hex-0: rgb(0, 0, 0);
-  --archbtw-hex-1: rgb(82, 208, 250);
-  --archbtw-hex-2: rgba(113, 208, 250, .4);
-  --archbtw-hex-3: rgba(113, 208, 250, .15);
+  --st-light-dark: 'dark';
 
-  /* Core UI Colors */
-  --background: var(--archbtw-hex-0);
-  --lineBackground: transparent;
-  --foreground: var(--archbtw-hex-1);
-  --caret: var(--archbtw-hex-1);
-  --selection: var(--archbtw-hex-2);
-  --selectionMatch: var(--archbtw-hex-0);
-  --lineHighlight: var(--archbtw-hex-0);
-  --gutterBackground: var(--archbtw-hex-0);
-  --gutterForeground: var(--archbtw-hex-2);
-  
-  /* Syntax Highlighting Colors */
-  --syntax-function: var(--archbtw-hex-1);
-  --syntax-url: var(--archbtw-hex-1);
-  --syntax-processingInstruction: var(--archbtw-hex-1);
-  --syntax-atom: var(--archbtw-hex-1);
-  --syntax-bool: var(--archbtw-hex-1);
-  --syntax-special: var(--archbtw-hex-1);
-  --syntax-comment: var(--archbtw-hex-2);
-  --syntax-brace: var(--archbtw-hex-2);
-  --syntax-bracket: var(--archbtw-hex-2);
-  --syntax-variable: var(--archbtw-hex-1);
-  --syntax-property: var(--archbtw-hex-1);
-  --syntax-label: var(--archbtw-hex-1);
-  --syntax-attribute: var(--archbtw-hex-1);
-  --syntax-number: var(--archbtw-hex-1);
-  --syntax-keyword: var(--archbtw-hex-1);
-  --syntax-string: var(--archbtw-hex-1);
-  --syntax-regexp: var(--archbtw-hex-1);
-  --syntax-operator: var(--archbtw-hex-1);
-  --syntax-tag: var(--archbtw-hex-1);
-  --syntax-type: var(--archbtw-hex-1);
-  --syntax-class: var(--archbtw-hex-1);
-  --syntax-meta: var(--archbtw-hex-1);
-  --syntax-invalid: var(--archbtw-hex-1);
-  --syntax-unit: var(--archbtw-hex-1);
-  --syntax-punctuation: var(--archbtw-hex-1);
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  /* Palette */
+  --hex-0: rgb(0, 0, 0);
+  --hex-1: rgb(82, 208, 250);
+  --hex-2: rgba(113, 208, 250, .4);
+  --hex-3: rgba(113, 208, 250, .15);
+
+  /* Core UI */
+  --st-background: var(--hex-0);
+  --st-line-background: transparent;
+  --st-foreground: var(--hex-1);
+  --st-caret: var(--hex-1);
+  --st-selection: var(--hex-2);
+  --st-line-highlight: var(--hex-0);
+
+  /* Gutter */
+  --st-gutter-background: var(--hex-0);
+  --st-gutter-foreground: var(--hex-2);
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: var(--hex-1);      /* Bright cyan */
+  --st-name: var(--hex-1);         /* Bright cyan */
+  --st-literal: var(--hex-1);      /* Bright cyan */
+  --st-mini-notation: var(--hex-1); /* Bright cyan */
+  --st-operator: var(--hex-1);     /* Bright cyan */
+  --st-punctuation: var(--hex-2);  /* Dimmed cyan */
+  --st-comment: var(--hex-2);      /* Dimmed cyan */
+  --st-meta: var(--hex-1);         /* Bright cyan */
 }
 
+/* Migration notes:
+ * - Original theme used t.url and t.processingInstruction which don't appear
+ *   in JavaScript parser output - these were likely never matched
+ * - Simple two-color scheme: bright cyan for code, dimmed cyan for punctuation/comments
+ * - Original mapped t.brace and t.bracket to dimmed cyan, now grouped with punctuation
+ */
 

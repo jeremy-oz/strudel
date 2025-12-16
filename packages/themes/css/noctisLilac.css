@@ -1,61 +1,69 @@
-/**
+/*
  * Noctis Lilac Theme
- * 
- * Converted from noctisLilac.mjs
+ * Light purple theme with high contrast
  */
 
 :root {
-  --lightDark: 'light';
-  /* Core UI Colors */
-  --background: #f2f1f8;
-  --lineBackground: #f2f1f899;
-  --foreground: #0c006b;
-  --caret: #5c49e9;
-  --selection: #d5d1f2;
-  --selectionMatch: #d5d1f2;
-  --lineHighlight: #16067911;
-  --gutterBackground: #f2f1f8;
-  --gutterForeground: #0c006b70;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-comment: #9995b7;
-  --syntax-keyword: #ff5792;
-  --syntax-definitionKeyword: #ff5792;
-  --syntax-modifier: #ff5792;
-  --syntax-class: #0094f0;
-  --syntax-tag: #0094f0;
-  --syntax-definition: #0094f0;
-  --syntax-number: #5842ff;
-  --syntax-bool: #5842ff;
-  --syntax-null: #5842ff;
-  --syntax-special: #5842ff;
-  --syntax-function: #0095a8;
-  --syntax-type: #b3694d;
-  --syntax-property: #fa8900;
-  --syntax-variable: #fa8900;
-  --syntax-operator: #ff5792;
-  --syntax-self: #e64100;
-  --syntax-string: #00b368;
-  --syntax-regexp: #00b368;
-  --syntax-paren: #0431fa;
-  --syntax-bracket: #0431fa;
-  --syntax-label: #00bdd6;
-  --syntax-attribute: #e64100;
-  --syntax-angleBracket: #9995b7;
-  --syntax-meta: #0c006b;
-  --syntax-invalid: #0c006b;
-  --syntax-unit: #0c006b;
-  --syntax-punctuation: #0c006b;
-  --syntax-atom: #5842ff;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'light';
+
+  /* Core UI */
+  --st-background: #f2f1f8;
+  --st-line-background: #f2f1f899;
+  --st-foreground: #0c006b;
+  --st-caret: #5c49e9;
+  --st-selection: #d5d1f2;
+  --st-line-highlight: #16067911;
+
+  /* Gutter */
+  --st-gutter-background: #f2f1f8;
+  --st-gutter-foreground: #0c006b70;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #ff5792;      /* Pink - keywords (bold in original) */
+  --st-name: #fa8900;         /* Orange - variables, properties */
+  --st-literal: #5842ff;      /* Blue - numbers, bools */
+  --st-mini-notation: #00b368; /* Green - strings */
+  --st-operator: #ff5792;     /* Pink - operators */
+  --st-punctuation: #0431fa;  /* Blue - punctuation */
+  --st-comment: #9995b7;      /* Gray - comments */
+  --st-meta: #fa8900;         /* Orange - meta */
 }
 
-/* Formatting */
-.cm-keyword {
-  font-weight: bold;
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call,
+.cm-editor .cm-property-definition {
+  color: #0095a8; /* Cyan for function calls and definitions */
 }
 
+.cm-editor .cm-class-definition,
+.cm-editor .cm-type-definition {
+  color: #0094f0; /* Blue for class/type names */
+}
+
+.cm-editor .cm-label {
+  color: #00bdd6; /* Cyan for labels */
+}
+
+.cm-editor .cm-self {
+  color: #e64100; /* Orange for self/this */
+}
+
+.cm-editor .cm-control-keyword,
+.cm-editor .cm-operator-keyword,
+.cm-editor .cm-definition-keyword,
+.cm-editor .cm-module-keyword,
+.cm-editor .cm-keyword {
+  font-weight: bold; /* Bold keywords as in original */
+}
+
+/* Migration notes:
+ * - Original theme distinguished strings (#00b368 green) from numbers (#5842ff blue)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Added specific overrides to preserve the distinctive Noctis Lilac look
+ * - Original t.propertyName and t.variableName both used #fa8900 (orange)
+ * - Original t.definitionKeyword and t.modifier used #ff5792 (pink), now grouped with keywords
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.tagName, t.definitionKeyword, t.modifier, t.angleBracket, t.attributeName
+ * - Preserved bold font-weight for keywords from original theme
+ */
 

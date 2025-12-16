@@ -1,50 +1,41 @@
-/**
+/*
  * Darcula Theme
- * 
- * IntelliJ IDEA darcula theme
+ * Name: IntelliJ IDEA darcula theme
  * From IntelliJ IDEA by JetBrains
- * Converted from darcula.mjs
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Core UI Colors */
-  --background: #242424;
-  --lineBackground: #24242499;
-  --foreground: #f8f8f2;
-  --caret: #FFFFFF;
-  --selection: rgba(255, 255, 255, 0.1);
-  --selectionMatch: rgba(255, 255, 255, 0.2);
-  --lineHighlight: rgba(255, 255, 255, 0.1);
-  --gutterBackground: transparent;
-  --gutterForeground: #999;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-label: #CCCCCC;
-  --syntax-atom: #7A9EC2;
-  --syntax-number: #7A9EC2;
-  --syntax-comment: #707070;
-  --syntax-string: #6A8759;
-  --syntax-variable: #CCCCCC;
-  --syntax-operator: #CCCCCC;
-  --syntax-function: #FFC66D;
-  --syntax-property: #FFC66D;
-  --syntax-meta: #FFC66D;
-  --syntax-class: #FFC66D;
-  --syntax-keyword: #CC7832;
-  --syntax-tag: #ff79c6;
-  --syntax-type: #ffb86c;
-  --syntax-attribute: #CCCCCC;
-  --syntax-bracket: #CCCCCC;
-  --syntax-punctuation: #CCCCCC;
-  --syntax-unit: #CCCCCC;
-  --syntax-invalid: #CCCCCC;
-  --syntax-special: #CCCCCC;
-  --syntax-bool: #7A9EC2;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: #242424;
+  --st-line-background: #24242499;
+  --st-foreground: #f8f8f2;
+  --st-caret: #FFFFFF;
+  --st-selection: rgba(255, 255, 255, 0.1);
+  --st-line-highlight: rgba(255, 255, 255, 0.1);
+
+  /* Gutter */
+  --st-gutter-background: transparent;
+  --st-gutter-foreground: #999;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #CC7832;      /* Orange - keywords */
+  --st-name: #FFC66D;         /* Yellow - variables, properties, functions */
+  --st-literal: #7A9EC2;      /* Blue - numbers */
+  --st-mini-notation: #6A8759; /* Green - strings */
+  --st-operator: #CCCCCC;     /* Light gray - operators */
+  --st-punctuation: #CCCCCC;  /* Light gray - punctuation */
+  --st-comment: #707070;      /* Gray - comments */
+  --st-meta: #FFC66D;         /* Yellow - meta */
 }
 
+/* Migration notes:
+ * - Original theme distinguished strings (#6A8759 green) from numbers (#7A9EC2 blue)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.className was #FFC66D (yellow), now grouped with names
+ * - Original t.typeName was #ffb86c (orange), now grouped with names (#FFC66D yellow)
+ * - Original t.tagName was #ff79c6 (pink), may not appear in JavaScript parser output
+ * - Original t.labelName was #CCCCCC (light gray), now grouped with names
+ */
 

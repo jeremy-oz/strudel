@@ -1,54 +1,48 @@
-/**
+/*
  * Algoboy Theme
- * 
- * Converted from algoboy.mjs
+ * Game Boy inspired color palette theme
+ * Uses 'Sour Watermelon B' palette from:
+ * https://www.deviantart.com/advancedfan2020/art/Game-Boy-Palette-Set-Color-HEX-Part-09-920495662
  */
 
 :root {
-  --lightDark: 'dark';
-  
-  /* Palettes */
-  
-  /* https://www.deviantart.com/advancedfan2020/art/Game-Boy-Palette-Set-Color-HEX-Part-09-920495662 */
-  /* Central Florida A-E, Feminine Energy A-E, Sour Watermelon A-E */
-  /* https://www.deviantart.com/advancedfan2020/art/Game-Boy-Palette-Set-Color-HEX-Part-02-920073260 */
-  /* Peri Peaceful A-E, Hichem Palette B-D, JSR2 A */
+  --st-light-dark: 'dark';
 
-  /* Sour Watermelon B */
-  --algoboy-palette-0: #996666;
-  --algoboy-palette-1: #6B4747;
-  --algoboy-palette-2: #3D2929;
-  --algoboy-palette-3: #0F0A0A;
+  /* Palette: Sour Watermelon B */
+  --palette-0: #996666;  /* Lightest */
+  --palette-1: #6B4747;  /* Mid-light */
+  --palette-2: #3D2929;  /* Mid-dark */
+  --palette-3: #0F0A0A;  /* Darkest */
 
-  /* Core UI Colors */
-  --background: var(--algoboy-palette-3);
-  --lineBackground: color-mix(in srgb, var(--algoboy-palette-3) 56%, transparent);
-  --foreground: var(--algoboy-palette-1);
-  --caret: var(--algoboy-palette-0);
-  --selection: var(--algoboy-palette-0);
-  --selectionMatch: var(--algoboy-palette-1);
-  --lineHighlight: var(--algoboy-palette-3);
-  --gutterBackground: transparent;
-  --gutterForeground: var(--algoboy-palette-0);
-  
-  /* Syntax Highlighting Colors */
-  --syntax-comment: var(--algoboy-palette-2);
-  --syntax-string: var(--algoboy-palette-1);
-  --syntax-atom: var(--algoboy-palette-1);
-  --syntax-number: var(--algoboy-palette-1);
-  --syntax-meta: var(--algoboy-palette-0);
-  --syntax-label: var(--algoboy-palette-0);
-  --syntax-variable: var(--algoboy-palette-0);
-  --syntax-keyword: var(--algoboy-palette-1);
-  --syntax-tag: var(--algoboy-palette-1);
-  --syntax-operator: var(--algoboy-palette-1);
-  --syntax-bool: var(--algoboy-palette-0);
-  --syntax-special: var(--algoboy-palette-0);
-  --syntax-function: var(--algoboy-palette-0);
-  --syntax-property: var(--algoboy-palette-0);
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  /* Core UI */
+  --st-background: var(--palette-3);
+  --st-line-background: #0f0a0a90;
+  --st-foreground: var(--palette-1);
+  --st-caret: var(--palette-0);
+  --st-selection: var(--palette-0);
+  --st-line-highlight: var(--palette-3);
+
+  /* Gutter */
+  --st-gutter-background: transparent;
+  --st-gutter-foreground: var(--palette-0);
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: var(--palette-1);      /* Keywords */
+  --st-name: var(--palette-0);         /* Variables, properties, functions */
+  --st-literal: var(--palette-1);      /* Strings, numbers, bools */
+  --st-mini-notation: var(--palette-1); /* Double-quoted strings */
+  --st-operator: var(--palette-1);     /* Operators */
+  --st-punctuation: var(--palette-1);  /* Punctuation */
+  --st-comment: var(--palette-2);      /* Comments */
+  --st-meta: var(--palette-0);         /* Meta, decorators */
 }
+
+/* Migration notes:
+ * - Original theme included multiple palette options; using 'Sour Watermelon B'
+ * - Original had conflicting t.atom mappings (both palette[1] and palette[0])
+ * - Using Semantic Groups approach simplifies the 4-color palette scheme
+ * - Light colors (palette[0]) used for emphasis (names, meta)
+ * - Mid colors (palette[1]) used for code elements
+ * - Dark colors (palette[2]) used for comments
+ */
 

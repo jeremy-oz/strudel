@@ -1,129 +1,68 @@
-/**
+/*
  * Gruvbox Dark Theme
- * 
  * Author: morhetz
  * From github.com/codemirror/codemirror5/blob/master/theme/gruvbox-dark.css
- * Converted from gruvboxDark.mjs
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Core UI Colors */
-  --background: #282828;
-  --lineBackground: #28282899;
-  --foreground: #ebdbb2;
-  --caret: #ebdbb2;
-  --selection: #b99d555c;
-  --selectionMatch: #b99d555c;
-  --lineHighlight: #baa1602b;
-  --gutterBackground: #282828;
-  --gutterForeground: #7c6f64;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-keyword: #fb4934;
-  --syntax-name: #8ec07c;
-  --syntax-deleted: #8ec07c;
-  --syntax-character: #8ec07c;
-  --syntax-property: #8ec07c;
-  --syntax-macroName: #8ec07c;
-  --syntax-variable: #83a598;
-  --syntax-function: #8ec07c;
-  --syntax-label: #ebdbb2;
-  --syntax-color: #d3869b;
-  --syntax-constant: #d3869b;
-  --syntax-standard: #d3869b;
-  --syntax-definition: #ebdbb2;
-  --syntax-separator: #ebdbb2;
-  --syntax-brace: #ebdbb2;
-  --syntax-annotation: #d3869b;
-  --syntax-number: #d3869b;
-  --syntax-changed: #d3869b;
-  --syntax-modifier: #d3869b;
-  --syntax-self: #d3869b;
-  --syntax-namespace: #d3869b;
-  --syntax-type: #fabd2f;
-  --syntax-class: #fabd2f;
-  --syntax-operatorKeyword: #fb4934;
-  --syntax-tag: #8ec07c;
-  --syntax-squareBracket: #fe8019;
-  --syntax-angleBracket: #83a598;
-  --syntax-attribute: #8ec07c;
-  --syntax-regexp: #8ec07c;
-  --syntax-quote: #928374;
-  --syntax-string: #ebdbb2;
-  --syntax-link: #a89984;
-  --syntax-url: #d3869b;
-  --syntax-escape: #d3869b;
-  --syntax-special: #d3869b;
-  --syntax-meta: #fabd2f;
-  --syntax-comment: #928374;
-  --syntax-strong: #fe8019;
-  --syntax-emphasis: #b8bb26;
-  --syntax-heading: #b8bb26;
-  --syntax-heading1: #b8bb26;
-  --syntax-heading2: #b8bb26;
-  --syntax-heading3: #fabd2f;
-  --syntax-heading4: #fabd2f;
-  --syntax-heading5: #fabd2f;
-  --syntax-heading6: #fabd2f;
-  --syntax-atom: #d3869b;
-  --syntax-bool: #d3869b;
-  --syntax-processingInstruction: #83a598;
-  --syntax-inserted: #83a598;
-  --syntax-contentSeparator: #fb4934;
-  --syntax-invalid: #fe8019;
-  --syntax-operator: #ebdbb2;
-  --syntax-punctuation: #ebdbb2;
-  --syntax-unit: #ebdbb2;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: #282828;
+  --st-line-background: #28282899;
+  --st-foreground: #ebdbb2;
+  --st-caret: #ebdbb2;
+  --st-selection: #b99d555c;
+  --st-line-highlight: #baa1602b;
+
+  /* Gutter */
+  --st-gutter-background: #282828;
+  --st-gutter-foreground: #7c6f64;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #fb4934;      /* Red - keywords */
+  --st-name: #8ec07c;         /* Aqua - variables, properties */
+  --st-literal: #d3869b;      /* Purple - numbers, bools */
+  --st-mini-notation: #ebdbb2; /* Light - strings */
+  --st-operator: #fb4934;     /* Red - operators */
+  --st-punctuation: #ebdbb2;  /* Light - punctuation */
+  --st-comment: #928374;      /* Gray - comments (italic in original) */
+  --st-meta: #fabd2f;         /* Yellow - meta */
 }
 
-/* Formatting */
-.cm-function {
-  font-weight: bold;
+.cm-editor .cm-variable {
+  color: #83a598; /* Blue for variables */
 }
 
-.cm-tagName {
-  font-weight: bold;
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call {
+  color: #8ec07c; /* Aqua for function calls */
+  font-style: bold;
 }
 
-.cm-link {
-  text-decoration: underline;
-  text-underline-position: under;
+.cm-editor .cm-class-definition,
+.cm-editor .cm-type-definition {
+  color: #fabd2f; /* Yellow for class/type names */
 }
 
-.cm-comment {
-  font-style: italic;
+.cm-editor .cm-comment,
+.cm-editor .cm-line-comment,
+.cm-editor .cm-block-comment {
+  font-style: italic; /* Italic comments as in original */
 }
 
-.cm-strong {
-  font-weight: bold;
-}
-
-.cm-emphasis {
-  font-style: italic;
-}
-
-.cm-strikethrough {
-  text-decoration: line-through;
-}
-
-.cm-heading,
-.cm-heading1,
-.cm-heading2 {
-  font-weight: bold;
-}
-
-.cm-heading3,
-.cm-heading4 {
-  font-weight: bold;
-}
-
-.cm-invalid {
-  border-bottom: 1px dotted #fb4934d;
-}
-
+/* Migration notes:
+ * - Original theme was very detailed with many specific color assignments
+ * - Using semantic groups as base, with specific overrides for key elements
+ * - Original distinguished strings (#ebdbb2 light) from numbers (#d3869b purple)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.variableName was #83a598 (blue), different from properties (#8ec07c aqua)
+ * - Added specific overrides to preserve the distinctive Gruvbox look
+ * - Original included many markdown/formatting tags that may not appear in JavaScript:
+ *   t.deleted, t.character, t.macroName, t.color, t.constant, t.standard, t.separator,
+ *   t.changed, t.annotation, t.modifier, t.namespace, t.squareBracket, t.angleBracket,
+ *   t.quote, t.link, t.url, t.escape, t.strong, t.emphasis, t.strikethrough, t.heading,
+ *   t.processingInstruction, t.inserted, t.contentSeparator
+ * - Original t.invalid had red color with dotted underline border
+ */
 

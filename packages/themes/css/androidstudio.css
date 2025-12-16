@@ -1,60 +1,40 @@
-/**
+/*
  * Android Studio Theme
- * 
- * Android Studio IDE theme - dark background
- * Converted from androidstudio.mjs
+ * Based on the Android Studio dark theme
  */
 
 :root {
-  --lightDark: 'dark';
-  
-  /* Core UI Colors */
-  --background: #282b2e;
-  --lineBackground: #282b2e99;
-  --foreground: #a9b7c6;
-  --caret: #00FF00;
-  --selection: #4e5254;
-  --selectionMatch: #4e5254;
-  --lineHighlight: #7f85891f;
-  --gutterBackground: transparent;
-  --gutterForeground: #cccccc50;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-label: inherit;
-  --syntax-keyword: #a9b7c6;
-  --syntax-deleted: #a9b7c6;
-  --syntax-class: #a9b7c6;
-  --syntax-number: #6897bb;
-  --syntax-literal: #6897bb;
-  --syntax-variable: #a9b7c6;
-  --syntax-link: #a9b7c6;
-  --syntax-comment: grey;
-  --syntax-quote: grey;
-  --syntax-meta: #bbb529;
-  --syntax-documentMeta: #bbb529;
-  --syntax-property: #a9b7c6;
-  --syntax-attributeValue: #a9b7c6;
-  --syntax-string: #6a8759;
-  --syntax-type: #ffc66d;
-  --syntax-heading: #ffc66d;
-  --syntax-attribute: #a9b7c6;
-  --syntax-operator: #a9b7c6;
-  --syntax-bracket: #a9b7c6;
-  --syntax-punctuation: #a9b7c6;
-  --syntax-function: #a9b7c6;
-  --syntax-atom: #a9b7c6;
-  --syntax-special: #a9b7c6;
-  --syntax-unit: #a9b7c6;
-  --syntax-invalid: #a9b7c6;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: #282b2e;
+  --st-line-background: #282b2e99;
+  --st-foreground: #a9b7c6;
+  --st-caret: #00FF00;
+  --st-selection: #4e5254;
+  --st-line-highlight: #7f85891f;
+
+  /* Gutter */
+  --st-gutter-background: #282b2e;
+  --st-gutter-foreground: #cccccc50;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #a9b7c6;        /* Keywords - light blue-gray */
+  --st-name: #a9b7c6;           /* Variables, properties - light blue-gray */
+  --st-literal: #6897bb;        /* Numbers, literals - blue */
+  --st-mini-notation: #6a8759;  /* Double-quoted strings - green */
+  --st-operator: #a9b7c6;       /* Operators */
+  --st-punctuation: #a9b7c6;    /* Punctuation */
+  --st-comment: grey;           /* Comments */
+  --st-meta: #bbb529;           /* Meta - yellow-olive */
 }
 
-/* Formatting */
-.cm-emphasis {
-  font-style: italic;
-}
-
+/* Migration notes:
+ * - Original theme distinguished strings (#6a8759 green) from other literals
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Most code elements use the same light blue-gray (#a9b7c6) for consistency
+ * - Original included t.deleted, t.link, t.documentMeta, t.quote, t.heading, t.emphasis
+ *   which may not appear in JavaScript parser output
+ * - typeName (#ffc66d orange) is now grouped with names (#a9b7c6)
+ */
 

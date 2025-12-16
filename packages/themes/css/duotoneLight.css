@@ -1,55 +1,46 @@
-/**
+/*
  * Duotone Light Theme
- * 
  * Author: Bram de Haan
  * Adapted from DuoTone themes by Simurai (http://simurai.com/projects/2016/01/01/duotone-themes)
- * Converted from duotoneLight.mjs
  */
 
 :root {
-  --lightDark: 'light';
-  /* Core UI Colors */
-  --background: #faf8f5;
-  --lineBackground: #faf8f599;
-  --foreground: #b29762;
-  --caret: #93abdc;
-  --selection: #e3dcce;
-  --selectionMatch: #e3dcce;
-  --lineHighlight: #ddceb154;
-  --gutterBackground: #faf8f5;
-  --gutterForeground: #cdc4b1;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-comment: #b6ad9a;
-  --syntax-bracket: #b6ad9a;
-  --syntax-atom: #063289;
-  --syntax-number: #063289;
-  --syntax-keyword: #063289;
-  --syntax-link: #063289;
-  --syntax-attribute: #063289;
-  --syntax-quote: #063289;
-  --syntax-emphasis: #2d2006;
-  --syntax-heading: #2d2006;
-  --syntax-tag: #2d2006;
-  --syntax-property: #b29762;
-  --syntax-variable: #2d2006;
-  --syntax-type: #896724;
-  --syntax-url: #896724;
-  --syntax-string: #1659df;
-  --syntax-operator: #1659df;
-  --syntax-unit: #063289;
-  --syntax-punctuation: #063289;
-  --syntax-class: #2d2006;
-  --syntax-meta: #896724;
-  --syntax-invalid: #896724;
-  --syntax-function: #2d2006;
-  --syntax-special: #2d2006;
-  --syntax-bool: #063289;
-  --syntax-label: #2d2006;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'light';
+
+  /* Core UI */
+  --st-background: #faf8f5;
+  --st-line-background: #faf8f599;
+  --st-foreground: #b29762;
+  --st-caret: #93abdc;
+  --st-selection: #e3dcce;
+  --st-line-highlight: #ddceb154;
+
+  /* Gutter */
+  --st-gutter-background: #faf8f5;
+  --st-gutter-foreground: #cdc4b1;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #063289;      /* Blue - keywords */
+  --st-name: #2d2006;         /* Dark brown - variables */
+  --st-literal: #063289;      /* Blue - numbers */
+  --st-mini-notation: #1659df; /* Bright blue - strings */
+  --st-operator: #1659df;     /* Bright blue - operators */
+  --st-punctuation: #063289;  /* Blue - punctuation */
+  --st-comment: #b6ad9a;      /* Light brown - comments */
+  --st-meta: #2d2006;         /* Dark brown - meta */
 }
 
+.cm-editor .cm-property {
+  color: #b29762; /* Tan for properties */
+}
+
+/* Migration notes:
+ * - Original theme had conflicting t.string mappings (both #896724 and #1659df)
+ * - Using #1659df (bright blue) for strings/mini-notation as it appears last
+ * - Original t.propertyName had multiple mappings, settled on separate override
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.link, t.attributeName, t.quote, t.emphasis, t.heading, t.tagName, t.url, t.unit
+ * - Original t.bracket mapped to comment color, now grouped with punctuation
+ * - Original t.typeName was #896724 (brown), now grouped with names (#2d2006 dark brown)
+ */
 

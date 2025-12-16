@@ -1,79 +1,41 @@
-/**
+/*
  * GitHub Dark Theme
- * 
- * Converted from githubDark.mjs
+ * Based on GitHub's dark theme
  */
 
 :root {
-  --lightDark: 'dark';
-  
-  /* Core UI Colors */
-  --background: #0d1117;
-  --lineBackground: #0d111799;
-  --foreground: #c9d1d9;
-  --caret: #c9d1d9;
-  --selection: #003d73;
-  --selectionMatch: #003d73;
-  --lineHighlight: #36334280;
-  --gutterBackground: transparent;
-  --gutterForeground: #8b949e;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-label: #d2a8ff;
-  --syntax-tag: #7ee787;
-  --syntax-comment: #8b949e;
-  --syntax-bracket: #8b949e;
-  --syntax-class: #d2a8ff;
-  --syntax-property: #d2a8ff;
-  --syntax-variable: #d2a8ff;
-  --syntax-attribute: #d2a8ff;
-  --syntax-number: #79c0ff;
-  --syntax-operator: #79c0ff;
-  --syntax-keyword: #ff7b72;
-  --syntax-type: #ff7b72;
-  --syntax-string: #a5d6ff;
-  --syntax-meta: #a5d6ff;
-  --syntax-regexp: #a5d6ff;
-  --syntax-name: #7ee787;
-  --syntax-quote: #7ee787;
-  --syntax-heading: #d2a8ff;
-  --syntax-strong: #d2a8ff;
-  --syntax-emphasis: #d2a8ff;
-  --syntax-deleted: #ffdcd7;
-  --syntax-atom: #ffab70;
-  --syntax-bool: #ffab70;
-  --syntax-special: #ffab70;
-  --syntax-invalid: #f97583;
-  --syntax-function: #d2a8ff;
-  --syntax-url: #d2a8ff;
-  --syntax-unit: #d2a8ff;
-  --syntax-punctuation: #d2a8ff;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: #0d1117;
+  --st-line-background: #0d111799;
+  --st-foreground: #c9d1d9;
+  --st-caret: #c9d1d9;
+  --st-selection: #003d73;
+  --st-line-highlight: #36334280;
+
+  /* Gutter */
+  --st-gutter-background: #0d1117;
+  --st-gutter-foreground: #8b949e;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #ff7b72;      /* Red - keywords */
+  --st-name: #d2a8ff;         /* Purple - variables, properties, classes */
+  --st-literal: #ffab70;      /* Orange - numbers, bools */
+  --st-mini-notation: #a5d6ff; /* Light blue - strings */
+  --st-operator: #79c0ff;     /* Blue - operators */
+  --st-punctuation: #8b949e;  /* Gray - punctuation, brackets */
+  --st-comment: #8b949e;      /* Gray - comments */
+  --st-meta: #a5d6ff;         /* Light blue - meta */
 }
 
-/* Formatting */
-.cm-heading,
-.cm-strong {
-  font-weight: bold;
-}
-
-.cm-emphasis {
-  font-style: italic;
-}
-
-.cm-deleted {
-  background-color: #ffeef0;
-}
-
-.cm-link {
-  text-decoration: underline;
-}
-
-.cm-strikethrough {
-  text-decoration: line-through;
-}
-
+/* Migration notes:
+ * - Original theme distinguished strings (#a5d6ff light blue) from numbers (#79c0ff blue)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.labelName was #d2a8ff (purple), now grouped with names
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.tagName, t.quote, t.heading, t.strong, t.emphasis, t.deleted, t.link,
+ *   t.strikethrough, t.standard, t.typeOperator
+ * - Original t.invalid was #f97583 (red), now grouped with meta
+ */
 

@@ -1,126 +1,67 @@
-/**
+/*
  * Nord Theme
- * 
+ * Arctic, north-bluish color palette
  * Colors from https://www.nordtheme.com/docs/colors-and-palettes
- * Converted from nord.mjs
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Core UI Colors */
-  --background: #2e3440;
-  --lineBackground: #2e344099;
-  --foreground: #FFFFFF;
-  --caret: #FFFFFF;
-  --selection: #00000073;
-  --selectionMatch: #00000073;
-  --lineHighlight: #4c566a29;
-  --gutterBackground: #2e3440;
-  --gutterForeground: #4c566a;
-  --gutterActiveForeground: #d8dee9;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-keyword: #5e81ac;
-  --syntax-name: #88c0d0;
-  --syntax-deleted: #88c0d0;
-  --syntax-character: #88c0d0;
-  --syntax-property: #88c0d0;
-  --syntax-macroName: #88c0d0;
-  --syntax-variable: #8fbcbb;
-  --syntax-function: #8fbcbb;
-  --syntax-label: #81a1c1;
-  --syntax-color: #5e81ac;
-  --syntax-constant: #5e81ac;
-  --syntax-standard: #5e81ac;
-  --syntax-definition: #a3be8c;
-  --syntax-separator: #a3be8c;
-  --syntax-brace: #8fbcbb;
-  --syntax-annotation: #d30102;
-  --syntax-number: #b48ead;
-  --syntax-changed: #b48ead;
-  --syntax-modifier: #b48ead;
-  --syntax-self: #b48ead;
-  --syntax-namespace: #b48ead;
-  --syntax-type: #ebcb8b;
-  --syntax-class: #ebcb8b;
-  --syntax-operator: #a3be8c;
-  --syntax-operatorKeyword: #a3be8c;
-  --syntax-tag: #b48ead;
-  --syntax-squareBracket: #bf616a;
-  --syntax-angleBracket: #d08770;
-  --syntax-attribute: #ebcb8b;
-  --syntax-regexp: #5e81ac;
-  --syntax-quote: #b48ead;
-  --syntax-string: #a3be8c;
-  --syntax-link: #a3be8c;
-  --syntax-url: #8fbcbb;
-  --syntax-escape: #8fbcbb;
-  --syntax-special: #8fbcbb;
-  --syntax-meta: #88c0d0;
-  --syntax-monospace: #d8dee9;
-  --syntax-comment: #4c566a;
-  --syntax-strong: #5e81ac;
-  --syntax-emphasis: #5e81ac;
-  --syntax-heading: #5e81ac;
-  --syntax-heading1: #5e81ac;
-  --syntax-heading2: #5e81ac;
-  --syntax-heading3: #5e81ac;
-  --syntax-heading4: #5e81ac;
-  --syntax-heading5: #5e81ac;
-  --syntax-heading6: #5e81ac;
-  --syntax-atom: #d08770;
-  --syntax-bool: #d08770;
-  --syntax-processingInstruction: #8fbcbb;
-  --syntax-inserted: #8fbcbb;
-  --syntax-contentSeparator: #ebcb8b;
-  --syntax-invalid: #434c5e;
-  --syntax-punctuation: #8fbcbb;
-  --syntax-unit: #8fbcbb;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: #2e3440;
+  --st-line-background: #2e344099;
+  --st-foreground: #FFFFFF;
+  --st-caret: #FFFFFF;
+  --st-selection: #00000073;
+  --st-line-highlight: #4c566a29;
+
+  /* Gutter */
+  --st-gutter-background: #2e3440;
+  --st-gutter-foreground: #4c566a;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #5e81ac;      /* Blue - keywords */
+  --st-name: #8fbcbb;         /* Cyan - variables, properties */
+  --st-literal: #b48ead;      /* Purple - numbers */
+  --st-mini-notation: #a3be8c; /* Green - strings */
+  --st-operator: #a3be8c;     /* Green - operators */
+  --st-punctuation: #8fbcbb;  /* Cyan - punctuation */
+  --st-comment: #4c566a;      /* Gray - comments (italic in original) */
+  --st-meta: #88c0d0;         /* Light cyan - meta */
 }
 
-/* Formatting */
-.cm-link {
-  text-decoration: underline;
-  text-underline-position: under;
+.cm-editor .cm-class-definition,
+.cm-editor .cm-type-definition {
+  color: #ebcb8b; /* Yellow for class/type names */
 }
 
-.cm-monospace {
-  font-style: italic;
+.cm-editor .cm-label {
+  color: #81a1c1; /* Light blue for labels */
 }
 
-.cm-comment {
-  font-style: italic;
+.cm-editor .cm-variable-definition,
+.cm-editor .cm-property-definition {
+  color: #a3be8c; /* Green for definitions */
 }
 
-.cm-strong {
-  font-weight: bold;
+.cm-editor .cm-comment,
+.cm-editor .cm-line-comment,
+.cm-editor .cm-block-comment {
+  font-style: italic; /* Italic comments as in original */
 }
 
-.cm-emphasis {
-  font-style: italic;
-}
-
-.cm-strikethrough {
-  text-decoration: line-through;
-}
-
-.cm-heading,
-.cm-heading1 {
-  font-weight: bold;
-}
-
-.cm-heading2,
-.cm-heading3,
-.cm-heading4 {
-  font-weight: bold;
-}
-
-.cm-invalid {
-  border-bottom: 1px dotted #d30102;
-}
-
+/* Migration notes:
+ * - Original theme was very detailed with Nord color palette
+ * - Original distinguished strings (#a3be8c green) from numbers (#b48ead purple)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Added specific overrides to preserve the Nord theme aesthetic
+ * - Original included many markdown/formatting tags that may not appear in JavaScript:
+ *   t.deleted, t.character, t.macroName, t.color, t.constant, t.standard, t.separator,
+ *   t.changed, t.annotation, t.modifier, t.namespace, t.squareBracket, t.angleBracket,
+ *   t.attributeName, t.quote, t.link, t.url, t.escape, t.monospace, t.strong, t.emphasis,
+ *   t.strikethrough, t.heading, t.processingInstruction, t.inserted, t.contentSeparator,
+ *   t.tagName, t.regexp
+ * - Original t.invalid had gray color with dotted red underline border
+ * - Preserved italic font-style for comments from original theme
+ */
 

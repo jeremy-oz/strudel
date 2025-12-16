@@ -1,63 +1,49 @@
-/**
+/*
  * Cutie Pi Theme
- * 
  * By Switch Angel
- * Converted from CutiePi.mjs
  */
 
 :root {
-  --lightDark: 'light';
-  /* Color Variables */
-  --cutiepi-deepPurple: #5c019a;
-  --cutiepi-yellowPink: #fbeffc;
-  --cutiepi-grey: #272C35;
-  --cutiepi-pinkAccent: #fee1ff;
-  --cutiepi-lightGrey: #465063;
-  --cutiepi-bratGreen: #9acd3f;
-  --cutiepi-lighterGrey: #97a1b7;
-  --cutiepi-pink: #f6a6fd;
+  --st-light-dark: 'light';
 
-  /* Core UI Colors */
-  --background: white;
-  --lineBackground: transparent;
-  --foreground: var(--cutiepi-deepPurple);
-  --caret: #797977;
-  --selection: var(--cutiepi-yellowPink);
-  --selectionMatch: #2B323D;
-  --lineHighlight: var(--cutiepi-pinkAccent);
-  --gutterBackground: var(--cutiepi-grey);
-  --gutterForeground: var(--cutiepi-lightGrey);
-  
-  /* Syntax Highlighting Colors */
-  --syntax-function: var(--cutiepi-deepPurple);
-  --syntax-url: var(--cutiepi-deepPurple);
-  --syntax-processingInstruction: var(--cutiepi-deepPurple);
-  --syntax-tag: var(--cutiepi-deepPurple);
-  --syntax-heading: var(--cutiepi-deepPurple);
-  --syntax-comment: var(--cutiepi-lighterGrey);
-  --syntax-variable: var(--cutiepi-pink);
-  --syntax-property: var(--cutiepi-pink);
-  --syntax-label: var(--cutiepi-pink);
-  --syntax-attribute: #d19a66;
-  --syntax-number: #d19a66;
-  --syntax-class: var(--cutiepi-grey);
-  --syntax-keyword: var(--cutiepi-deepPurple);
-  --syntax-string: var(--cutiepi-bratGreen);
-  --syntax-regexp: var(--cutiepi-bratGreen);
-  --syntax-operator: var(--cutiepi-deepPurple);
-  --syntax-type: var(--cutiepi-deepPurple);
-  --syntax-meta: var(--cutiepi-deepPurple);
-  --syntax-invalid: var(--cutiepi-deepPurple);
-  --syntax-unit: var(--cutiepi-deepPurple);
-  --syntax-punctuation: var(--cutiepi-deepPurple);
-  --syntax-bracket: var(--cutiepi-deepPurple);
-  --syntax-atom: var(--cutiepi-deepPurple);
-  --syntax-bool: var(--cutiepi-deepPurple);
-  --syntax-special: var(--cutiepi-deepPurple);
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  /* Color Palette */
+  --deep-purple: #5c019a;
+  --yellow-pink: #fbeffc;
+  --grey: #272C35;
+  --pink-accent: #fee1ff;
+  --light-grey: #465063;
+  --brat-green: #9acd3f;
+  --lighter-grey: #97a1b7;
+  --pink: #f6a6fd;
+
+  /* Core UI */
+  --st-background: white;
+  --st-line-background: transparent;
+  --st-foreground: var(--deep-purple);
+  --st-caret: #797977;
+  --st-selection: var(--yellow-pink);
+  --st-line-highlight: var(--pink-accent);
+
+  /* Gutter */
+  --st-gutter-background: var(--grey);
+  --st-gutter-foreground: var(--light-grey);
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: var(--deep-purple);   /* Deep purple - keywords */
+  --st-name: var(--pink);             /* Pink - variables, properties, functions */
+  --st-literal: #d19a66;              /* Orange - numbers */
+  --st-mini-notation: var(--brat-green); /* Brat green - strings */
+  --st-operator: var(--deep-purple);  /* Deep purple - operators */
+  --st-punctuation: var(--deep-purple); /* Deep purple - punctuation */
+  --st-comment: var(--lighter-grey);  /* Light grey - comments */
+  --st-meta: var(--deep-purple);      /* Deep purple - meta */
 }
 
+/* Migration notes:
+ * - Original theme distinguished strings (brat green) from numbers (orange)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.className was grey, now grouped with names (pink)
+ * - Original included t.url, t.processingInstruction, t.tagName, t.heading which may
+ *   not appear in JavaScript parser output
+ */
 

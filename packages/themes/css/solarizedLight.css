@@ -1,118 +1,73 @@
-/**
+/*
  * Solarized Light Theme
+ * Precision colors for machines and people
+ * https://ethanschoonover.com/solarized/
  * 
- * This is slightly different from https://thememirror.net/solarized-light
- * Converted from solarizedLight.mjs
+ * Note: This is slightly different from https://thememirror.net/solarized-light
  */
 
 :root {
-  --lightDark: 'light';
-  /* Color Palette */
-  --solarized-background: #FDF6E3;
-  --solarized-foreground: #657B83;
-  --solarized-selection: #EEE8D5;
-  --solarized-selectionMatch: #EEE8D5;
-  --solarized-cursor: #657B83;
-  --solarized-dropdownBackground: #EEE8D5;
-  --solarized-dropdownBorder: #D3AF86;
-  --solarized-activeLine: #3d392d11;
-  --solarized-matchingBracket: #EEE8D5;
-  --solarized-keyword: #859900;
-  --solarized-storage: #586E75;
-  --solarized-variable: #268BD2;
-  --solarized-parameter: #268BD2;
-  --solarized-function: #268BD2;
-  --solarized-string: #2AA198;
-  --solarized-constant: #CB4B16;
-  --solarized-type: #859900;
-  --solarized-class: #268BD2;
-  --solarized-number: #D33682;
-  --solarized-comment: #93A1A1;
-  --solarized-heading: #268BD2;
-  --solarized-invalid: #DC322F;
-  --solarized-regexp: #DC322F;
-  --solarized-tag: #268BD2;
+  --st-light-dark: 'light';
 
-  /* Core UI Colors */
-  --background: var(--solarized-background);
-  --lineBackground: #fdf6e399;
-  --foreground: var(--solarized-foreground);
-  --caret: var(--solarized-cursor);
-  --selection: var(--solarized-selection);
-  --selectionMatch: var(--solarized-selectionMatch);
-  --lineHighlight: var(--solarized-activeLine);
-  --gutterBackground: var(--solarized-background);
-  --gutterForeground: var(--solarized-foreground);
-  
-  /* Syntax Highlighting Colors */
-  --syntax-keyword: var(--solarized-keyword);
-  --syntax-name: var(--solarized-variable);
-  --syntax-deleted: var(--solarized-variable);
-  --syntax-character: var(--solarized-variable);
-  --syntax-macroName: var(--solarized-variable);
-  --syntax-property: var(--solarized-function);
-  --syntax-processingInstruction: var(--solarized-string);
-  --syntax-string: var(--solarized-string);
-  --syntax-inserted: var(--solarized-string);
-  --syntax-special: var(--solarized-string);
-  --syntax-function: var(--solarized-function);
-  --syntax-label: var(--solarized-function);
-  --syntax-color: var(--solarized-constant);
-  --syntax-constant: var(--solarized-constant);
-  --syntax-standard: var(--solarized-constant);
-  --syntax-definition: var(--solarized-variable);
-  --syntax-separator: var(--solarized-variable);
-  --syntax-class: var(--solarized-class);
-  --syntax-number: var(--solarized-number);
-  --syntax-changed: var(--solarized-number);
-  --syntax-annotation: var(--solarized-number);
-  --syntax-modifier: var(--solarized-number);
-  --syntax-self: var(--solarized-number);
-  --syntax-namespace: var(--solarized-number);
-  --syntax-type: var(--solarized-type);
-  --syntax-operator: var(--solarized-keyword);
-  --syntax-operatorKeyword: var(--solarized-keyword);
-  --syntax-url: var(--solarized-regexp);
-  --syntax-escape: var(--solarized-regexp);
-  --syntax-regexp: var(--solarized-regexp);
-  --syntax-link: var(--solarized-regexp);
-  --syntax-meta: var(--solarized-comment);
-  --syntax-comment: var(--solarized-comment);
-  --syntax-tag: var(--solarized-tag);
-  --syntax-heading: var(--solarized-heading);
-  --syntax-atom: var(--solarized-variable);
-  --syntax-bool: var(--solarized-variable);
-  --syntax-invalid: var(--solarized-invalid);
-  --syntax-variable: var(--solarized-variable);
-  --syntax-attribute: var(--solarized-variable);
-  --syntax-bracket: var(--solarized-foreground);
-  --syntax-punctuation: var(--solarized-foreground);
-  --syntax-unit: var(--solarized-foreground);
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  /* Solarized Light palette */
+  --sol-base03: #002B36;
+  --sol-base02: #073642;
+  --sol-base01: #586E75;
+  --sol-base00: #657B83;
+  --sol-base0: #839496;
+  --sol-base1: #93A1A1;
+  --sol-base2: #EEE8D5;
+  --sol-base3: #FDF6E3;
+  --sol-yellow: #859900;
+  --sol-orange: #CB4B16;
+  --sol-red: #DC322F;
+  --sol-magenta: #D33682;
+  --sol-violet: #6C71C4;
+  --sol-blue: #268BD2;
+  --sol-cyan: #2AA198;
+  --sol-green: #859900;
+
+  /* Core UI */
+  --st-background: var(--sol-base3);
+  --st-line-background: #fdf6e399;
+  --st-foreground: var(--sol-base00);
+  --st-caret: var(--sol-base00);
+  --st-selection: var(--sol-base2);
+  --st-line-highlight: #3d392d11;
+
+  /* Gutter */
+  --st-gutter-background: var(--sol-base3);
+  --st-gutter-foreground: var(--sol-base00);
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: var(--sol-green);     /* Green - keywords */
+  --st-name: var(--sol-blue);         /* Blue - variables, properties, functions */
+  --st-literal: var(--sol-magenta);   /* Magenta - numbers */
+  --st-mini-notation: var(--sol-cyan); /* Cyan - strings */
+  --st-operator: var(--sol-green);    /* Green - operators */
+  --st-punctuation: var(--sol-base00); /* Base00 - punctuation */
+  --st-comment: var(--sol-base1);     /* Base1 - comments */
+  --st-meta: var(--sol-base1);        /* Base1 - meta */
 }
 
-/* Formatting */
-.cm-strong {
-  font-weight: bold;
+.cm-editor .cm-class-definition {
+  color: var(--sol-blue); /* Blue for class names */
 }
 
-.cm-emphasis {
-  font-style: italic;
+.cm-editor .cm-type-definition {
+  color: var(--sol-yellow); /* Yellow for type names */
 }
 
-.cm-link {
-  text-decoration: underline;
-}
-
-.cm-heading {
-  font-weight: bold;
-}
-
-.cm-strikethrough {
-  text-decoration: line-through;
-}
-
+/* Migration notes:
+ * - Original theme used the full Solarized Light color palette
+ * - Original distinguished strings (cyan) from numbers (magenta)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.deleted, t.character, t.macroName, t.processingInstruction, t.inserted,
+ *   t.color, t.constant, t.standard, t.separator, t.changed, t.annotation,
+ *   t.modifier, t.namespace, t.url, t.escape, t.link, t.strong, t.emphasis,
+ *   t.heading, t.strikethrough, t.tagName
+ * - Original t.invalid was red (DC322F)
+ * - Preserves the distinctive Solarized color palette
+ */
 

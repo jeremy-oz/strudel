@@ -1,93 +1,61 @@
-/**
+/*
  * Material Light Theme
- * 
- * Converted from materialLight.mjs
+ * Based on Material Design colors
  */
 
 :root {
-  --lightDark: 'light';
-  /* Core UI Colors */
-  --background: #FAFAFA;
-  --lineBackground: #FAFAFA99;
-  --foreground: #90A4AE;
-  --caret: #272727;
-  --selection: #80CBC440;
-  --selectionMatch: #80CBC440;
-  --lineHighlight: #CCD7DA50;
-  --gutterBackground: #FAFAFA;
-  --gutterForeground: #90A4AE;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-keyword: #39ADB5;
-  --syntax-name: #90A4AE;
-  --syntax-deleted: #90A4AE;
-  --syntax-character: #90A4AE;
-  --syntax-macroName: #90A4AE;
-  --syntax-property: #6182B8;
-  --syntax-processingInstruction: #91B859;
-  --syntax-string: #91B859;
-  --syntax-inserted: #91B859;
-  --syntax-special: #91B859;
-  --syntax-function: #6182B8;
-  --syntax-label: #6182B8;
-  --syntax-color: #39ADB5;
-  --syntax-constant: #39ADB5;
-  --syntax-standard: #39ADB5;
-  --syntax-definition: #90A4AE;
-  --syntax-separator: #90A4AE;
-  --syntax-class: #E2931D;
-  --syntax-number: #F76D47;
-  --syntax-changed: #F76D47;
-  --syntax-annotation: #F76D47;
-  --syntax-modifier: #F76D47;
-  --syntax-self: #F76D47;
-  --syntax-namespace: #F76D47;
-  --syntax-type: #E2931D;
-  --syntax-operator: #39ADB5;
-  --syntax-operatorKeyword: #39ADB5;
-  --syntax-url: #91B859;
-  --syntax-escape: #91B859;
-  --syntax-regexp: #91B859;
-  --syntax-link: #91B859;
-  --syntax-meta: #90A4AE;
-  --syntax-comment: #90A4AE;
-  --syntax-strong: #90A4AE;
-  --syntax-emphasis: #90A4AE;
-  --syntax-heading: #39ADB5;
-  --syntax-atom: #90A4AE;
-  --syntax-bool: #90A4AE;
-  --syntax-invalid: #E5393570;
-  --syntax-variable: #90A4AE;
-  --syntax-tag: #90A4AE;
-  --syntax-attribute: #90A4AE;
-  --syntax-bracket: #90A4AE;
-  --syntax-punctuation: #90A4AE;
-  --syntax-unit: #90A4AE;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'light';
+
+  /* Core UI */
+  --st-background: #FAFAFA;
+  --st-line-background: #FAFAFA99;
+  --st-foreground: #90A4AE;
+  --st-caret: #272727;
+  --st-selection: #80CBC440;
+  --st-line-highlight: #CCD7DA50;
+
+  /* Gutter */
+  --st-gutter-background: #FAFAFA;
+  --st-gutter-foreground: #90A4AE;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #39ADB5;      /* Cyan - keywords */
+  --st-name: #90A4AE;         /* Blue-gray - variables */
+  --st-literal: #F76D47;      /* Orange - numbers */
+  --st-mini-notation: #91B859; /* Green - strings */
+  --st-operator: #39ADB5;     /* Cyan - operators */
+  --st-punctuation: #90A4AE;  /* Blue-gray - punctuation */
+  --st-comment: #90A4AE;      /* Blue-gray - comments */
+  --st-meta: #90A4AE;         /* Blue-gray - meta */
 }
 
-/* Formatting */
-.cm-strong {
-  font-weight: bold;
+.cm-editor .cm-property {
+  color: #6182B8; /* Blue for properties */
 }
 
-.cm-emphasis {
-  font-style: italic;
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call,
+.cm-editor .cm-label {
+  color: #6182B8; /* Blue for function calls */
 }
 
-.cm-link {
-  text-decoration: underline;
+.cm-editor .cm-class-definition {
+  color: #E2931D; /* Yellow for class names */
 }
 
-.cm-heading {
-  font-weight: bold;
+.cm-editor .cm-type-definition {
+  color: #E2931D; /* Yellow for type names */
 }
 
-.cm-strikethrough {
-  text-decoration: line-through;
-}
-
+/* Migration notes:
+ * - Original theme distinguished strings (#91B859 green) from numbers (#F76D47 orange)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.propertyName was #6182B8 (blue), different from variables (#90A4AE blue-gray)
+ * - Added specific overrides to maintain the Material Design aesthetic
+ * - Original included many markdown/formatting tags that may not appear in JavaScript:
+ *   t.deleted, t.character, t.macroName, t.color, t.constant, t.standard, t.separator,
+ *   t.changed, t.annotation, t.modifier, t.namespace, t.processingInstruction, t.inserted,
+ *   t.url, t.escape, t.regexp, t.link, t.strong, t.emphasis, t.heading, t.strikethrough
+ * - Original t.invalid was #E5393570 (red with transparency)
+ */
 

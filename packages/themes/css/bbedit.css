@@ -1,50 +1,40 @@
-/**
- * BBEdit Theme (CSS Version)
- * 
- * Classic BBEdit text editor theme - light background
- * Converted from bbedit.mjs
- * Original .mjs file kept for reference during migration.
+/*
+ * BBEdit Theme
+ * Inspired by the BBEdit text editor
  */
 
-/* light */
 :root {
-  --lightDark: 'light';
-  
-  /* Core UI Colors */
-  --background: #FFFFFF;
-  --lineBackground: #FFFFFF99;
-  --foreground: #000000;
-  --caret: #FBAC52;
-  --selection: #FFD420;
-  --selectionMatch: #FFD420;
-  --lineHighlight: #00000012;
-  --gutterBackground: #f5f5f5;
-  --gutterForeground: #4D4D4C;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-keyword: #0000FF;
-  --syntax-string: #FF0080;
-  --syntax-number: #FF0080;
-  --syntax-comment: #804000;
-  --syntax-variable: #006600;
-  --syntax-function: #0000A2;
-  --syntax-type: #6D79DE;
-  --syntax-tag: #1C02FF;
-  --syntax-meta: #804000;
-  --syntax-special: #33CC33;
-  --syntax-operator: #000000;
-  --syntax-property: #006600;
-  --syntax-attribute: #006600;
-  --syntax-bracket: #000000;
-  --syntax-punctuation: #B90690;
-  --syntax-class: #6D79DE;
-  --syntax-atom: #FF0080;
-  --syntax-label: #0000FF;
-  --syntax-unit: #FF0080;
-  --syntax-invalid: #FF0000;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'light';
+
+  /* Core UI */
+  --st-background: #FFFFFF;
+  --st-line-background: #FFFFFF99;
+  --st-foreground: #000000;
+  --st-caret: #FBAC52;
+  --st-selection: #FFD420;
+  --st-line-highlight: #00000012;
+
+  /* Gutter */
+  --st-gutter-background: #f5f5f5;
+  --st-gutter-foreground: #4D4D4C;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #0000FF;     /* Blue - keywords */
+  --st-name: #006600;        /* Green - variables */
+  --st-literal: #FF0080;     /* Pink - numbers, bools */
+  --st-mini-notation: #FF0080; /* Pink - strings */
+  --st-operator: #000000;    /* Black - operators */
+  --st-punctuation: #000000; /* Black - punctuation */
+  --st-comment: #804000;     /* Brown - comments */
+  --st-meta: #804000;        /* Brown - meta */
 }
+
+/* Migration notes:
+ * - Original theme distinguished strings from numbers (both #FF0080 pink)
+ * - Original t.function(t.variableName) was #0000A2 (dark blue), now grouped with names (#006600 green)
+ * - Original t.escape was #33CC33 (bright green), now part of literals
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.tagName, t.heading, t.quote, t.list, t.documentMeta, t.strong
+ * - Original t.typeName was #6D79DE (light blue), now grouped with names
+ */
 

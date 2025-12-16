@@ -1,58 +1,61 @@
-/**
+/*
  * Monokai Theme
- * 
- * Converted from monokai.mjs
+ * Classic Monokai color scheme
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Core UI Colors */
-  --background: #272822;
-  --lineBackground: #27282299;
-  --foreground: #FFFFFF;
-  --caret: #FFFFFF;
-  --selection: #49483E;
-  --selectionMatch: #49483E;
-  --lineHighlight: #0000003b;
-  --gutterBackground: #272822;
-  --gutterForeground: #FFFFFF70;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-label: #bababa;
-  --syntax-comment: #8292a2;
-  --syntax-documentMeta: #8292a2;
-  --syntax-number: #ae81ff;
-  --syntax-bool: #ae81ff;
-  --syntax-null: #ae81ff;
-  --syntax-atom: #ae81ff;
-  --syntax-attributeValue: #e6db74;
-  --syntax-class: #e6db74;
-  --syntax-name: #e6db74;
-  --syntax-property: #a6e22e;
-  --syntax-attribute: #a6e22e;
-  --syntax-variable: #9effff;
-  --syntax-squareBracket: #bababa;
-  --syntax-string: #e6db74;
-  --syntax-special: #e6db74;
-  --syntax-regexp: #66d9ef;
-  --syntax-type: #66d9ef;
-  --syntax-definition: #66d9ef;
-  --syntax-function: #a6e22e;
-  --syntax-keyword: #f92672;
-  --syntax-definitionKeyword: #f92672;
-  --syntax-modifier: #f92672;
-  --syntax-tag: #f92672;
-  --syntax-angleBracket: #f92672;
-  --syntax-operator: #bababa;
-  --syntax-punctuation: #bababa;
-  --syntax-unit: #bababa;
-  --syntax-meta: #66d9ef;
-  --syntax-invalid: #f92672;
-  --syntax-bracket: #bababa;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: #272822;
+  --st-line-background: #27282299;
+  --st-foreground: #FFFFFF;
+  --st-caret: #FFFFFF;
+  --st-selection: #49483E;
+  --st-line-highlight: #0000003b;
+
+  /* Gutter */
+  --st-gutter-background: #272822;
+  --st-gutter-foreground: #FFFFFF70;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #f92672;      /* Pink - keywords */
+  --st-name: #9effff;         /* Cyan - variables */
+  --st-literal: #ae81ff;      /* Purple - numbers, bools */
+  --st-mini-notation: #e6db74; /* Yellow - strings */
+  --st-operator: #f92672;     /* Pink - operators */
+  --st-punctuation: #bababa;  /* Light gray - punctuation */
+  --st-comment: #8292a2;      /* Gray - comments */
+  --st-meta: #bababa;         /* Light gray - meta */
 }
 
+.cm-editor .cm-property {
+  color: #a6e22e; /* Green for properties */
+}
+
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call,
+.cm-editor .cm-function-declaration,
+.cm-editor .cm-variable-definition,
+.cm-editor .cm-property-definition {
+  color: #a6e22e; /* Green for function/property definitions */
+}
+
+.cm-editor .cm-class-definition,
+.cm-editor .cm-type-definition {
+  color: #66d9ef; /* Cyan for class/type names */
+}
+
+/* Migration notes:
+ * - Original theme distinguished strings (#e6db74 yellow) from numbers (#ae81ff purple)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.variableName was #9effff (cyan), different from properties (#a6e22e green)
+ * - Added specific overrides to preserve the iconic Monokai look
+ * - Original t.className/t.typeName were #66d9ef (cyan) and #e6db74 (yellow)
+ * - Original included many markdown/formatting tags that may not appear in JavaScript:
+ *   t.documentMeta, t.attributeValue, t.attributeName, t.squareBracket, t.angleBracket,
+ *   t.tagName, t.definitionKeyword, t.modifier, t.regexp
+ * - Original t.labelName was #bababa (light gray), now grouped with names
+ * - Using Monokai's signature pink for keywords and operators
+ */
 

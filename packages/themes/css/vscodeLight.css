@@ -1,99 +1,63 @@
-/**
+/*
  * VS Code Light Theme
- * 
- * Converted from vscodeLight.mjs
+ * Based on Visual Studio Code's default light theme
  */
 
 :root {
-  --lightDark: 'light';
-  
-  /* Core UI Colors */
-  --background: #ffffff;
-  --lineBackground: #ffffff50;
-  --foreground: #383a42;
-  --caret: #000;
-  --selection: #add6ff;
-  --selectionMatch: #a8ac94;
-  --lineHighlight: #99999926;
-  --gutterBackground: #fff;
-  --gutterForeground: #237893;
-  --gutterActiveForeground: #0b216f;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-keyword: #0000ff;
-  --syntax-operatorKeyword: #0000ff;
-  --syntax-modifier: #0000ff;
-  --syntax-color: #0000ff;
-  --syntax-constant: #0000ff;
-  --syntax-standard: #0000ff;
-  --syntax-tag: #0000ff;
-  --syntax-special: #0000ff;
-  --syntax-atom: #0000ff;
-  --syntax-bool: #0000ff;
-  --syntax-moduleKeyword: #af00db;
-  --syntax-controlKeyword: #af00db;
-  --syntax-name: #0070c1;
-  --syntax-deleted: #0070c1;
-  --syntax-character: #0070c1;
-  --syntax-macroName: #0070c1;
-  --syntax-property: #0070c1;
-  --syntax-variable: #0070c1;
-  --syntax-label: #0070c1;
-  --syntax-definition: #0070c1;
-  --syntax-heading: #0070c1;
-  --syntax-type: #267f99;
-  --syntax-class: #267f99;
-  --syntax-tagName: #267f99;
-  --syntax-number: #098658;
-  --syntax-changed: #267f99;
-  --syntax-annotation: #267f99;
-  --syntax-self: #267f99;
-  --syntax-namespace: #267f99;
-  --syntax-function: #795e26;
-  --syntax-operator: #383a42;
-  --syntax-punctuation: #383a42;
-  --syntax-separator: #383a42;
-  --syntax-url: #383a42;
-  --syntax-escape: #383a42;
-  --syntax-regexp: #af00db;
-  --syntax-specialString: #a31515;
-  --syntax-processingInstruction: #a31515;
-  --syntax-string: #a31515;
-  --syntax-inserted: #a31515;
-  --syntax-angleBracket: #383a42;
-  --syntax-strong: #383a42;
-  --syntax-emphasis: #383a42;
-  --syntax-meta: #008000;
-  --syntax-comment: #008000;
-  --syntax-link: #4078f2;
-  --syntax-invalid: #e45649;
-  --syntax-bracket: #383a42;
-  --syntax-unit: #383a42;
-  
-  /* Typography */
-  --font-family: Menlo, Monaco, Consolas, "Andale Mono", "Ubuntu Mono", "Courier New", monospace;
-  --font-size: 18px;
+  --st-light-dark: 'light';
+
+  /* Core UI */
+  --st-background: #ffffff;
+  --st-line-background: #ffffff50;
+  --st-foreground: #383a42;
+  --st-caret: #000;
+  --st-selection: #add6ff;
+  --st-line-highlight: #99999926;
+
+  /* Gutter */
+  --st-gutter-background: #fff;
+  --st-gutter-foreground: #237893;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #0000ff;      /* Blue - keywords */
+  --st-name: #0070c1;         /* Blue - variables, properties */
+  --st-literal: #098658;      /* Green - numbers */
+  --st-mini-notation: #a31515; /* Red - strings */
+  --st-operator: #383a42;     /* Dark gray - operators */
+  --st-punctuation: #383a42;  /* Dark gray - punctuation */
+  --st-comment: #008000;      /* Green - comments */
+  --st-meta: #008000;         /* Green - meta */
 }
 
-/* Formatting */
-.cm-heading {
-  font-weight: bold;
+.cm-editor .cm-module-keyword,
+.cm-editor .cm-control-keyword {
+  color: #af00db; /* Purple for module/control keywords */
 }
 
-.cm-strong {
-  font-weight: bold;
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call {
+  color: #795e26; /* Brown for function calls */
 }
 
-.cm-emphasis {
-  font-style: italic;
+.cm-editor .cm-class-definition,
+.cm-editor .cm-type-definition {
+  color: #267f99; /* Teal for class/type names */
 }
 
-.cm-strikethrough {
-  text-decoration: line-through;
+.cm-editor .cm-regexp {
+  color: #af00db; /* Purple for regexp */
 }
 
-.cm-link {
-  text-decoration: underline;
-}
-
+/* Migration notes:
+ * - Original theme distinguished strings (#a31515 red) from numbers (#098658 green)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Added specific overrides to preserve the VS Code Light aesthetic
+ * - Original had separate colors for module/control keywords (#af00db purple)
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.color, t.constant, t.standard, t.deleted, t.character, t.macroName,
+ *   t.changed, t.annotation, t.namespace, t.url, t.escape, t.processingInstruction,
+ *   t.inserted, t.angleBracket, t.strong, t.emphasis, t.strikethrough, t.link,
+ *   t.heading, t.tagName
+ * - Original t.invalid was #e45649 (red)
+ */
 

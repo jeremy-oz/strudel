@@ -1,55 +1,41 @@
-/**
+/*
  * Duotone Dark Theme
- * 
  * Author: Bram de Haan
  * Adapted from DuoTone themes by Simurai (http://simurai.com/projects/2016/01/01/duotone-themes)
- * Converted from duotoneDark.mjs
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Core UI Colors */
-  --background: #2a2734;
-  --lineBackground: #2a273499;
-  --foreground: #6c6783;
-  --caret: #ffad5c;
-  --selection: #9a86fd;
-  --selectionMatch: #9a86fd;
-  --lineHighlight: #36334280;
-  --gutterBackground: #2a2734;
-  --gutterForeground: #545167;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-comment: #6c6783;
-  --syntax-bracket: #6c6783;
-  --syntax-operator: #6c6783;
-  --syntax-atom: #ffcc99;
-  --syntax-number: #ffcc99;
-  --syntax-keyword: #ffcc99;
-  --syntax-link: #ffcc99;
-  --syntax-attribute: #ffcc99;
-  --syntax-quote: #ffcc99;
-  --syntax-emphasis: #eeebff;
-  --syntax-heading: #eeebff;
-  --syntax-tag: #eeebff;
-  --syntax-property: #eeebff;
-  --syntax-class: #eeebff;
-  --syntax-variable: #eeebff;
-  --syntax-type: #eeebff;
-  --syntax-url: #eeebff;
-  --syntax-string: #ffb870;
-  --syntax-label: #eeebff;
-  --syntax-meta: #eeebff;
-  --syntax-invalid: #eeebff;
-  --syntax-unit: #eeebff;
-  --syntax-punctuation: #eeebff;
-  --syntax-function: #eeebff;
-  --syntax-special: #eeebff;
-  --syntax-bool: #ffcc99;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: #2a2734;
+  --st-line-background: #2a273499;
+  --st-foreground: #6c6783;
+  --st-caret: #ffad5c;
+  --st-selection: #9a86fd;
+  --st-line-highlight: #36334280;
+
+  /* Gutter */
+  --st-gutter-background: #2a2734;
+  --st-gutter-foreground: #545167;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #ffcc99;      /* Light orange - keywords */
+  --st-name: #eeebff;         /* Light purple - variables, properties */
+  --st-literal: #ffcc99;      /* Light orange - numbers */
+  --st-mini-notation: #ffb870; /* Orange - strings */
+  --st-operator: #6c6783;     /* Gray - operators */
+  --st-punctuation: #6c6783;  /* Gray - punctuation, brackets */
+  --st-comment: #6c6783;      /* Gray - comments */
+  --st-meta: #eeebff;         /* Light purple - meta */
 }
 
+/* Migration notes:
+ * - Original theme distinguished strings (#ffb870 orange) from numbers (#ffcc99 light orange)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.link, t.attributeName, t.quote, t.emphasis, t.heading, t.tagName, t.url
+ * - Original t.bracket mapped to comment color (#6c6783), now grouped with punctuation
+ * - Original t.className was #eeebff (light purple), now grouped with names
+ */
 

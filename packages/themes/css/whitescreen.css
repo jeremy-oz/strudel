@@ -1,47 +1,37 @@
-/**
- * White Screen Theme
- * 
- * Converted from whitescreen.mjs
+/*
+ * Whitescreen Theme
+ * A pure monochrome black on white theme
  */
 
 :root {
-  --lightDark: 'light';
-  /* Core UI Colors */
-  --background: white;
-  --lineBackground: #ffffff50;
-  --foreground: black;
-  --caret: black;
-  --selection: rgba(128, 203, 196, 0.5);
-  --selectionMatch: #ffffff26;
-  --lineHighlight: #cccccc50;
-  --gutterBackground: transparent;
-  --gutterForeground: black;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-label: inherit;
-  --syntax-keyword: inherit;
-  --syntax-operator: inherit;
-  --syntax-special: inherit;
-  --syntax-type: inherit;
-  --syntax-atom: inherit;
-  --syntax-number: inherit;
-  --syntax-function: inherit;
-  --syntax-string: inherit;
-  --syntax-comment: inherit;
-  --syntax-variable: inherit;
-  --syntax-tag: inherit;
-  --syntax-bracket: inherit;
-  --syntax-meta: inherit;
-  --syntax-attribute: inherit;
-  --syntax-property: inherit;
-  --syntax-class: inherit;
-  --syntax-invalid: inherit;
-  --syntax-unit: inherit;
-  --syntax-punctuation: inherit;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'light';
+
+  /* Core UI */
+  --st-background: white;
+  --st-line-background: #ffffff50;
+  --st-foreground: black;
+  --st-caret: black;
+  --st-selection: rgba(128, 203, 196, 0.5);
+  --st-line-highlight: #cccccc50;
+
+  /* Gutter */
+  --st-gutter-background: transparent;
+  --st-gutter-foreground: black;
+
+  /* Syntax Highlighting - All inherit from foreground (black) */
+  --st-keyword: inherit;
+  --st-name: inherit;
+  --st-literal: inherit;
+  --st-mini-notation: inherit;
+  --st-operator: inherit;
+  --st-punctuation: inherit;
+  --st-comment: inherit;
+  --st-meta: inherit;
 }
 
+/* Migration notes:
+ * - Original theme was purely monochrome - all syntax colors set to 'inherit'
+ * - This creates a minimal black on white aesthetic with no syntax highlighting
+ * - Light mode counterpart to blackscreen theme
+ */
 

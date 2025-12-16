@@ -1,56 +1,45 @@
-/**
+/*
  * Green Text Theme
- * 
- * Converted from green-text.mjs
+ * Retro green monochrome terminal theme
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Palette */
-  --greentext-hex-0: #000000;
-  --greentext-hex-1: #8ed675;
-  --greentext-hex-2: #56bd2a;
-  --greentext-hex-3: #54636D;
-  --greentext-hex-4: #171717;
+  --st-light-dark: 'dark';
 
-  /* Core UI Colors */
-  --background: var(--greentext-hex-0);
-  --lineBackground: transparent;
-  --foreground: var(--greentext-hex-2);
-  --caret: var(--greentext-hex-2);
-  --selection: var(--greentext-hex-4);
-  --selectionMatch: var(--greentext-hex-0);
-  --lineHighlight: var(--greentext-hex-0);
-  --gutterBackground: var(--greentext-hex-0);
-  --gutterForeground: var(--greentext-hex-3);
-  
-  /* Syntax Highlighting Colors */
-  --syntax-function: var(--greentext-hex-2);
-  --syntax-url: var(--greentext-hex-2);
-  --syntax-processingInstruction: var(--greentext-hex-2);
-  --syntax-atom: var(--greentext-hex-1);
-  --syntax-bool: var(--greentext-hex-1);
-  --syntax-special: var(--greentext-hex-1);
-  --syntax-comment: var(--greentext-hex-3);
-  --syntax-variable: var(--greentext-hex-2);
-  --syntax-property: var(--greentext-hex-2);
-  --syntax-label: var(--greentext-hex-2);
-  --syntax-attribute: var(--greentext-hex-1);
-  --syntax-number: var(--greentext-hex-1);
-  --syntax-keyword: var(--greentext-hex-2);
-  --syntax-string: var(--greentext-hex-1);
-  --syntax-regexp: var(--greentext-hex-1);
-  --syntax-type: var(--greentext-hex-2);
-  --syntax-class: var(--greentext-hex-2);
-  --syntax-meta: var(--greentext-hex-2);
-  --syntax-invalid: var(--greentext-hex-2);
-  --syntax-unit: var(--greentext-hex-2);
-  --syntax-punctuation: var(--greentext-hex-2);
-  --syntax-bracket: var(--greentext-hex-2);
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  /* Palette */
+  --hex-0: #000000;
+  --hex-1: #8ed675;
+  --hex-2: #56bd2a;
+  --hex-3: #54636D;
+  --hex-4: #171717;
+
+  /* Core UI */
+  --st-background: var(--hex-0);
+  --st-line-background: transparent;
+  --st-foreground: var(--hex-2);
+  --st-caret: var(--hex-2);
+  --st-selection: var(--hex-4);
+  --st-line-highlight: var(--hex-0);
+
+  /* Gutter */
+  --st-gutter-background: var(--hex-0);
+  --st-gutter-foreground: var(--hex-3);
+
+  /* Syntax Highlighting - Two-color green scheme */
+  --st-keyword: var(--hex-2);      /* Bright green */
+  --st-name: var(--hex-2);         /* Bright green */
+  --st-literal: var(--hex-1);      /* Light green */
+  --st-mini-notation: var(--hex-1); /* Light green */
+  --st-operator: var(--hex-2);     /* Bright green */
+  --st-punctuation: var(--hex-2);  /* Bright green */
+  --st-comment: var(--hex-3);      /* Gray-green */
+  --st-meta: var(--hex-2);         /* Bright green */
 }
 
+/* Migration notes:
+ * - Original theme used t.url and t.processingInstruction which don't appear
+ *   in JavaScript parser output
+ * - Simple two-tone green scheme: bright green for most code, light green for literals
+ * - Maintains retro terminal aesthetic with minimal color variation
+ */
 

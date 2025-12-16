@@ -1,47 +1,37 @@
-/**
+/*
  * Terminal Theme
- * 
- * Converted from terminal.mjs
+ * Classic green terminal aesthetic
  */
 
 :root {
-  --lightDark: 'dark';
-  /* Core UI Colors */
-  --background: black;
-  --lineBackground: transparent;
-  --foreground: #41FF00;
-  --caret: #41FF00;
-  --selection: #ffffff20;
-  --selectionMatch: #036dd626;
-  --lineHighlight: #ffffff10;
-  --gutterBackground: transparent;
-  --gutterForeground: #8a919966;
-  
-  /* Syntax Highlighting Colors */
-  --syntax-label: inherit;
-  --syntax-keyword: inherit;
-  --syntax-operator: inherit;
-  --syntax-special: inherit;
-  --syntax-type: inherit;
-  --syntax-atom: inherit;
-  --syntax-number: inherit;
-  --syntax-function: inherit;
-  --syntax-string: inherit;
-  --syntax-comment: inherit;
-  --syntax-variable: inherit;
-  --syntax-tag: inherit;
-  --syntax-bracket: inherit;
-  --syntax-meta: inherit;
-  --syntax-attribute: inherit;
-  --syntax-property: inherit;
-  --syntax-class: inherit;
-  --syntax-invalid: inherit;
-  --syntax-unit: inherit;
-  --syntax-punctuation: inherit;
-  
-  /* Typography */
-  --font-family: monospace;
-  --font-size: 18px;
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: black;
+  --st-line-background: transparent;
+  --st-foreground: #41FF00;
+  --st-caret: #41FF00;
+  --st-selection: #ffffff20;
+  --st-line-highlight: #ffffff10;
+
+  /* Gutter */
+  --st-gutter-background: transparent;
+  --st-gutter-foreground: #8a919966;
+
+  /* Syntax Highlighting - All inherit from foreground (green) */
+  --st-keyword: inherit;
+  --st-name: inherit;
+  --st-literal: inherit;
+  --st-mini-notation: inherit;
+  --st-operator: inherit;
+  --st-punctuation: inherit;
+  --st-comment: inherit;
+  --st-meta: inherit;
 }
 
+/* Migration notes:
+ * - Original theme was monochrome with bright green text (#41FF00)
+ * - All syntax colors set to 'inherit' for classic terminal aesthetic
+ * - No syntax highlighting, maintaining authentic terminal look
+ */
 
