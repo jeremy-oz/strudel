@@ -16,7 +16,7 @@ export function ConsoleTab() {
             <div
               key={l.id}
               className={cx(
-                l.type === 'error' ? 'text-background bg-foreground' : 'text-foreground',
+                l.type === 'error' ? 'text-background bg-error' : 'text-foreground',
                 l.type === 'highlight' && 'underline',
               )}
               style={color ? { color } : {}}

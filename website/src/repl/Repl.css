@@ -61,7 +61,7 @@
 /* Override default styles from the codemirror inline css for autocomplete info tooltip*/
 .cm-tooltip.cm-completionInfo {
   padding: 0 !important;
-  border: 1px solid var(--st-foreground) !important;
+  border: 1px solid var(--st-border) !important;
   border-radius: 4px !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
   max-width: 500px !important;

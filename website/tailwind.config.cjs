@@ -31,6 +31,13 @@ module.exports = {
         gutterForeground: 'var(--st-gutter-foreground)',
         gutterBorder: 'var(--st-gutter-border)',
         lineHighlight: 'var(--st-line-highlight)',
+        // Extended UI colors
+        accent: 'var(--st-accent)',
+        success: 'var(--st-success)',
+        warning: 'var(--st-warning)',
+        error: 'var(--st-error)',
+        border: 'var(--st-border)',
+        hover: 'var(--st-hover)',
       },
       spacing: {
         'app-height': 'var(--app-height)',

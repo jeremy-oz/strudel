@@ -19,6 +19,12 @@ const defaults = {
   lineHighlight: '#00000050',
   gutterBackground: 'transparent',
   gutterForeground: '#8a919966',
+  accent: '#ffcc00',
+  success: '#a0f9b5',
+  warning: '#f5f3b8',
+  error: '#ff9999',
+  border: '#00000050',
+  hover: 'rgba(255, 255, 255, 0.8)',
 };
 const wellDefinedVars = Object.keys(defaults);
 
@@ -62,7 +68,7 @@ export function getThemeVars(context = undefined) {
 
 /**
  * Check if the current theme is dark
- * Reads the --lightDark CSS variable from :root
+ * Reads the --st-light-dark CSS variable from :root
  * @returns {boolean} true if dark theme, false if light
  */
 export function isDarkTheme() {
@@ -71,7 +77,7 @@ export function isDarkTheme() {
     return true;
   }
   
-  const lightDark = getThemeVar('lightDark')
+  const lightDark = getThemeVar('st-light-dark')
     .toLowerCase()
     .replace(/['"]/g, ''); // Remove quotes if present
   

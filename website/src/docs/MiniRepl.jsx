@@ -112,13 +112,13 @@ export function MiniRepl({
   }
 
   return (
-    <div className="overflow-hidden rounded-t-md bg-background border border-lineHighlight">
+    <div className="overflow-hidden rounded-t-md bg-background border border-border">
       {!hideHeader && (
         <div className="flex justify-between bg-lineHighlight">
           <div className="flex">
             <button
               className={cx(
-                'cursor-pointer w-16 flex items-center justify-center p-1 border-r border-lineHighlight text-foreground bg-lineHighlight hover:bg-background',
+                'cursor-pointer w-16 flex items-center justify-center p-1 border-r border-border text-foreground bg-lineHighlight hover:bg-background',
                 started ? 'animate-pulse' : '',
               )}
               aria-label={started ? 'stop' : 'play'}
@@ -128,7 +128,7 @@ export function MiniRepl({
             </button>
             <button
               className={cx(
-                'w-16 flex items-center justify-center p-1 text-foreground border-lineHighlight bg-lineHighlight',
+                'w-16 flex items-center justify-center p-1 text-foreground border-border bg-lineHighlight',
                 isDirty ? 'text-foreground hover:bg-background cursor-pointer' : 'opacity-50 cursor-not-allowed',
               )}
               aria-label="update"
@@ -141,7 +141,7 @@ export function MiniRepl({
             <div className="flex">
               <button
                 className={
-                  'cursor-pointer w-16 flex items-center justify-center p-1 border-r border-lineHighlight text-foreground bg-lineHighlight hover:bg-background'
+                  'cursor-pointer w-16 flex items-center justify-center p-1 border-r border-border text-foreground bg-lineHighlight hover:bg-background'
                 }
                 aria-label="previous example"
                 onClick={() => changeTune(tuneIndex - 1)}
@@ -152,7 +152,7 @@ export function MiniRepl({
               </button>
               <button
                 className={
-                  'cursor-pointer w-16 flex items-center justify-center p-1 border-r border-lineHighlight text-foreground bg-lineHighlight hover:bg-background'
+                  'cursor-pointer w-16 flex items-center justify-center p-1 border-r border-border text-foreground bg-lineHighlight hover:bg-background'
                 }
                 aria-label="next example"
                 onClick={() => changeTune(tuneIndex + 1)}
@@ -177,7 +177,7 @@ export function MiniRepl({
       {shouldShowCanvas && (
         <canvas
           id={canvasId}
-          className="w-full pointer-events-none border-t border-lineHighlight"
+          className="w-full pointer-events-none border-t border-border"
           height={canvasHeight}
           ref={(el) => {
             if (el && el.width !== el.clientWidth) {

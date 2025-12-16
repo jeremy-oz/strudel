@@ -53,6 +53,19 @@
   --st-meta: color-mix(in srgb, var(--st-foreground) 70%, transparent);
 }
 
+/* --- Extended UI variables --- */
+/* Additional semantic variables for UI components and states.
+ * Themes can override these for custom styling.
+ */
+:root {
+  --st-accent: var(--st-caret);
+  --st-success: color-mix(in srgb, #50fa7b 60%, var(--st-foreground));
+  --st-warning: color-mix(in srgb, #f1fa8c 60%, var(--st-foreground));
+  --st-error: color-mix(in srgb, #ff5555 60%, var(--st-foreground));
+  --st-border: var(--st-line-highlight);
+  --st-hover: color-mix(in srgb, var(--st-foreground) 80%, transparent);
+}
+
 
 /* --- Base Editor styles --- */
 /* Use `.cm-editor` selector to ensure specificity exceeds CodeMirror defaults. */

@@ -5,7 +5,7 @@
 
 .mini-repl .cm-theme {
   background-color: var(--st-background);
-  border: 1px solid var(--st-line-highlight);
+  border: 1px solid var(--st-border);
   padding: 2px;
 }
 
