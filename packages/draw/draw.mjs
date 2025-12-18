@@ -203,20 +203,11 @@ export class Drawer {
   }
 }
 
-import { getThemeVars } from '@strudel/themes';
+// import { getThemeVars } from '@strudel/themes';
 
-export function getComputedPropertyValue(name) {
-  if (typeof window === 'undefined') {
-    return '#fff';
-  }
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-
-/**
- * Get theme colors by reading CSS variables directly from the DOM
- * Delegates to the centralized @strudel/themes package
- * @returns {Object} Theme object with color values read from CSS variables
- */
-export function getTheme() {
-  return getThemeVars();
-}
+// export function getComputedPropertyValue(name) {
+//   if (typeof window === 'undefined') {
+//     return '#fff';
+//   }
+//   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+// }

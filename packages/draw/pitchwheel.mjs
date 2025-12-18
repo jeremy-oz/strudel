@@ -1,5 +1,6 @@
 import { Pattern, midiToFreq, getFrequency } from '@strudel/core';
-import { getTheme, getDrawContext } from './draw.mjs';
+import { getThemeVar } from '@strudel/themes';
+import { getDrawContext } from './draw.mjs';
 
 const c = midiToFreq(36);
 
@@ -32,7 +33,7 @@ export function pitchwheel({
   const w = ctx.canvas.width;
   const h = ctx.canvas.height;
   ctx.clearRect(0, 0, w, h);
-  const color = getTheme().foreground;
+  const color = getThemeVar('--st-foreground');
 
   const size = Math.min(w, h);
   const radius = size / 2 - thickness / 2 - hapRadius - margin;

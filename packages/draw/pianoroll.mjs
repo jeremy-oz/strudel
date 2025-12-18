@@ -5,7 +5,8 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import { Pattern, noteToMidi, freqToMidi, isPattern } from '@strudel/core';
-import { getTheme, getDrawContext } from './draw.mjs';
+import { getDrawContext } from './draw.mjs';
+import { getThemeVar } from '@strudel/themes';
 
 const scale = (normalized, min, max) => normalized * (max - min) + min;
 const getValue = (e) => {
@@ -119,11 +120,11 @@ export function __pianoroll({
   flipTime = 0,
   flipValues = 0,
   hideNegative = false,
-  inactive = getTheme().foreground,
-  active = getTheme().foreground,
+  inactive = getThemeVar('--st-foreground'),
+  active = getThemeVar('--st-foreground'),
   background = 'transparent',
   smear = 0,
-  playheadColor = getTheme().foreground,
+  playheadColor = getThemeVar('--st-foreground'),
   minMidi = 10,
   maxMidi = 90,
   autorange = 0,

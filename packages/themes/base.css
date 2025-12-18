@@ -66,6 +66,10 @@
   --st-error: color-mix(in srgb, #ff5555 60%, var(--st-foreground));
   --st-border: var(--st-line-highlight);
   --st-hover: color-mix(in srgb, var(--st-foreground) 80%, transparent);
+  
+  /* Scrollbar variables */
+  --st-scrollbar-thumb: color-mix(in srgb, var(--st-foreground) 30%, transparent);
+  --st-scrollbar-track: var(--st-background);
 }
 
 
@@ -210,6 +214,17 @@
 
 .cm-editor .highlighted {
   outline: solid 2px var(--st-foreground);
+}
+
+
+/* --- Scrollbar styles --- */
+/* Standard CSS scrollbar styling using CSS variables.
+ * Themes can override --st-scrollbar-* variables for custom colors.
+ */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-scrollbar-thumb) var(--st-scrollbar-track);
 }
 
 

@@ -3,7 +3,7 @@
 Synthwave theme
 By H2O
 
-Includes content from:
+Includes snippets from:
 
 - 'to the future' by Jane Ori (MIT)
   https://codepen.io/propjockey/pen/VwKQENg
@@ -15,120 +15,135 @@ Includes content from:
 
 
 :root {
-    --sw-0: #05050a;
-    --sw-1: rgb(0, 150, 255);
-    --sw-2: rgb(100, 200, 255);
-    --sw-3: rgba(255, 105, 180, 1);
-    --sw-4: white;
 
+    /* Palette */
     --c1: hsl(219, 79%, 66%);
     --c2: hsl(319, 100%, 60%);
+    --c2hsl: 319, 100%, 60%;
     --c3: hsl(266, 49%, 25%);
     --c4: hsl(60, 82%, 58%);
     --c5: hsl(0, 67%, 55%);
     --c6: hsl(213, 96%, 11%);
-    --c2hsl: 319, 100%, 60%;
+    --c7: hsl(219, 79%, 66%);
 
-    /* --sw-mid-67: color-mix(in oklab, var(--sw-0) 67%, var(--sw-4)); */
+    --st-light-dark: 'dark';
+  
+    /* Core UI */
+    --st-foreground: white;
+    --st-background: var(--c6);
+    --st-line-background: color-mix(in srgb,
+        var(--st-background) 67%,
+        transparent
+    );
+    --st-caret: var(--st-foreground);
+    --st-selection: color-mix(in srgb,
+        var(--c4) 25%,
+        transparent
+    );
+    --st-line-highlight: color-mix(in srgb,
+        var(--st-background) 33%,
+        transparent
+    );
+  
+    /* Gutter */
+    --st-gutter-background: transparent;
+    --st-gutter-foreground: color-mix(in srgb,
+        var(--c7) 50%,
+        transparent
+    );
+  
+    /* Syntax Highlighting - Semantic Groups */
+    --st-keyword: var(--c7);
+    --st-name: var(--c7);
+    --st-literal: color-mix(in oklab,
+        var(--c4) 80%,
+        var(--c6)
+    );
+    --st-mini-notation: var(--st-foreground);
+    --st-operator: color-mix(in srgb,
+        var(--c7) 50%,
+        var(--c6)
+    );
+    --st-punctuation: var(--st-operator);
+    --st-comment: var(--st-operator);
+    --st-meta: var(--st-operator);
 
-    --sw-fore: color-mix(in oklab,
-        var(--sw-1) 50%,
-        color-mix(in oklab,
-            var(--sw-0) 50%,
-            var(--sw-4)
-        )
+    /* Extended UI variables */
+    --st-accent: var(--c2);
+    --st-success: var(--c7);
+    --st-warning: var(--c4);
+    --st-error: var(--c5);
+    --st-border: var(--st-line-highlight);
+    --st-hover: color-mix(in srgb,
+        var(--c2) 80%,
+        transparent
     );
-    --sw-back: var(--sw-0);
-    --sw-shad: color-mix(in oklab,
-        var(--sw-0) 50%,
-        var(--sw-4)
-    );
-    --sw-code: color-mix(in oklab,
-        var(--sw-3) 50%,
-        color-mix(in oklab,
-            var(--sw-0) 50%,
-            var(--sw-4)
-        )
-    );
-    --sw-punc: color-mix(in oklab,
-        var(--sw-0) 67%,
-        var(--sw-4)
-    );
-}
 
-:root {
-    --lightDark: 'dark';
-    --background: var(--sw-back);
-    --lineBackground: color-mix(in srgb, var(--sw-back) 80%, transparent);
-    --foreground: var(--sw-fore);
-    --caret: var(--sw-fore);
-    --selection: rgba(128, 203, 196, 0.5);
-    --selectionMatch: #036dd626;
-    --lineHighlight: color-mix(in srgb, var(--sw-back) 80%, transparent);;
-    --gutterBackground: color-mix(in srgb, var(--sw-back) 50%, transparent);
-    --gutterForeground: var(--sw-punc);
-    
-    --font-family: monospace;
-    --font-size: 18px;
-}
-
-:root {
-    --syntax-keyword: var(--sw-fore);
-    --syntax-string: var(--sw-fore);
-    --syntax-number: var(--sw-fore);
-    --syntax-comment: var(--sw-shad);
-    --syntax-variable: var(--sw-fore);
-    --syntax-function: var(--sw-code);
-    --syntax-type: var(--sw-code);
-    --syntax-property: var(--sw-code);
-    --syntax-attribute: var(--sw-code);
-    --syntax-tag: var(--sw-fore);
-    --syntax-bracket: var(--sw-punc);
-    --syntax-meta: var(--sw-fore);
-    --syntax-class: var(--sw-fore);
-    --syntax-operator: var(--sw-punc);
-    --syntax-atom: var(--sw-fore);
-    --syntax-label: var(--sw-fore);
-    --syntax-special: var(--sw-fore);
-    --syntax-punctuation: var(--sw-punc);
-    --syntax-unit: var(--sw-fore);
-    --syntax-invalid: var(--sw-fore);
+    /* Scrollbar - synthwave aesthetic with accent colors */
+    --st-scrollbar-thumb: color-mix(in srgb,
+        var(--c2) 40%,
+        transparent
+    );
+    --st-scrollbar-track: var(--st-background);
 }
 
 
+/* Project visualiser onto the floor */
 #test-canvas {
     opacity: 0.33;
     transform: perspective(12.5vh) rotateX(60deg) translateZ(-35vh) scale(7, .8) translate(0, -14vh);
     transform-origin: center 60%;
     transform-style: preserve-3d;
 }
+
+/* Suppress the background a bit*/
 body::before {
     opacity: 0.5;
 }
 
 
-/* highlighting based on 'jp-matrix' */
-
+/* Highlights based on 'jp-matrix' */
 .cm-editor .cm-string span.highlighted {
-    outline: none; /*solid 2px var(--highlight-color, var(--sw-fore));*/
+    outline: none;
     font-weight: bold;
-    color: var(--highlight-color, var(--sw-fore));
-    --anim-flash-color-1: color-mix(in oklab,
-        var(--sw-4) 50%,
-        var(--highlight-color, var(--sw-fore))
-    );
-    --anim-flash-color-2: var(--highlight-color, var(--sw-fore));
-    animation: highlight-pulse 0.15s ease-in-out infinite;
+    color: var(--highlight-color, var(--st-foreground));
+    animation: 
+        highlight-pulse 5s ease-in-out 1,
+        smooth-pulse 5s ease-in-out infinite;
+    text-shadow: 0 0 10px currentColor;
 }
-
+.cm-editor .cm-string span:not(.highlighted) {
+    transition: color 0.15s ease-out, text-shadow 0.15s ease-out;
+}
 @keyframes highlight-pulse {
     0% {
-      color: var(--anim-flash-color-1);
-      text-shadow: 0 0 10px var(--anim-flash-color-1);
+      color: var(--st-foreground);
     }
+    15% {
+        color: var(--highlight-color, var(--st-foreground));
+    }
+}
+@keyframes smooth-pulse {
+    0%,
     100% {
-      color: var(--anim-flash-color-2);
-      text-shadow: 0 0 10px var(--anim-flash-color-2);
+        text-shadow:
+            0 0 5px currentColor;
+    }
+    30% {
+        text-shadow:
+            0 0 10px currentColor,
+            0 0 15px currentColor;
+    }
+    50% {
+        text-shadow:
+            0 0 10px currentColor,
+            0 0 15px currentColor;
+    }
+    70% {
+        text-shadow:
+            0 0 10px currentColor,
+            0 0 15px currentColor,
+            0 0 20px currentColor;
     }
 }
 

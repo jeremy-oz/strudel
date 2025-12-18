@@ -10,21 +10,31 @@
  *   are not available)
  */
 const defaults = {
-  background: '#222',
-  lineBackground: '#22222299',
-  foreground: '#fff',
-  caret: '#ffcc00',
-  selection: 'rgba(128, 203, 196, 0.5)',
-  selectionMatch: '#036dd626',
-  lineHighlight: '#00000050',
-  gutterBackground: 'transparent',
-  gutterForeground: '#8a919966',
-  accent: '#ffcc00',
-  success: '#a0f9b5',
-  warning: '#f5f3b8',
-  error: '#ff9999',
-  border: '#00000050',
-  hover: 'rgba(255, 255, 255, 0.8)',
+  '--st-light-dark': 'dark',
+  '--st-foreground': '#fff',
+  '--st-background': '#222',
+  '--st-caret': '#ffcc00',
+  '--st-selection': 'rgba(128, 203, 196, 0.5)',
+  '--st-line-background': '#22222299',
+  '--st-line-highlight': '#00000050',
+  '--st-gutter-background': 'transparent',
+  '--st-gutter-foreground': '#8a919966',
+  '--st-keyword': '#c792ea',
+  '--st-name': '#c792ea',
+  '--st-literal': '#c3e88d',
+  '--st-mini-notation': '#c3e88d',
+  '--st-operator': '#89ddff',
+  '--st-punctuation': '#82aaff',
+  '--st-comment': '#7d8799',
+  '--st-meta': '#ffcb6b',
+  '--st-accent': '#ffcc00',
+  '--st-success': '#a0f9b5',
+  '--st-warning': '#f5f3b8',
+  '--st-error': '#ff9999',
+  '--st-border': '#00000050',
+  '--st-hover': 'rgba(255, 255, 255, 0.8)',
+  '--st-scrollbar-thumb': '#8a919966',
+  '--st-scrollbar-track': '#22222299'
 };
 const wellDefinedVars = Object.keys(defaults);
 
@@ -42,9 +52,8 @@ export function getThemeVar(name, context = undefined) {
     return defaults[key] || '';
   }
   
-  const varName = name.startsWith('--') ? name : `--${name}`;
   return getComputedStyle(context || document.documentElement)
-    .getPropertyValue(varName)
+    .getPropertyValue(name)
     .trim();
 }
 
@@ -77,7 +86,7 @@ export function isDarkTheme() {
     return true;
   }
   
-  const lightDark = getThemeVar('st-light-dark')
+  const lightDark = getThemeVar('--st-light-dark')
     .toLowerCase()
     .replace(/['"]/g, ''); // Remove quotes if present
   

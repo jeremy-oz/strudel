@@ -32,42 +32,35 @@ Inspired by
   --crt-text-cx-1: hsla(var(--crt-hue-1), 100%, 50%, 10%);
   --crt-text-cx-2: hsla(var(--crt-hue-2), 100%, 50%, 10%);
 
-  --lightDark: 'dark';
-  --background: var(--crt-back);
-  --lineBackground: var(--crt-back-80);
-  --foreground: var(--crt-normal);
-  --caret: var(--crt-emph);
-  --selection: var(--crt-deem-2);
-  --selectionMatch: var(--crt-deem-2);
-  --lineHighlight: var(--crt-back-50);
-  --gutterBackground: transparent;
-  --gutterForeground: var(--crt-deem-2);
-  
-  --font-family: 'IBM Plex Mono', 'VT323', monospace;
-  --font-size: 18px;
-}
+  --st-light-dark: 'dark';
 
-:root {
-  --syntax-keyword:     var(--crt-normal);
-  --syntax-string:      var(--crt-emph);
-  --syntax-number:      var(--crt-emph);
-  --syntax-comment:     var(--crt-deem);
-  --syntax-variable:    var(--crt-normal);
-  --syntax-function:    var(--crt-normal);
-  --syntax-type:        var(--crt-normal);
-  --syntax-property:    var(--crt-normal);
-  --syntax-attribute:   var(--crt-normal);
-  --syntax-tag:         var(--crt-normal);
-  --syntax-bracket:     var(--crt-deem);
-  --syntax-meta:        var(--crt-normal);
-  --syntax-class:       var(--crt-normal);
-  --syntax-operator:    var(--crt-deem);
-  --syntax-atom:        var(--crt-normal);
-  --syntax-label:       var(--crt-normal);
-  --syntax-special:     var(--crt-normal);
-  --syntax-punctuation: var(--crt-deem);
-  --syntax-unit:        var(--crt-normal);
-  --syntax-invalid:     var(--crt-normal);
+  --st-foreground: var(--crt-emph);
+  --st-background: var(--crt-back);
+  --st-line-background: var(--crt-back-80);
+  --st-caret: var(--crt-emph);
+  --st-selection: var(--crt-deem-2);
+  --st-line-highlight: var(--crt-back-50);
+  --st-gutter-background: transparent;
+  --st-gutter-foreground: var(--crt-deem-2);
+
+  --st-keyword: var(--crt-normal);
+  --st-name: var(--crt-normal);
+  --st-literal: var(--crt-emph);
+  --st-mini-notation: var(--crt-emph);
+  --st-operator: var(--crt-deem);
+  --st-punctuation: var(--crt-deem);
+  --st-comment: var(--crt-deem);
+  --st-meta: var(--crt-normal);
+
+  --st-accent: var(--crt-emph);
+  --st-success: var(--crt-normal);
+  --st-warning: var(--crt-normal);
+  --st-error: var(--crt-normal);
+  --st-border: var(--crt-back-50);
+  --st-hover: var(--crt-back-50);
+
+  --st-scrollbar-thumb: var(--crt-deem-2);
+  --st-scrollbar-track: var(--st-gutter-background);
 }
 
 body:before {

@@ -35,6 +35,7 @@
   "dependencies": {
     "@strudel/core": "workspace:*",
     "@strudel/draw": "workspace:*",
+    "@strudel/themes": "workspace:*",
     "superdough": "workspace:*",
     "supradough": "workspace:*"
   },

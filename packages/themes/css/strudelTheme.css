@@ -27,6 +27,9 @@
   --st-punctuation: #82aaff;   /* Blue - punctuation, brackets */
   --st-comment: #7d8799;       /* Gray - comments */
   --st-meta: #ffcb6b;          /* Yellow - meta, decorators */
+
+  /* Scrollbar - match theme accent colors */
+  --st-scrollbar-thumb: rgba(138, 145, 153, 0.4);  /* Subtle gray matching gutter */
 }
 
 /* Migration notes:
