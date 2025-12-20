@@ -8,10 +8,10 @@
   --st-light-dark: 'dark';
 
   /* Core UI */
-  --st-background: #2e3440;  /* nord0 */
+  --st-background: #2e3440; /* nord0 */
   --st-line-background: #2e344099;
-  --st-foreground: #FFFFFF;
-  --st-caret: #FFFFFF;
+  --st-foreground: #ffffff;
+  --st-caret: #ffffff;
   --st-selection: #00000073;
   --st-line-highlight: #4c566a29;
 
@@ -20,14 +20,14 @@
   --st-gutter-foreground: #4c566a;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #81a1c1;      /* nord9 - keywords, operators, tags, units, punctuation */
-  --st-name: #d8dee9;         /* nord4 - variables, constants, attributes, fields */
-  --st-literal: #b48ead;      /* nord15 - numbers */
+  --st-keyword: #81a1c1; /* nord9 - keywords, operators, tags, units, punctuation */
+  --st-name: #d8dee9; /* nord4 - variables, constants, attributes, fields */
+  --st-literal: #b48ead; /* nord15 - numbers */
   --st-mini-notation: #a3be8c; /* nord14 - strings */
-  --st-operator: #81a1c1;     /* nord9 - operators */
-  --st-punctuation: #eceff4;  /* nord6 - brackets, reserved syntax characters */
-  --st-comment: #4c566a;      /* nord3 - comments, invisible characters */
-  --st-meta: #d08770;         /* nord12 - decorators, annotations, pragmas */
+  --st-operator: #81a1c1; /* nord9 - operators */
+  --st-punctuation: #eceff4; /* nord6 - brackets, reserved syntax characters */
+  --st-comment: #4c566a; /* nord3 - comments, invisible characters */
+  --st-meta: #d08770; /* nord12 - decorators, annotations, pragmas */
 }
 
 .cm-editor .cm-class-definition,
@@ -80,4 +80,3 @@
  * - Fixed class/type color: was #ebcb8b (nord13), corrected to #8fbcbb (nord7) per docs
  * - Fixed variable definition color: was #a3be8c (nord14), corrected to #d8dee9 (nord4) per docs
  */
-

@@ -8,27 +8,27 @@
   --st-light-dark: 'dark';
 
   /* Solarized Dark palette */
-  --sol-base03: #002B36;
+  --sol-base03: #002b36;
   --sol-base02: #073642;
-  --sol-base01: #586E75;
-  --sol-base00: #657B83;
+  --sol-base01: #586e75;
+  --sol-base00: #657b83;
   --sol-base0: #839496;
-  --sol-base1: #93A1A1;
+  --sol-base1: #93a1a1;
   --sol-yellow: #859900;
-  --sol-orange: #CB4B16;
-  --sol-red: #DC322F;
-  --sol-magenta: #D33682;
-  --sol-violet: #6C71C4;
-  --sol-blue: #268BD2;
-  --sol-cyan: #2AA198;
+  --sol-orange: #cb4b16;
+  --sol-red: #dc322f;
+  --sol-magenta: #d33682;
+  --sol-violet: #6c71c4;
+  --sol-blue: #268bd2;
+  --sol-cyan: #2aa198;
   --sol-green: #859900;
 
   /* Core UI */
   --st-background: var(--sol-base03);
   --st-line-background: #002b3699;
   --st-foreground: var(--sol-base0);
-  --st-caret: #D30102;
-  --st-selection: #004454AA;
+  --st-caret: #d30102;
+  --st-selection: #004454aa;
   --st-line-highlight: #00cafe11;
 
   /* Gutter */
@@ -36,14 +36,14 @@
   --st-gutter-foreground: var(--sol-base0);
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: var(--sol-green);     /* Green - keywords */
-  --st-name: var(--sol-blue);         /* Blue - variables, properties, functions */
-  --st-literal: var(--sol-magenta);   /* Magenta - numbers */
+  --st-keyword: var(--sol-green); /* Green - keywords */
+  --st-name: var(--sol-blue); /* Blue - variables, properties, functions */
+  --st-literal: var(--sol-magenta); /* Magenta - numbers */
   --st-mini-notation: var(--sol-cyan); /* Cyan - strings */
-  --st-operator: var(--sol-green);    /* Green - operators */
+  --st-operator: var(--sol-green); /* Green - operators */
   --st-punctuation: var(--sol-base0); /* Base0 - punctuation */
-  --st-comment: var(--sol-base01);    /* Base01 - comments */
-  --st-meta: var(--sol-base01);       /* Base01 - meta */
+  --st-comment: var(--sol-base01); /* Base01 - comments */
+  --st-meta: var(--sol-base01); /* Base01 - meta */
 }
 
 .cm-editor .cm-class-definition {
@@ -66,4 +66,3 @@
  * - Original t.invalid was red (DC322F)
  * - Preserves the distinctive Solarized color palette
  */
-

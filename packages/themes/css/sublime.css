@@ -9,24 +9,24 @@
   /* Core UI */
   --st-background: #303841;
   --st-line-background: #30384199;
-  --st-foreground: #FFFFFF;
-  --st-caret: #FBAC52;
-  --st-selection: #4C5964;
+  --st-foreground: #ffffff;
+  --st-caret: #fbac52;
+  --st-selection: #4c5964;
   --st-line-highlight: #00000059;
 
   /* Gutter */
   --st-gutter-background: #303841;
-  --st-gutter-foreground: #FFFFFF70;
+  --st-gutter-foreground: #ffffff70;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #B78FBA;      /* Purple - keywords */
-  --st-name: #539ac4;         /* Blue - variables */
-  --st-literal: #fbac52;      /* Orange - numbers */
-  --st-mini-notation: #99C592; /* Green - strings */
-  --st-operator: #f47954;     /* Orange - operators */
-  --st-punctuation: #FFFFFF;  /* White - punctuation */
-  --st-comment: #A2A9B5;      /* Gray - comments */
-  --st-meta: #A2A9B5;         /* Gray - meta */
+  --st-keyword: #b78fba; /* Purple - keywords */
+  --st-name: #539ac4; /* Blue - variables */
+  --st-literal: #fbac52; /* Orange - numbers */
+  --st-mini-notation: #99c592; /* Green - strings */
+  --st-operator: #f47954; /* Orange - operators */
+  --st-punctuation: #ffffff; /* White - punctuation */
+  --st-comment: #a2a9b5; /* Gray - comments */
+  --st-meta: #a2a9b5; /* Gray - meta */
 }
 
 .cm-editor .cm-property {
@@ -35,7 +35,7 @@
 
 .cm-editor .cm-function-call,
 .cm-editor .cm-method-call {
-  color: #5AB0B0; /* Cyan for function calls */
+  color: #5ab0b0; /* Cyan for function calls */
 }
 
 .cm-editor .cm-class-definition,
@@ -57,4 +57,3 @@
  * - Added specific overrides to preserve the Sublime aesthetic
  * - Original t.labelName was #A2A9B5 (gray), now grouped with names
  */
-

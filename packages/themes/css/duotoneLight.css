@@ -20,14 +20,14 @@
   --st-gutter-foreground: #cdc4b1;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #063289;      /* Blue - keywords */
-  --st-name: #2d2006;         /* Dark brown - variables */
-  --st-literal: #063289;      /* Blue - numbers */
+  --st-keyword: #063289; /* Blue - keywords */
+  --st-name: #2d2006; /* Dark brown - variables */
+  --st-literal: #063289; /* Blue - numbers */
   --st-mini-notation: #1659df; /* Bright blue - strings */
-  --st-operator: #1659df;     /* Bright blue - operators */
-  --st-punctuation: #063289;  /* Blue - punctuation */
-  --st-comment: #b6ad9a;      /* Light brown - comments */
-  --st-meta: #2d2006;         /* Dark brown - meta */
+  --st-operator: #1659df; /* Bright blue - operators */
+  --st-punctuation: #063289; /* Blue - punctuation */
+  --st-comment: #b6ad9a; /* Light brown - comments */
+  --st-meta: #2d2006; /* Dark brown - meta */
 }
 
 .cm-editor .cm-property {
@@ -43,4 +43,3 @@
  * - Original t.bracket mapped to comment color, now grouped with punctuation
  * - Original t.typeName was #896724 (brown), now grouped with names (#2d2006 dark brown)
  */
-

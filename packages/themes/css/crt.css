@@ -13,7 +13,7 @@ Inspired by
   --crt-amber: #ffa900;
   --crt-oversaturated: hwb(40 100% 0%);
   --crt-dark: #030d02;
-  
+
   --crt-normal: #a00;
   --crt-emph: #f00;
   --crt-deem: #400;
@@ -28,7 +28,7 @@ Inspired by
   --crt-hue-1: 233;
   --crt-hue-2: 341;
 
-  --crt-text-dx-2: calc( 0px - var(--crt-text-dx-1) );
+  --crt-text-dx-2: calc(0px - var(--crt-text-dx-1));
   --crt-text-cx-1: hsla(var(--crt-hue-1), 100%, 50%, 10%);
   --crt-text-cx-2: hsla(var(--crt-hue-2), 100%, 50%, 10%);
 
@@ -64,46 +64,39 @@ Inspired by
 }
 
 body:before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--crt-back);
-    z-index: -100;
-    pointer-events: none;
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--crt-back);
+  z-index: -100;
+  pointer-events: none;
 }
 
-header, section {
-    filter: hue-rotate(40deg) brightness(500%);
-    text-shadow:
-        var(--crt-text-dx-1) 0 var(--crt-text-dx-blur) var(--crt-text-cx-1),
-        var(--crt-text-dx-2) 0 var(--crt-text-dx-blur) var(--crt-text-cx-2),
-        0 0 var(--crt-text-blur);
+header,
+section {
+  filter: hue-rotate(40deg) brightness(500%);
+  text-shadow:
+    var(--crt-text-dx-1) 0 var(--crt-text-dx-blur) var(--crt-text-cx-1),
+    var(--crt-text-dx-2) 0 var(--crt-text-dx-blur) var(--crt-text-cx-2),
+    0 0 var(--crt-text-blur);
 }
 
 body:after {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
-    background:
-        linear-gradient(
-            rgba(18, 16, 16, 0) 50%,
-            rgba(0, 0, 0, 0.5) 50%
-        ),
-        linear-gradient(
-            90deg,
-          rgba(255, 0, 0, 0.06),
-          rgba(0, 255, 0, 0.02),
-          rgba(0, 0, 255, 0.06)
-        );
-    background-size:
-        100% 2px,
-        3px 100%;
-    z-index: 100;
-    pointer-events: none;
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background:
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.5) 50%),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  background-size:
+    100% 2px,
+    3px 100%;
+  z-index: 100;
+  pointer-events: none;
 }

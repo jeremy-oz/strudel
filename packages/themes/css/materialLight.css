@@ -7,44 +7,44 @@
   --st-light-dark: 'light';
 
   /* Core UI */
-  --st-background: #FAFAFA;
-  --st-line-background: #FAFAFA99;
-  --st-foreground: #90A4AE;
+  --st-background: #fafafa;
+  --st-line-background: #fafafa99;
+  --st-foreground: #90a4ae;
   --st-caret: #272727;
-  --st-selection: #80CBC440;
-  --st-line-highlight: #CCD7DA50;
+  --st-selection: #80cbc440;
+  --st-line-highlight: #ccd7da50;
 
   /* Gutter */
-  --st-gutter-background: #FAFAFA;
-  --st-gutter-foreground: #90A4AE;
+  --st-gutter-background: #fafafa;
+  --st-gutter-foreground: #90a4ae;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #39ADB5;      /* Cyan - keywords */
-  --st-name: #90A4AE;         /* Blue-gray - variables */
-  --st-literal: #F76D47;      /* Orange - numbers */
-  --st-mini-notation: #91B859; /* Green - strings */
-  --st-operator: #39ADB5;     /* Cyan - operators */
-  --st-punctuation: #90A4AE;  /* Blue-gray - punctuation */
-  --st-comment: #90A4AE;      /* Blue-gray - comments */
-  --st-meta: #90A4AE;         /* Blue-gray - meta */
+  --st-keyword: #39adb5; /* Cyan - keywords */
+  --st-name: #90a4ae; /* Blue-gray - variables */
+  --st-literal: #f76d47; /* Orange - numbers */
+  --st-mini-notation: #91b859; /* Green - strings */
+  --st-operator: #39adb5; /* Cyan - operators */
+  --st-punctuation: #90a4ae; /* Blue-gray - punctuation */
+  --st-comment: #90a4ae; /* Blue-gray - comments */
+  --st-meta: #90a4ae; /* Blue-gray - meta */
 }
 
 .cm-editor .cm-property {
-  color: #6182B8; /* Blue for properties */
+  color: #6182b8; /* Blue for properties */
 }
 
 .cm-editor .cm-function-call,
 .cm-editor .cm-method-call,
 .cm-editor .cm-label {
-  color: #6182B8; /* Blue for function calls */
+  color: #6182b8; /* Blue for function calls */
 }
 
 .cm-editor .cm-class-definition {
-  color: #E2931D; /* Yellow for class names */
+  color: #e2931d; /* Yellow for class names */
 }
 
 .cm-editor .cm-type-definition {
-  color: #E2931D; /* Yellow for type names */
+  color: #e2931d; /* Yellow for type names */
 }
 
 /* Migration notes:
@@ -58,4 +58,3 @@
  *   t.url, t.escape, t.regexp, t.link, t.strong, t.emphasis, t.heading, t.strikethrough
  * - Original t.invalid was #E5393570 (red with transparency)
  */
-

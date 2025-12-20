@@ -10,7 +10,7 @@
   --st-background: #282b2e;
   --st-line-background: #282b2e99;
   --st-foreground: #a9b7c6;
-  --st-caret: #00FF00;
+  --st-caret: #00ff00;
   --st-selection: #4e5254;
   --st-line-highlight: #7f85891f;
 
@@ -19,14 +19,14 @@
   --st-gutter-foreground: #cccccc50;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #a9b7c6;        /* Keywords - light blue-gray */
-  --st-name: #a9b7c6;           /* Variables, properties - light blue-gray */
-  --st-literal: #6897bb;        /* Numbers, literals - blue */
-  --st-mini-notation: #6a8759;  /* Double-quoted strings - green */
-  --st-operator: #a9b7c6;       /* Operators */
-  --st-punctuation: #a9b7c6;    /* Punctuation */
-  --st-comment: grey;           /* Comments */
-  --st-meta: #bbb529;           /* Meta - yellow-olive */
+  --st-keyword: #a9b7c6; /* Keywords - light blue-gray */
+  --st-name: #a9b7c6; /* Variables, properties - light blue-gray */
+  --st-literal: #6897bb; /* Numbers, literals - blue */
+  --st-mini-notation: #6a8759; /* Double-quoted strings - green */
+  --st-operator: #a9b7c6; /* Operators */
+  --st-punctuation: #a9b7c6; /* Punctuation */
+  --st-comment: grey; /* Comments */
+  --st-meta: #bbb529; /* Meta - yellow-olive */
 }
 
 /* Migration notes:
@@ -37,4 +37,3 @@
  *   which may not appear in JavaScript parser output
  * - typeName (#ffc66d orange) is now grouped with names (#a9b7c6)
  */
-

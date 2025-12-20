@@ -9,7 +9,7 @@
   /* Color Palette */
   --deep-purple: #5c019a;
   --yellow-pink: #fbeffc;
-  --grey: #272C35;
+  --grey: #272c35;
   --pink-accent: #fee1ff;
   --light-grey: #465063;
   --brat-green: #9acd3f;
@@ -29,14 +29,14 @@
   --st-gutter-foreground: var(--light-grey);
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: var(--deep-purple);   /* Deep purple - keywords */
-  --st-name: var(--pink);             /* Pink - variables, properties, functions */
-  --st-literal: #d19a66;              /* Orange - numbers */
+  --st-keyword: var(--deep-purple); /* Deep purple - keywords */
+  --st-name: var(--pink); /* Pink - variables, properties, functions */
+  --st-literal: #d19a66; /* Orange - numbers */
   --st-mini-notation: var(--brat-green); /* Brat green - strings */
-  --st-operator: var(--deep-purple);  /* Deep purple - operators */
+  --st-operator: var(--deep-purple); /* Deep purple - operators */
   --st-punctuation: var(--deep-purple); /* Deep purple - punctuation */
-  --st-comment: var(--lighter-grey);  /* Light grey - comments */
-  --st-meta: var(--deep-purple);      /* Deep purple - meta */
+  --st-comment: var(--lighter-grey); /* Light grey - comments */
+  --st-meta: var(--deep-purple); /* Deep purple - meta */
 }
 
 /* Migration notes:
@@ -46,4 +46,3 @@
  * - Original included t.url, t.processingInstruction, t.tagName, t.heading which may
  *   not appear in JavaScript parser output
  */
-

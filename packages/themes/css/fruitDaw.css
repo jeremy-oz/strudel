@@ -9,13 +9,13 @@
   /* Color Palette */
   --hex-0: rgb(84, 93, 98);
   --hex-1: rgb(255, 255, 255);
-  --hex-2: rgba(255, 255, 255, .25);
+  --hex-2: rgba(255, 255, 255, 0.25);
   --hex-3: rgb(67, 76, 81);
   --hex-4: rgb(186, 230, 115);
   --hex-5: rgb(252, 184, 67);
   --hex-6: rgb(124, 206, 254);
   --hex-7: rgb(83, 101, 102);
-  --hex-8: rgba(46, 62, 72, .5);
+  --hex-8: rgba(46, 62, 72, 0.5);
   --hex-9: rgb(94, 100, 108);
   --hex-10: rgb(167, 216, 177);
 
@@ -32,14 +32,14 @@
   --st-gutter-foreground: var(--hex-2);
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: var(--hex-5);      /* Orange - keywords */
-  --st-name: var(--hex-1);         /* White - variables, functions */
-  --st-literal: var(--hex-6);      /* Light blue - numbers */
+  --st-keyword: var(--hex-5); /* Orange - keywords */
+  --st-name: var(--hex-1); /* White - variables, functions */
+  --st-literal: var(--hex-6); /* Light blue - numbers */
   --st-mini-notation: var(--hex-4); /* Green - strings */
-  --st-operator: var(--hex-5);     /* Orange - operators */
-  --st-punctuation: var(--hex-2);  /* Dimmed white - punctuation */
-  --st-comment: var(--hex-2);      /* Dimmed white - comments */
-  --st-meta: var(--hex-5);         /* Orange - meta */
+  --st-operator: var(--hex-5); /* Orange - operators */
+  --st-punctuation: var(--hex-2); /* Dimmed white - punctuation */
+  --st-comment: var(--hex-2); /* Dimmed white - comments */
+  --st-meta: var(--hex-5); /* Orange - meta */
 }
 
 .cm-editor .cm-property,
@@ -57,4 +57,3 @@
  * - Added specific overrides for properties/labels/atoms to preserve orange coloring
  * - Original t.bracket/t.brace mapped to dimmed white, now grouped with punctuation
  */
-

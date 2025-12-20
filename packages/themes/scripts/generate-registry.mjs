@@ -1,6 +1,6 @@
 /**
  * Generate registry.mjs from CSS files in css/ directory
- * 
+ *
  * Scans css/ for .css files and generates:
  * - Import statements for each theme
  * - themes object export
@@ -20,10 +20,8 @@ async function generateRegistry() {
   try {
     // Read all CSS files from css/ directory
     const files = await readdir(cssDir);
-    const cssFiles = files
-      .filter(f => f.endsWith('.css'))
-      .sort(); // Alphabetical order
-    
+    const cssFiles = files.filter((f) => f.endsWith('.css')).sort(); // Alphabetical order
+
     if (cssFiles.length === 0) {
       console.warn('⚠️  No CSS files found in css/ directory');
     }
@@ -32,15 +30,15 @@ async function generateRegistry() {
     // (it's the default theme and thus required - checking here means we don't
     // need to verify later.)
     if (!cssFiles.includes('strudelTheme.css')) {
-      throw new Error("❌ Missing required theme: strudelTheme.css in css/ directory. Aborting registry generation.");
+      throw new Error('❌ Missing required theme: strudelTheme.css in css/ directory. Aborting registry generation.');
     }
-    
+
     // Convert filenames to theme names (remove .css extension)
-    const themes = cssFiles.map(file => {
+    const themes = cssFiles.map((file) => {
       const name = basename(file, '.css');
       return { file, name };
     });
-    
+
     // Generate the file content
     const content = `/**
  * Theme Registry (Auto-generated)
@@ -62,27 +60,26 @@ export const defaultTheme = 'strudelTheme';
 /* 
  * Import all themes directly
  */
-${themes.map(t => `import ${t.name} from './css/${t.file}?raw';`).join('\n')}
+${themes.map((t) => `import ${t.name} from './css/${t.file}?raw';`).join('\n')}
 
 /**
  * Registry of all available themes
  * Keys are theme names, values are CSS strings
  */
 export const themes = {
-${themes.map(t => `  ${t.name},`).join('\n')}
+${themes.map((t) => `  ${t.name},`).join('\n')}
 };
 
 `;
-    
+
     // Write the generated file
     await writeFile(outputFile, content, 'utf-8');
-    
+
     console.log('✅ Generated registry.mjs');
     console.log(`   ${themes.length} theme(s) registered:`);
-    themes.forEach(t => {
+    themes.forEach((t) => {
       console.log(`   - ${t.name} (${t.file})`);
     });
-    
   } catch (error) {
     console.error('❌ Error generating registry:', error.message);
     process.exit(1);

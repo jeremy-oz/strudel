@@ -9,10 +9,10 @@
   --st-light-dark: 'dark';
 
   /* Palette: Sour Watermelon B */
-  --palette-0: #996666;  /* Lightest */
-  --palette-1: #6B4747;  /* Mid-light */
-  --palette-2: #3D2929;  /* Mid-dark */
-  --palette-3: #0F0A0A;  /* Darkest */
+  --palette-0: #996666; /* Lightest */
+  --palette-1: #6b4747; /* Mid-light */
+  --palette-2: #3d2929; /* Mid-dark */
+  --palette-3: #0f0a0a; /* Darkest */
 
   /* Core UI */
   --st-background: var(--palette-3);
@@ -27,14 +27,14 @@
   --st-gutter-foreground: var(--palette-0);
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: var(--palette-1);      /* Keywords */
-  --st-name: var(--palette-0);         /* Variables, properties, functions */
-  --st-literal: var(--palette-1);      /* Strings, numbers, bools */
+  --st-keyword: var(--palette-1); /* Keywords */
+  --st-name: var(--palette-0); /* Variables, properties, functions */
+  --st-literal: var(--palette-1); /* Strings, numbers, bools */
   --st-mini-notation: var(--palette-1); /* Double-quoted strings */
-  --st-operator: var(--palette-1);     /* Operators */
-  --st-punctuation: var(--palette-1);  /* Punctuation */
-  --st-comment: var(--palette-2);      /* Comments */
-  --st-meta: var(--palette-0);         /* Meta, decorators */
+  --st-operator: var(--palette-1); /* Operators */
+  --st-punctuation: var(--palette-1); /* Punctuation */
+  --st-comment: var(--palette-2); /* Comments */
+  --st-meta: var(--palette-0); /* Meta, decorators */
 }
 
 /* Migration notes:
@@ -45,4 +45,3 @@
  * - Mid colors (palette[1]) used for code elements
  * - Dark colors (palette[2]) used for comments
  */
-

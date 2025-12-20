@@ -19,17 +19,17 @@
   --st-gutter-foreground: #8a919966;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #c792ea;       /* Purple - keywords */
-  --st-name: #c792ea;          /* Purple - identifiers (variables, properties) */
-  --st-literal: #c3e88d;       /* Green - strings, numbers */
+  --st-keyword: #c792ea; /* Purple - keywords */
+  --st-name: #c792ea; /* Purple - identifiers (variables, properties) */
+  --st-literal: #c3e88d; /* Green - strings, numbers */
   --st-mini-notation: #c3e88d; /* Green - double-quoted strings */
-  --st-operator: #89ddff;      /* Cyan - operators */
-  --st-punctuation: #82aaff;   /* Blue - punctuation, brackets */
-  --st-comment: #7d8799;       /* Gray - comments */
-  --st-meta: #ffcb6b;          /* Yellow - meta, decorators */
+  --st-operator: #89ddff; /* Cyan - operators */
+  --st-punctuation: #82aaff; /* Blue - punctuation, brackets */
+  --st-comment: #7d8799; /* Gray - comments */
+  --st-meta: #ffcb6b; /* Yellow - meta, decorators */
 
   /* Scrollbar - match theme accent colors */
-  --st-scrollbar-thumb: rgba(138, 145, 153, 0.4);  /* Subtle gray matching gutter */
+  --st-scrollbar-thumb: rgba(138, 145, 153, 0.4); /* Subtle gray matching gutter */
 }
 
 /* Migration notes:
@@ -49,4 +49,3 @@
  *   literals, cyan for operators, blue for punctuation, gray for comments, 
  *   yellow for meta
  */
-

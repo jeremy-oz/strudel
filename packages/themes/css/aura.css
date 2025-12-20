@@ -19,14 +19,14 @@
   --st-gutter-foreground: #edecee;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #a277ff;      /* Purple - keywords */
-  --st-name: #ffca85;         /* Orange - variables, properties, functions */
-  --st-literal: #61ffca;      /* Cyan - strings, numbers */
+  --st-keyword: #a277ff; /* Purple - keywords */
+  --st-name: #ffca85; /* Orange - variables, properties, functions */
+  --st-literal: #61ffca; /* Cyan - strings, numbers */
   --st-mini-notation: #61ffca; /* Cyan - double-quoted strings */
-  --st-operator: #a277ff;     /* Purple - operators */
-  --st-punctuation: #edecee;  /* Light gray - punctuation */
-  --st-comment: #6d6d6d;      /* Gray - comments */
-  --st-meta: #6d6d6d;         /* Gray - meta */
+  --st-operator: #a277ff; /* Purple - operators */
+  --st-punctuation: #edecee; /* Light gray - punctuation */
+  --st-comment: #6d6d6d; /* Gray - comments */
+  --st-meta: #6d6d6d; /* Gray - meta */
 }
 
 /* Migration notes:
@@ -38,4 +38,3 @@
  *   t.heading, t.strikethrough
  * - Original t.invalid was #ff6767 (red), now grouped with meta
  */
-

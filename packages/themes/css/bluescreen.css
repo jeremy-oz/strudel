@@ -7,8 +7,8 @@
   --st-light-dark: 'dark';
 
   /* Core UI */
-  --st-background: #051DB5;
-  --st-line-background: #051DB550;
+  --st-background: #051db5;
+  --st-line-background: #051db550;
   --st-foreground: white;
   --st-caret: white;
   --st-selection: rgba(128, 203, 196, 0.5);
@@ -34,4 +34,3 @@
  * - All syntax colors set to 'inherit' for white-on-blue aesthetic
  * - No syntax highlighting, maintaining the authentic BSOD look
  */
-

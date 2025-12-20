@@ -10,8 +10,8 @@
   /* Palette */
   --hex-0: rgb(0, 0, 0);
   --hex-1: rgb(82, 208, 250);
-  --hex-2: rgba(113, 208, 250, .4);
-  --hex-3: rgba(113, 208, 250, .15);
+  --hex-2: rgba(113, 208, 250, 0.4);
+  --hex-3: rgba(113, 208, 250, 0.15);
 
   /* Core UI */
   --st-background: var(--hex-0);
@@ -26,14 +26,14 @@
   --st-gutter-foreground: var(--hex-2);
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: var(--hex-1);      /* Bright cyan */
-  --st-name: var(--hex-1);         /* Bright cyan */
-  --st-literal: var(--hex-1);      /* Bright cyan */
+  --st-keyword: var(--hex-1); /* Bright cyan */
+  --st-name: var(--hex-1); /* Bright cyan */
+  --st-literal: var(--hex-1); /* Bright cyan */
   --st-mini-notation: var(--hex-1); /* Bright cyan */
-  --st-operator: var(--hex-1);     /* Bright cyan */
-  --st-punctuation: var(--hex-2);  /* Dimmed cyan */
-  --st-comment: var(--hex-2);      /* Dimmed cyan */
-  --st-meta: var(--hex-1);         /* Bright cyan */
+  --st-operator: var(--hex-1); /* Bright cyan */
+  --st-punctuation: var(--hex-2); /* Dimmed cyan */
+  --st-comment: var(--hex-2); /* Dimmed cyan */
+  --st-meta: var(--hex-1); /* Bright cyan */
 }
 
 /* Migration notes:
@@ -42,4 +42,3 @@
  * - Simple two-color scheme: bright cyan for code, dimmed cyan for punctuation/comments
  * - Original mapped t.brace and t.bracket to dimmed cyan, now grouped with punctuation
  */
-

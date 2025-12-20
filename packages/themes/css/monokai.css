@@ -9,24 +9,24 @@
   /* Core UI */
   --st-background: #272822;
   --st-line-background: #27282299;
-  --st-foreground: #FFFFFF;
-  --st-caret: #FFFFFF;
-  --st-selection: #49483E;
+  --st-foreground: #ffffff;
+  --st-caret: #ffffff;
+  --st-selection: #49483e;
   --st-line-highlight: #0000003b;
 
   /* Gutter */
   --st-gutter-background: #272822;
-  --st-gutter-foreground: #FFFFFF70;
+  --st-gutter-foreground: #ffffff70;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #f92672;      /* Pink - keywords */
-  --st-name: #9effff;         /* Cyan - variables */
-  --st-literal: #ae81ff;      /* Purple - numbers, bools */
+  --st-keyword: #f92672; /* Pink - keywords */
+  --st-name: #9effff; /* Cyan - variables */
+  --st-literal: #ae81ff; /* Purple - numbers, bools */
   --st-mini-notation: #e6db74; /* Yellow - strings */
-  --st-operator: #f92672;     /* Pink - operators */
-  --st-punctuation: #bababa;  /* Light gray - punctuation */
-  --st-comment: #8292a2;      /* Gray - comments */
-  --st-meta: #bababa;         /* Light gray - meta */
+  --st-operator: #f92672; /* Pink - operators */
+  --st-punctuation: #bababa; /* Light gray - punctuation */
+  --st-comment: #8292a2; /* Gray - comments */
+  --st-meta: #bababa; /* Light gray - meta */
 }
 
 .cm-editor .cm-property {
@@ -58,4 +58,3 @@
  * - Original t.labelName was #bababa (light gray), now grouped with names
  * - Using Monokai's signature pink for keywords and operators
  */
-

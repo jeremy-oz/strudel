@@ -29,14 +29,14 @@
   --st-gutter-foreground: var(--hex-5);
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: var(--hex-1);      /* Yellow - keywords */
-  --st-name: var(--hex-4);         /* Light gray - variables, properties */
-  --st-literal: var(--hex-3);      /* Blue - numbers, bools */
+  --st-keyword: var(--hex-1); /* Yellow - keywords */
+  --st-name: var(--hex-4); /* Light gray - variables, properties */
+  --st-literal: var(--hex-3); /* Blue - numbers, bools */
   --st-mini-notation: var(--hex-2); /* Hot pink - strings */
-  --st-operator: var(--hex-1);     /* Yellow - operators */
-  --st-punctuation: var(--hex-4);  /* Light gray - punctuation */
-  --st-comment: #54636D;           /* Gray - comments */
-  --st-meta: var(--hex-4);         /* Light gray - meta */
+  --st-operator: var(--hex-1); /* Yellow - operators */
+  --st-punctuation: var(--hex-4); /* Light gray - punctuation */
+  --st-comment: #54636d; /* Gray - comments */
+  --st-meta: var(--hex-4); /* Light gray - meta */
 }
 
 /* Migration notes:
@@ -45,4 +45,3 @@
  * - Vibrant color scheme with hot pink for strings, yellow for keywords
  * - Original t.atom and t.bool were blue (#4c83ff), now grouped with literals
  */
-

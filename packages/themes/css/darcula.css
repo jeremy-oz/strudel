@@ -11,7 +11,7 @@
   --st-background: #242424;
   --st-line-background: #24242499;
   --st-foreground: #f8f8f2;
-  --st-caret: #FFFFFF;
+  --st-caret: #ffffff;
   --st-selection: rgba(255, 255, 255, 0.1);
   --st-line-highlight: rgba(255, 255, 255, 0.1);
 
@@ -20,14 +20,14 @@
   --st-gutter-foreground: #999;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #CC7832;      /* Orange - keywords */
-  --st-name: #FFC66D;         /* Yellow - variables, properties, functions */
-  --st-literal: #7A9EC2;      /* Blue - numbers */
-  --st-mini-notation: #6A8759; /* Green - strings */
-  --st-operator: #CCCCCC;     /* Light gray - operators */
-  --st-punctuation: #CCCCCC;  /* Light gray - punctuation */
-  --st-comment: #707070;      /* Gray - comments */
-  --st-meta: #FFC66D;         /* Yellow - meta */
+  --st-keyword: #cc7832; /* Orange - keywords */
+  --st-name: #ffc66d; /* Yellow - variables, properties, functions */
+  --st-literal: #7a9ec2; /* Blue - numbers */
+  --st-mini-notation: #6a8759; /* Green - strings */
+  --st-operator: #cccccc; /* Light gray - operators */
+  --st-punctuation: #cccccc; /* Light gray - punctuation */
+  --st-comment: #707070; /* Gray - comments */
+  --st-meta: #ffc66d; /* Yellow - meta */
 }
 
 /* Migration notes:
@@ -38,4 +38,3 @@
  * - Original t.tagName was #ff79c6 (pink), may not appear in JavaScript parser output
  * - Original t.labelName was #CCCCCC (light gray), now grouped with names
  */
-

@@ -8,8 +8,8 @@
 
   /* Color Palette */
   --color-a: #6edee4; /* Cyan */
-  --color-b: white;   /* White */
-  --color-c: red;     /* Red */
+  --color-b: white; /* White */
+  --color-c: red; /* Red */
   --color-d: #f8fc55; /* Yellow */
 
   /* Core UI */
@@ -25,14 +25,14 @@
   --st-gutter-foreground: #8a919966;
 
   /* Syntax Highlighting - Simple scheme */
-  --st-keyword: var(--color-a);      /* Cyan - keywords */
-  --st-name: var(--color-a);         /* Cyan - variables, properties */
-  --st-literal: var(--color-b);      /* White - numbers */
+  --st-keyword: var(--color-a); /* Cyan - keywords */
+  --st-name: var(--color-a); /* Cyan - variables, properties */
+  --st-literal: var(--color-b); /* White - numbers */
   --st-mini-notation: var(--color-b); /* White - strings */
-  --st-operator: var(--color-b);     /* White - operators */
-  --st-punctuation: var(--color-d);  /* Yellow - punctuation */
-  --st-comment: var(--color-d);      /* Yellow - comments */
-  --st-meta: var(--color-a);         /* Cyan - meta */
+  --st-operator: var(--color-b); /* White - operators */
+  --st-punctuation: var(--color-d); /* Yellow - punctuation */
+  --st-comment: var(--color-d); /* Yellow - comments */
+  --st-meta: var(--color-a); /* Cyan - meta */
 }
 
 .cm-editor .cm-invalid {
@@ -45,4 +45,3 @@
  * - Original included t.tagName, t.unit which may not appear in JavaScript parser output
  * - Maintains the retro teletext aesthetic with limited color palette
  */
-

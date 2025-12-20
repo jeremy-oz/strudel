@@ -9,26 +9,26 @@
   --st-light-dark: 'dark';
 
   /* Core UI */
-  --st-background: #272C35;
-  --st-line-background: #272C3599;
+  --st-background: #272c35;
+  --st-line-background: #272c3599;
   --st-foreground: #9d9b97;
   --st-caret: #797977;
   --st-selection: #3d4c64;
   --st-line-highlight: #2e3f5940;
 
   /* Gutter */
-  --st-gutter-background: #272C35;
+  --st-gutter-background: #272c35;
   --st-gutter-foreground: #465063;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: hsl(286, 60%, 67%);   /* @hue-3 - Purple - keywords */
-  --st-name: hsl(220, 14%, 71%);      /* @mono-1 - Light gray - variables, properties */
-  --st-literal: hsl(29, 54%, 61%);    /* @hue-6 - Orange - numbers */
+  --st-keyword: hsl(286, 60%, 67%); /* @hue-3 - Purple - keywords */
+  --st-name: hsl(220, 14%, 71%); /* @mono-1 - Light gray - variables, properties */
+  --st-literal: hsl(29, 54%, 61%); /* @hue-6 - Orange - numbers */
   --st-mini-notation: hsl(95, 38%, 62%); /* @hue-4 - Green - strings */
-  --st-operator: hsl(220, 14%, 71%);  /* @mono-1 - Light gray - operators */
+  --st-operator: hsl(220, 14%, 71%); /* @mono-1 - Light gray - operators */
   --st-punctuation: hsl(220, 14%, 71%); /* @mono-1 - Light gray - punctuation */
-  --st-comment: hsl(220, 9%, 55%);    /* @mono-2 - Gray - comments */
-  --st-meta: hsl(29, 54%, 61%);       /* @hue-6 - Orange - meta */
+  --st-comment: hsl(220, 9%, 55%); /* @mono-2 - Gray - comments */
+  --st-meta: hsl(29, 54%, 61%); /* @hue-6 - Orange - meta */
 }
 
 .cm-editor .cm-function-call,
@@ -57,4 +57,3 @@
  * - Added class definition color: hsl(39, 67%, 69%) (@hue-6-2) for class names per colors.less
  * - All colors now use HSL values from original colors.less for consistency
  */
-

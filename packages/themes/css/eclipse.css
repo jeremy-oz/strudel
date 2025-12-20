@@ -10,7 +10,7 @@
   --st-background: #fff;
   --st-line-background: #ffffff99;
   --st-foreground: #000;
-  --st-caret: #FFFFFF;
+  --st-caret: #ffffff;
   --st-selection: #d7d4f0;
   --st-line-highlight: #006fff1c;
 
@@ -19,14 +19,14 @@
   --st-gutter-foreground: #999;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #7F0055;      /* Purple - keywords (bold in original) */
-  --st-name: #0000C0;         /* Dark blue - variables, functions */
-  --st-literal: #164;         /* Dark green - numbers */
-  --st-mini-notation: #2A00FF; /* Blue-purple - strings */
-  --st-operator: black;       /* Black - operators */
-  --st-punctuation: black;    /* Black - punctuation */
-  --st-comment: #3F7F5F;      /* Green - comments */
-  --st-meta: #FF1717;         /* Red - meta */
+  --st-keyword: #7f0055; /* Purple - keywords (bold in original) */
+  --st-name: #0000c0; /* Dark blue - variables, functions */
+  --st-literal: #164; /* Dark green - numbers */
+  --st-mini-notation: #2a00ff; /* Blue-purple - strings */
+  --st-operator: black; /* Black - operators */
+  --st-punctuation: black; /* Black - punctuation */
+  --st-comment: #3f7f5f; /* Green - comments */
+  --st-meta: #ff1717; /* Red - meta */
 }
 
 .cm-editor .cm-property {
@@ -50,4 +50,3 @@
  * - Original included t.documentMeta, t.tagName, t.attributeName, t.link which may
  *   not appear in JavaScript parser output
  */
-

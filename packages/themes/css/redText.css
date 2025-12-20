@@ -10,7 +10,7 @@
   --hex-0: #000000;
   --hex-1: #ff5356;
   --hex-2: #bd312a;
-  --hex-3: #54636D;
+  --hex-3: #54636d;
   --hex-4: #171717;
 
   /* Core UI */
@@ -26,14 +26,14 @@
   --st-gutter-foreground: var(--hex-3);
 
   /* Syntax Highlighting - Two-color red scheme */
-  --st-keyword: var(--hex-2);      /* Dark red */
-  --st-name: var(--hex-2);         /* Dark red */
-  --st-literal: var(--hex-1);      /* Bright red */
+  --st-keyword: var(--hex-2); /* Dark red */
+  --st-name: var(--hex-2); /* Dark red */
+  --st-literal: var(--hex-1); /* Bright red */
   --st-mini-notation: var(--hex-1); /* Bright red */
-  --st-operator: var(--hex-2);     /* Dark red */
-  --st-punctuation: var(--hex-2);  /* Dark red */
-  --st-comment: var(--hex-3);      /* Gray */
-  --st-meta: var(--hex-2);         /* Dark red */
+  --st-operator: var(--hex-2); /* Dark red */
+  --st-punctuation: var(--hex-2); /* Dark red */
+  --st-comment: var(--hex-3); /* Gray */
+  --st-meta: var(--hex-2); /* Dark red */
 }
 
 /* Migration notes:
@@ -42,4 +42,3 @@
  * - Simple two-tone red scheme: dark red for most code, bright red for literals
  * - Maintains retro terminal aesthetic with minimal color variation
  */
-

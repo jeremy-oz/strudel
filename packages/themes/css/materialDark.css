@@ -19,23 +19,23 @@
   --st-gutter-foreground: #999;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #cf6edf;      /* Purple - keywords */
-  --st-name: #bdbdbd;         /* Light gray - variables */
-  --st-literal: #f07178;      /* Red - numbers */
+  --st-keyword: #cf6edf; /* Purple - keywords */
+  --st-name: #bdbdbd; /* Light gray - variables */
+  --st-literal: #f07178; /* Red - numbers */
   --st-mini-notation: #99d066; /* Green - strings */
-  --st-operator: #82AAFF;     /* Blue - operators */
-  --st-punctuation: #cf6edf;  /* Purple - punctuation, braces */
-  --st-comment: #707d8b;      /* Gray - comments (italic in original) */
-  --st-meta: #707d8b;         /* Gray - meta */
+  --st-operator: #82aaff; /* Blue - operators */
+  --st-punctuation: #cf6edf; /* Purple - punctuation, braces */
+  --st-comment: #707d8b; /* Gray - comments (italic in original) */
+  --st-meta: #707d8b; /* Gray - meta */
 }
 
 .cm-editor .cm-property {
-  color: #82AAFF; /* Blue for properties */
+  color: #82aaff; /* Blue for properties */
 }
 
 .cm-editor .cm-function-call,
 .cm-editor .cm-method-call {
-  color: #82AAFF; /* Blue for function calls */
+  color: #82aaff; /* Blue for function calls */
 }
 
 .cm-editor .cm-class-definition,
@@ -62,4 +62,3 @@
  *   t.tagName, t.regexp
  * - Original t.invalid had gray color with dotted red underline border
  */
-

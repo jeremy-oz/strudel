@@ -20,14 +20,14 @@
   --st-gutter-foreground: #545167;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #ffcc99;      /* Light orange - keywords */
-  --st-name: #eeebff;         /* Light purple - variables, properties */
-  --st-literal: #ffcc99;      /* Light orange - numbers */
+  --st-keyword: #ffcc99; /* Light orange - keywords */
+  --st-name: #eeebff; /* Light purple - variables, properties */
+  --st-literal: #ffcc99; /* Light orange - numbers */
   --st-mini-notation: #ffb870; /* Orange - strings */
-  --st-operator: #6c6783;     /* Gray - operators */
-  --st-punctuation: #6c6783;  /* Gray - punctuation, brackets */
-  --st-comment: #6c6783;      /* Gray - comments */
-  --st-meta: #eeebff;         /* Light purple - meta */
+  --st-operator: #6c6783; /* Gray - operators */
+  --st-punctuation: #6c6783; /* Gray - punctuation, brackets */
+  --st-comment: #6c6783; /* Gray - comments */
+  --st-meta: #eeebff; /* Light purple - meta */
 }
 
 /* Migration notes:
@@ -38,4 +38,3 @@
  * - Original t.bracket mapped to comment color (#6c6783), now grouped with punctuation
  * - Original t.className was #eeebff (light purple), now grouped with names
  */
-

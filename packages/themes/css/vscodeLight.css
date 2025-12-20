@@ -19,14 +19,14 @@
   --st-gutter-foreground: #237893;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #0000ff;      /* Blue - keywords */
-  --st-name: #0070c1;         /* Blue - variables, properties */
-  --st-literal: #098658;      /* Green - numbers */
+  --st-keyword: #0000ff; /* Blue - keywords */
+  --st-name: #0070c1; /* Blue - variables, properties */
+  --st-literal: #098658; /* Green - numbers */
   --st-mini-notation: #a31515; /* Red - strings */
-  --st-operator: #383a42;     /* Dark gray - operators */
-  --st-punctuation: #383a42;  /* Dark gray - punctuation */
-  --st-comment: #008000;      /* Green - comments */
-  --st-meta: #008000;         /* Green - meta */
+  --st-operator: #383a42; /* Dark gray - operators */
+  --st-punctuation: #383a42; /* Dark gray - punctuation */
+  --st-comment: #008000; /* Green - comments */
+  --st-meta: #008000; /* Green - meta */
 }
 
 .cm-editor .cm-module-keyword,
@@ -60,4 +60,3 @@
  *   t.heading, t.tagName
  * - Original t.invalid was #e45649 (red)
  */
-

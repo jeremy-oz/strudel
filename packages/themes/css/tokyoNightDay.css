@@ -19,14 +19,14 @@
   --st-gutter-foreground: #3760bf;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #007197;      /* Cyan - keywords */
-  --st-name: #3760bf;         /* Blue - variables, properties */
-  --st-literal: #b15c00;      /* Orange - numbers */
+  --st-keyword: #007197; /* Cyan - keywords */
+  --st-name: #3760bf; /* Blue - variables, properties */
+  --st-literal: #b15c00; /* Orange - numbers */
   --st-mini-notation: #587539; /* Green - strings */
-  --st-operator: #007197;     /* Cyan - operators */
-  --st-punctuation: #3760bf;  /* Blue - punctuation */
-  --st-comment: #848cb5;      /* Gray - comments */
-  --st-meta: #848cb5;         /* Gray - meta */
+  --st-operator: #007197; /* Cyan - operators */
+  --st-punctuation: #3760bf; /* Blue - punctuation */
+  --st-comment: #848cb5; /* Gray - comments */
+  --st-meta: #848cb5; /* Gray - meta */
 }
 
 /* Migration notes:
@@ -40,4 +40,3 @@
  * - Original t.invalid was #f52a65 (pink)
  * - Light mode variant with blue as the primary color
  */
-

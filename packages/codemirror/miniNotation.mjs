@@ -8,7 +8,7 @@ import { syntaxTree } from '@codemirror/language';
 function findMiniNotationStrings(view) {
   const decorations = [];
   const doc = view.state.doc;
-  
+
   // Only scan visible ranges for performance
   for (let { from, to } of view.visibleRanges) {
     syntaxTree(view.state).iterate({
@@ -18,20 +18,20 @@ function findMiniNotationStrings(view) {
         // Check if this is a string node
         if (node.name === 'String') {
           const text = doc.sliceString(node.from, node.to);
-          
+
           // Check if it starts with double quote (mini-notation convention)
           if (text.startsWith('"')) {
             decorations.push(
-              Decoration.mark({ 
-                class: 'cm-mini-notation' 
-              }).range(node.from, node.to)
+              Decoration.mark({
+                class: 'cm-mini-notation',
+              }).range(node.from, node.to),
             );
           }
         }
       },
     });
   }
-  
+
   return Decoration.set(decorations, true);
 }
 
@@ -42,11 +42,11 @@ function findMiniNotationStrings(view) {
 export const miniNotationPlugin = ViewPlugin.fromClass(
   class {
     decorations;
-    
+
     constructor(view) {
       this.decorations = findMiniNotationStrings(view);
     }
-    
+
     update(update) {
       // Rebuild decorations on document changes or viewport changes
       if (update.docChanged || update.viewportChanged) {
@@ -55,7 +55,6 @@ export const miniNotationPlugin = ViewPlugin.fromClass(
     }
   },
   {
-    decorations: v => v.decorations,
-  }
+    decorations: (v) => v.decorations,
+  },
 );
-

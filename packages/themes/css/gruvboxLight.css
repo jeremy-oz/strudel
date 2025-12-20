@@ -20,14 +20,14 @@
   --st-gutter-foreground: #665c54;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #9d0006;      /* Red - keywords */
-  --st-name: #427b58;         /* Green - variables, properties */
-  --st-literal: #8f3f71;      /* Purple - numbers, bools */
+  --st-keyword: #9d0006; /* Red - keywords */
+  --st-name: #427b58; /* Green - variables, properties */
+  --st-literal: #8f3f71; /* Purple - numbers, bools */
   --st-mini-notation: #3c3836; /* Dark - strings */
-  --st-operator: #9d0006;     /* Red - operators */
-  --st-punctuation: #3c3836;  /* Dark - punctuation */
-  --st-comment: #928374;      /* Gray - comments (italic in original) */
-  --st-meta: #b57614;         /* Yellow - meta */
+  --st-operator: #9d0006; /* Red - operators */
+  --st-punctuation: #3c3836; /* Dark - punctuation */
+  --st-comment: #928374; /* Gray - comments (italic in original) */
+  --st-meta: #b57614; /* Yellow - meta */
 }
 
 .cm-editor .cm-variable {
@@ -65,4 +65,3 @@
  *   t.processingInstruction, t.inserted, t.contentSeparator
  * - Original t.invalid had orange color with dotted red underline border
  */
-

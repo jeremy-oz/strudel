@@ -1,6 +1,6 @@
 /**
  * Theme Activation
- * 
+ *
  * Handles injecting theme CSS into the DOM and switching themes.
  * Also manages the disable-animations class based on accessibility settings.
  */
@@ -22,7 +22,7 @@ let themeStyleElement = null;
 
 /**
  * Register a new theme dynamically.
- * 
+ *
  * @param {string} themeName - Name of the theme to register
  * @param {string} css - CSS string for the theme
  */
@@ -57,7 +57,7 @@ export function setTheme(themeName = defaultTheme, force = false) {
     currentTheme = themeName;
     return;
   }
-  
+
   // Inject base theme CSS (only once)
   if (!baseStyleElement || !document.getElementById(BASE_STYLE_ID)) {
     baseStyleElement = getOrCreateStyleElement(BASE_STYLE_ID);
@@ -71,7 +71,7 @@ export function setTheme(themeName = defaultTheme, force = false) {
   if (!force && currentTheme === themeName) {
     return;
   }
-  
+
   // Look up theme CSS
   const themeCss = themes[themeName];
   if (!themeCss) {
@@ -80,16 +80,16 @@ export function setTheme(themeName = defaultTheme, force = false) {
 
     if (themeName === defaultTheme) {
       console.error('@strudel/themes: Default theme missing.');
-      return
+      return;
     }
     setTheme(defaultTheme, true);
     return;
   }
-  
+
   // Inject theme CSS
   currentTheme = themeName;
   themeStyleElement.textContent = themeCss;
-  
+
   // Update dark mode class for Tailwind compatibility
   const dark = isDarkTheme();
   document.documentElement.classList.toggle('dark', dark);
@@ -112,7 +112,7 @@ export function setDisableAnimations(value) {
     // No DOM, just pretend!
     return;
   }
-  
+
   document.documentElement.classList.toggle(DISABLE_ANIMATIONS_CLASS, value);
 }
 

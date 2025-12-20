@@ -10,7 +10,7 @@
   --hex-0: #000000;
   --hex-1: #8ed675;
   --hex-2: #56bd2a;
-  --hex-3: #54636D;
+  --hex-3: #54636d;
   --hex-4: #171717;
 
   /* Core UI */
@@ -26,14 +26,14 @@
   --st-gutter-foreground: var(--hex-3);
 
   /* Syntax Highlighting - Two-color green scheme */
-  --st-keyword: var(--hex-2);      /* Bright green */
-  --st-name: var(--hex-2);         /* Bright green */
-  --st-literal: var(--hex-1);      /* Light green */
+  --st-keyword: var(--hex-2); /* Bright green */
+  --st-name: var(--hex-2); /* Bright green */
+  --st-literal: var(--hex-1); /* Light green */
   --st-mini-notation: var(--hex-1); /* Light green */
-  --st-operator: var(--hex-2);     /* Bright green */
-  --st-punctuation: var(--hex-2);  /* Bright green */
-  --st-comment: var(--hex-3);      /* Gray-green */
-  --st-meta: var(--hex-2);         /* Bright green */
+  --st-operator: var(--hex-2); /* Bright green */
+  --st-punctuation: var(--hex-2); /* Bright green */
+  --st-comment: var(--hex-3); /* Gray-green */
+  --st-meta: var(--hex-2); /* Bright green */
 }
 
 /* Migration notes:
@@ -42,4 +42,3 @@
  * - Simple two-tone green scheme: bright green for most code, light green for literals
  * - Maintains retro terminal aesthetic with minimal color variation
  */
-

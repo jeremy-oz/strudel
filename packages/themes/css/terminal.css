@@ -9,8 +9,8 @@
   /* Core UI */
   --st-background: black;
   --st-line-background: transparent;
-  --st-foreground: #41FF00;
-  --st-caret: #41FF00;
+  --st-foreground: #41ff00;
+  --st-caret: #41ff00;
   --st-selection: #ffffff20;
   --st-line-highlight: #ffffff10;
 
@@ -34,4 +34,3 @@
  * - All syntax colors set to 'inherit' for classic terminal aesthetic
  * - No syntax highlighting, maintaining authentic terminal look
  */
-

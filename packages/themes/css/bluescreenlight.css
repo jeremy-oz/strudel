@@ -11,7 +11,7 @@
   --hex-0: rgb(75, 130, 247);
   --hex-1: rgb(47, 108, 246);
   --hex-2: rgb(255, 255, 255);
-  --hex-3: rgba(255, 255, 255, .3);
+  --hex-3: rgba(255, 255, 255, 0.3);
 
   /* Core UI */
   --st-background: var(--hex-0);
@@ -26,14 +26,14 @@
   --st-gutter-foreground: var(--hex-2);
 
   /* Syntax Highlighting - Two-color scheme */
-  --st-keyword: var(--hex-2);      /* White */
-  --st-name: var(--hex-2);         /* White */
-  --st-literal: var(--hex-2);      /* White */
+  --st-keyword: var(--hex-2); /* White */
+  --st-name: var(--hex-2); /* White */
+  --st-literal: var(--hex-2); /* White */
   --st-mini-notation: var(--hex-2); /* White */
-  --st-operator: var(--hex-2);     /* White */
-  --st-punctuation: var(--hex-3);  /* Dimmed white */
-  --st-comment: var(--hex-3);      /* Dimmed white */
-  --st-meta: var(--hex-2);         /* White */
+  --st-operator: var(--hex-2); /* White */
+  --st-punctuation: var(--hex-3); /* Dimmed white */
+  --st-comment: var(--hex-3); /* Dimmed white */
+  --st-meta: var(--hex-2); /* White */
 }
 
 /* Migration notes:
@@ -42,4 +42,3 @@
  * - Simple two-color scheme: bright white for code, dimmed white for comments/punctuation
  * - Original t.compareOperator mapped separately, now grouped with punctuation
  */
-

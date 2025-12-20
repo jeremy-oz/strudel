@@ -79,10 +79,10 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
   const initialSettings = Object.keys(compartments).map((key) =>
     compartments[key].of(extensions[key](parseBooleans(settings[key]))),
   );
-  
+
   // Create CodeMirror theme extension from CSS
   const themeExtensions = createCodeMirrorTheme();
-  
+
   let state = EditorState.create({
     doc: initialCode,
     extensions: [

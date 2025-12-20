@@ -19,14 +19,14 @@
   --st-gutter-foreground: #0c006b70;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #ff5792;      /* Pink - keywords (bold in original) */
-  --st-name: #fa8900;         /* Orange - variables, properties */
-  --st-literal: #5842ff;      /* Blue - numbers, bools */
+  --st-keyword: #ff5792; /* Pink - keywords (bold in original) */
+  --st-name: #fa8900; /* Orange - variables, properties */
+  --st-literal: #5842ff; /* Blue - numbers, bools */
   --st-mini-notation: #00b368; /* Green - strings */
-  --st-operator: #ff5792;     /* Pink - operators */
-  --st-punctuation: #0431fa;  /* Blue - punctuation */
-  --st-comment: #9995b7;      /* Gray - comments */
-  --st-meta: #fa8900;         /* Orange - meta */
+  --st-operator: #ff5792; /* Pink - operators */
+  --st-punctuation: #0431fa; /* Blue - punctuation */
+  --st-comment: #9995b7; /* Gray - comments */
+  --st-meta: #fa8900; /* Orange - meta */
 }
 
 .cm-editor .cm-function-call,
@@ -66,4 +66,3 @@
  *   t.tagName, t.definitionKeyword, t.modifier, t.angleBracket, t.attributeName
  * - Preserved bold font-weight for keywords from original theme
  */
-

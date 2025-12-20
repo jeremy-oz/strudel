@@ -1,6 +1,6 @@
 /**
  * Theme Utilities
- * 
+ *
  * Helper functions for reading theme values from CSS variables.
  * Useful for canvas/WebGL operations that can't use CSS directly.
  */
@@ -34,7 +34,7 @@ const defaults = {
   '--st-border': '#00000050',
   '--st-hover': 'rgba(255, 255, 255, 0.8)',
   '--st-scrollbar-thumb': '#8a919966',
-  '--st-scrollbar-track': '#22222299'
+  '--st-scrollbar-track': '#22222299',
 };
 const wellDefinedVars = Object.keys(defaults);
 
@@ -50,10 +50,14 @@ export function getThemeVar(name, context = undefined) {
     // No DOM, fall back to defaults
     return defaults[name] || '';
   }
-  
-  return getComputedStyle(context || document.documentElement)
-    .getPropertyValue(name)
-    .trim() || defaults[name] || '';
+
+  return (
+    getComputedStyle(context || document.documentElement)
+      .getPropertyValue(name)
+      .trim() ||
+    defaults[name] ||
+    ''
+  );
 }
 
 /**
@@ -66,9 +70,9 @@ export function getThemeVars(context = undefined) {
     // No DOM, fall back to defaults
     return { ...defaults };
   }
-  
+
   return wellDefinedVars.reduce((acc, name) => {
-    const value = getThemeVar(name, context);  
+    const value = getThemeVar(name, context);
     acc[name] = value || defaults[name] || '';
     return acc;
   }, {});
@@ -84,11 +88,9 @@ export function isDarkTheme() {
     // No DOM, fall back to defaults
     return true;
   }
-  
-  const lightDark = getThemeVar('--st-light-dark')
-    .toLowerCase()
-    .replace(/['"]/g, ''); // Remove quotes if present
-  
+
+  const lightDark = getThemeVar('--st-light-dark').toLowerCase().replace(/['"]/g, ''); // Remove quotes if present
+
   // `light` or `dark`; fallback to `dark`
   return lightDark !== 'light';
 }
