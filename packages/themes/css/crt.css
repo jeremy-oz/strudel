@@ -1,0 +1,109 @@
+/*
+
+CRT Theme
+By H2O
+
+Inspired by 
+    - https://publish.obsidian.md/xybre/permalink/6b8a4441-c676-40bb-a422-74179e6759f6
+    - https://aleclownes.com/2017/02/01/crt-display.html
+
+*/
+
+:root {
+  --crt-amber: #ffa900;
+  --crt-oversaturated: hwb(40 100% 0%);
+  --crt-dark: #030d02;
+  
+  --crt-normal: #a00;
+  --crt-emph: #f00;
+  --crt-deem: #400;
+  --crt-deem-2: #200;
+  --crt-back: #000;
+  --crt-back-80: color-mix(in srgb, #000 80%, transparent);
+  --crt-back-50: color-mix(in srgb, #000 50%, transparent);
+
+  --crt-text-dx-1: 2.8px;
+  --crt-text-dx-blur: 1px;
+  --crt-text-blur: 1px;
+  --crt-hue-1: 233;
+  --crt-hue-2: 341;
+
+  --crt-text-dx-2: calc( 0px - var(--crt-text-dx-1) );
+  --crt-text-cx-1: hsla(var(--crt-hue-1), 100%, 50%, 10%);
+  --crt-text-cx-2: hsla(var(--crt-hue-2), 100%, 50%, 10%);
+
+  --st-light-dark: 'dark';
+
+  --st-foreground: var(--crt-emph);
+  --st-background: var(--crt-back);
+  --st-line-background: var(--crt-back-80);
+  --st-caret: var(--crt-emph);
+  --st-selection: var(--crt-deem-2);
+  --st-line-highlight: var(--crt-back-50);
+  --st-gutter-background: transparent;
+  --st-gutter-foreground: var(--crt-deem-2);
+
+  --st-keyword: var(--crt-normal);
+  --st-name: var(--crt-normal);
+  --st-literal: var(--crt-emph);
+  --st-mini-notation: var(--crt-emph);
+  --st-operator: var(--crt-deem);
+  --st-punctuation: var(--crt-deem);
+  --st-comment: var(--crt-deem);
+  --st-meta: var(--crt-normal);
+
+  --st-accent: var(--crt-emph);
+  --st-success: var(--crt-normal);
+  --st-warning: var(--crt-normal);
+  --st-error: var(--crt-normal);
+  --st-border: var(--crt-back-50);
+  --st-hover: var(--crt-back-50);
+
+  --st-scrollbar-thumb: var(--crt-deem-2);
+  --st-scrollbar-track: var(--st-gutter-background);
+}
+
+body:before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--crt-back);
+    z-index: -100;
+    pointer-events: none;
+}
+
+header, section {
+    filter: hue-rotate(40deg) brightness(500%);
+    text-shadow:
+        var(--crt-text-dx-1) 0 var(--crt-text-dx-blur) var(--crt-text-cx-1),
+        var(--crt-text-dx-2) 0 var(--crt-text-dx-blur) var(--crt-text-cx-2),
+        0 0 var(--crt-text-blur);
+}
+
+body:after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background:
+        linear-gradient(
+            rgba(18, 16, 16, 0) 50%,
+            rgba(0, 0, 0, 0.5) 50%
+        ),
+        linear-gradient(
+            90deg,
+          rgba(255, 0, 0, 0.06),
+          rgba(0, 255, 0, 0.02),
+          rgba(0, 0, 255, 0.06)
+        );
+    background-size:
+        100% 2px,
+        3px 100%;
+    z-index: 100;
+    pointer-events: none;
+}

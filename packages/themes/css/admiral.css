@@ -1,0 +1,110 @@
+/*
+
+Monarch Theme
+   By H2O
+   _    _
+  (.\\//.)
+   \ () /
+   (_/\_)
+
+*/
+
+:root {
+    --st-light-dark: 'dark';
+  
+    /* Palette */
+    --ad-1: #fff;
+    --ad-2: #eee;
+    --ad-3: #aaa;
+    --ad-4: #555;
+    --ad-5: #333;
+    --ad-6: #000;
+
+    /* Core UI */
+    --st-background: var(--ad-6);
+    --st-line-background: color-mix(in srgb, var(--ad-6) 80%, transparent);
+    --st-foreground: var(--ad-2);
+    --st-caret: var(--ad-1);
+    --st-selection: var(--ad-4);
+    --st-line-highlight: color-mix(in srgb, var(--ad-2) 10%, transparent);
+  
+    /* Gutter */
+    --st-gutter-background: transparent;
+    --st-gutter-foreground: var(--ad-4);
+  
+    /* Syntax Highlighting - Semantic Groups */
+    --st-keyword: var(--ad-4);
+    --st-name: var(--ad-3);
+    --st-literal: var(--ad-2);
+    --st-mini-notation: var(--ad-2);
+    --st-operator: var(--ad-4);
+    --st-punctuation: var(--ad-4);
+    --st-comment: var(--ad-4);
+    --st-meta: var(--ad-4);
+
+    /* Extended UI variables */
+    --st-accent: var(--st-caret);
+    --st-success: color-mix(in srgb, #50fa7b 60%, var(--st-foreground));
+    --st-warning: color-mix(in srgb, #f1fa8c 60%, var(--st-foreground));
+    --st-error: color-mix(in srgb, #ff5555 60%, var(--st-foreground));
+    --st-border: var(--st-line-highlight);
+    --st-hover: color-mix(in srgb, var(--st-foreground) 80%, transparent);
+}
+
+/* Centred code */
+.cm-editor .cm-line {
+    text-align: center;
+}
+
+/* Main visualiser (background) */
+#test-canvas {
+    opacity: 0.33;
+    z-index: -2;
+    transform: scaleX(0.5) translateX(-50%) translateX(-1.5rem);
+}
+
+/* Webkit mirror */
+#test-canvas {
+    -webkit-box-reflect: right;
+}
+
+/* Firefox mirror */
+html:before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 50%;
+    right: 0;
+    bottom: 0;
+    opacity: 0.33;
+    z-index: -2;
+    transform: scaleX(-1) translateX(0.75rem);
+    background-position-x: 0;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: -moz-element(#test-canvas);
+}
+
+/* Highlights */
+.cm-editor .cm-string span.highlighted {
+    --anim-flash-color-1: var(--ad-1);
+    --anim-flash-color-2: var(--highlight-color, var(--foreground));
+    outline: none;
+    font-weight: bold;
+    color: var(--highlight-color, var(--foreground));
+    animation: highlight-pulse 0.2s ease-in-out 1;
+    text-shadow: 0 0 10px var(--anim-flash-color-2);
+}
+.cm-editor .cm-string span:not(.highlighted) {
+    transition: color 0.15s ease-out, text-shadow 0.15s ease-out;
+}
+@keyframes highlight-pulse {
+    0% {
+      color: var(--anim-flash-color-1);
+      text-shadow: 0 0 10px var(--anim-flash-color-1);
+    }
+    100% {
+      color: var(--anim-flash-color-2);
+      text-shadow: 0 0 10px var(--anim-flash-color-2);
+    }
+}
