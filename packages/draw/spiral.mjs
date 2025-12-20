@@ -1,5 +1,5 @@
 import { Pattern } from '@strudel/core';
-import { getTheme } from './draw.mjs';
+import { getThemeVar } from '@strudel/themes';
 
 // polar coords -> xy
 function fromPolar(angle, radius, cx, cy) {
@@ -20,7 +20,7 @@ function spiralSegment(options) {
     cy = 100,
     rotate = 0,
     thickness = margin / 2,
-    color = getTheme().foreground,
+    color = getThemeVar('--st-foreground'),
     cap = 'round',
     stretch = 1,
     fromOpacity = 1,
@@ -62,8 +62,8 @@ function drawSpiral(options) {
     playheadThickness = thickness,
     padding = 0,
     steady = 1,
-    activeColor = getTheme().foreground,
-    inactiveColor = getTheme().gutterForeground,
+    activeColor = getThemeVar('--st-foreground'),
+    inactiveColor = getThemeVar('--st-gutter-foreground'),
     colorizeInactive = 0,
     fade = true,
     // logSpiral = true,

@@ -1,5 +1,6 @@
 import { Pattern, clamp } from '@strudel/core';
-import { getDrawContext, getTheme } from '@strudel/draw';
+import { getDrawContext } from '@strudel/draw';
+import { getThemeVar } from '@strudel/themes';
 import { analysers, getAnalyzerData } from 'superdough';
 
 export function drawTimeScope(
@@ -137,7 +138,7 @@ Pattern.prototype.tscope = function (config = {}) {
   let id = config.id ?? 1;
   return this.analyze(id).draw(
     (haps) => {
-      config.color = haps[0]?.value?.color || getTheme().foreground;
+      config.color = haps[0]?.value?.color || getThemeVar('--st-foreground');
       latestColor[id] = config.color;
       clearScreen(config.smear, '0,0,0', config.ctx);
       drawTimeScope(analysers[id], config);

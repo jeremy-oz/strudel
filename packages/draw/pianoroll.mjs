@@ -1,11 +1,12 @@
 /*
 pianoroll.mjs - <short description TODO>
-Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/canvas/pianoroll.mjs>
+Copyright (C) 2022-2025 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/canvas/pianoroll.mjs>
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { Pattern, noteToMidi, freqToMidi, isPattern } from '@strudel/core';
-import { getTheme, getDrawContext } from './draw.mjs';
+import { getDrawContext } from './draw.mjs';
+import { getThemeVar } from '@strudel/themes';
 
 const scale = (normalized, min, max) => normalized * (max - min) + min;
 const getValue = (e) => {
@@ -119,11 +120,11 @@ export function __pianoroll({
   flipTime = 0,
   flipValues = 0,
   hideNegative = false,
-  inactive = getTheme().foreground,
-  active = getTheme().foreground,
+  inactive = getThemeVar('--st-foreground'),
+  active = getThemeVar('--st-foreground'),
   background = 'transparent',
   smear = 0,
-  playheadColor = getTheme().foreground,
+  playheadColor = getThemeVar('--st-foreground'),
   minMidi = 10,
   maxMidi = 90,
   autorange = 0,
