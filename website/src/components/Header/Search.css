@@ -1,28 +1,28 @@
 /** Style Algolia */
 :root {
-  --docsearch-primary-color: var(--lineHighlight);
-  --docsearch-logo-color: var(--foreground);
+  --docsearch-primary-color: var(--st-line-highlight);
+  --docsearch-logo-color: var(--st-foreground);
   --docsearch-container-background: rgba(110, 110, 110, 0.8);
   --docsearch-modal-shadow: none;
-  --docsearch-text-color: var(--foreground);
-  --docsearch-highlight-color: var(--foreground);
-  --docsearch-searchbox-background: var(--lineBackground);
-  --docsearch-searchbox-focus-background: var(--lineBackground);
-  --docsearch-searchbox-shadow: inset 0 0 0 2px var(--lineHighlight);
-  --docsearch-hit-background: var(--background);
-  --docsearch-hit-active-color: var(--background);
-  --docsearch-hit-color: var(--foreground);
-  --docsearch-hit-shadow: 0 1px 3px 0 var(--foreground);
+  --docsearch-text-color: var(--st-foreground);
+  --docsearch-highlight-color: var(--st-foreground);
+  --docsearch-searchbox-background: var(--st-line-background);
+  --docsearch-searchbox-focus-background: var(--st-line-background);
+  --docsearch-searchbox-shadow: inset 0 0 0 2px var(--st-line-highlight);
+  --docsearch-hit-background: var(--st-background);
+  --docsearch-hit-active-color: var(--st-background);
+  --docsearch-hit-color: var(--st-foreground);
+  --docsearch-hit-shadow: 0 1px 3px 0 var(--st-foreground);
   --docsearch-footer-shadow: none;
-  --docsearch-footer-background: var(--gutterBackground);
-  --docsearch-modal-background: var(--background);
-  --docsearch-muted-color: color-mix(in srgb, var(--foreground), #fff 30%);
-  --docsearch-key-gradient: var(--foreground);
-  --docsearch-key-shadow: inset 0 -2px 0 0 var(--gutterForeground), inset 0 0 1px 1px var(--foreground),
-    0 1px 2px 1px var(--gutterBackground);
+  --docsearch-footer-background: var(--st-gutter-background);
+  --docsearch-modal-background: var(--st-background);
+  --docsearch-muted-color: color-mix(in srgb, var(--st-foreground), #fff 30%);
+  --docsearch-key-gradient: var(--st-foreground);
+  --docsearch-key-shadow: inset 0 -2px 0 0 var(--st-gutter-foreground), inset 0 0 1px 1px var(--st-foreground),
+    0 1px 2px 1px var(--st-gutter-background);
 }
 .dark {
-  --docsearch-muted-color: color-mix(in srgb, var(--foreground), #000 30%);
+  --docsearch-muted-color: color-mix(in srgb, var(--st-foreground), #000 30%);
 }
 .search-input {
   flex-grow: 1;
@@ -35,9 +35,9 @@
   font-size: 1rem;
   font-family: inherit;
   line-height: inherit;
-  background-color: var(--lineBackground);
-  border-color: var(--lineBackground);
-  color: var(--foreground);
+  background-color: var(--st-line-background);
+  border-color: var(--st-line-background);
+  color: var(--st-foreground);
   border-style: solid;
   border-width: 1px;
   border-radius: 0.25rem;
@@ -50,15 +50,15 @@
 }
 .search-input:hover,
 .search-input:focus {
-  color: var(--foreground);
-  border-color: var(--foreground);
+  color: var(--st-foreground);
+  border-color: var(--st-foreground);
 }
 .search-input:hover::placeholder,
 .search-input:focus::placeholder {
-  color: var(--foreground);
+  color: var(--st-foreground);
 }
 .search-input::placeholder {
-  color: var(--foreground);
+  color: var(--st-foreground);
 }
 .search-hint {
   position: absolute;
@@ -70,11 +70,11 @@
   justify-content: center;
   letter-spacing: 0.125em;
   font-size: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--st-font-family);
   pointer-events: none;
   border-color: transparent;
-  color: var(--background);
-  background-color: var(--foreground);
+  color: var(--st-background);
+  background-color: var(--st-foreground);
   box-shadow: var(--docsearch-key-shadow);
   border-style: solid;
   border-width: 1px;
@@ -88,8 +88,8 @@
   }
 }
 .search-button {
-  background-color: var(--lineBackground) !important;
-  color: var(--foreground);
+  background-color: var(--st-line-background) !important;
+  color: var(--st-foreground);
 }
 
 /* ------------------------------------------------------------ *\
@@ -103,12 +103,12 @@
   border: none;
 }
 #docsearch-input.DocSearch-Input {
-  background-color: var(--lineBackground);
+  background-color: var(--st-line-background);
   border-top: 3px solid var(--docsearch-searchbox-shadow);
   border-bottom: 3px solid var(--docsearch-searchbox-shadow);
 }
 .DocSearch-Commands-Key {
-  color: var(--background);
+  color: var(--st-background);
   border-radius: 0.25rem;
 }
 .DocSearch-SearchBar {

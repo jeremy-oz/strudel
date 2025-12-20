@@ -107,7 +107,7 @@ export function mondo(code, offset = 0) {
     code = code.join('');
   }
   const pat = runner.run(code, undefined, offset);
-  return pat.markcss('color: var(--caret,--foreground);text-decoration:underline');
+  return pat.markcss('color: var(--st-caret);text-decoration:underline');
 }
 
 export let getLocations = (code, offset) => runner.parser.get_locations(code, offset);

@@ -1,15 +1,3 @@
-:root {
-  --background: #222;
-  --lineBackground: #22222299;
-  --foreground: #fff;
-  --caret: #ffcc00;
-  --selection: rgba(128, 203, 196, 0.5);
-  --selectionMatch: #036dd626;
-  --lineHighlight: #00000050;
-  --gutterBackground: transparent;
-  --gutterForeground: #8a919966;
-}
-
 .darken::before {
   content: ' ';
   position: fixed;
@@ -31,7 +19,7 @@
   padding-bottom: 50vh;
 }
 #code .cm-line > * {
-  background: var(--lineBackground);
+  background: var(--st-line-background);
 }
 
 #code .cm-editor {
@@ -73,22 +61,22 @@
 /* Override default styles from the codemirror inline css for autocomplete info tooltip*/
 .cm-tooltip.cm-completionInfo {
   padding: 0 !important;
-  border: 1px solid var(--foreground) !important;
+  border: 1px solid var(--st-border) !important;
   border-radius: 4px !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
   max-width: 500px !important;
   min-width: 300px !important;
   max-height: 400px !important;
-  background-color: var(--lineHighlight) !important;
+  background-color: var(--st-line-highlight) !important;
   overflow: auto;
-  background: var(--background) !important;
+  background: var(--st-background) !important;
 }
 
 /* Main tooltip container */
 .autocomplete-info-container {
   padding: 12px !important;
   border-radius: 4px !important;
-  color: var(--foreground);
+  color: var(--st-foreground);
   font-family: var(--font-family, 'SF Mono', 'Monaco', monospace);
   font-size: var(--font-size, 13px);
   line-height: 1.4;
@@ -110,20 +98,20 @@
 .autocomplete-info-function-name {
   font-size: 15px;
   font-weight: 600;
-  color: var(--foreground);
+  color: var(--st-foreground);
   margin: 0 0 8px 0;
 }
 
 .autocomplete-info-function-synonyms {
   margin: 0 0 12px 0;
-  color: var(--foreground);
+  color: var(--st-foreground);
   line-height: 1.5;
   opacity: 0.8;
 }
 
 .autocomplete-info-function-description {
   margin: 0 0 12px 0;
-  color: var(--foreground);
+  color: var(--st-foreground);
   line-height: 1.5;
   opacity: 0.8;
 }
@@ -131,7 +119,7 @@
 .autocomplete-info-section-title {
   font-size: 12px;
   font-weight: 600;
-  color: var(--foreground);
+  color: var(--st-foreground);
   margin: 16px 0 6px 0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -154,9 +142,9 @@
 .autocomplete-info-param-item {
   margin-bottom: 8px;
   padding: 8px;
-  background-color: var(--lineBackground);
+  background-color: var(--st-line-background);
   border-radius: 3px;
-  border-left: 2px solid var(--foreground, #555);
+  border-left: 2px solid var(--st-foreground, #555);
 }
 
 .autocomplete-info-param-item:last-child {
@@ -165,20 +153,20 @@
 
 .autocomplete-info-param-name {
   font-weight: 600;
-  color: var(--variable, var(--foreground));
+  color: var(--variable, var(--st-foreground));
   margin-right: 8px;
 }
 
 .autocomplete-info-param-type {
-  color: var(--comment);
+  color: var(--st-comment);
   font-size: 12px;
-  background-color: var(--gutterForeground);
+  background-color: var(--st-gutter-foreground);
   padding: 1px 4px;
   border-radius: 2px;
 }
 
 .autocomplete-info-param-desc {
-  color: var(--foreground);
+  color: var(--st-foreground);
   font-size: 10px;
   margin-top: 4px;
   line-height: 1.4;
@@ -190,17 +178,17 @@
 }
 
 .autocomplete-info-example-code {
-  background: var(--lineBackground);
-  color: var(--foreground);
+  background: var(--st-line-background);
+  color: var(--st-foreground);
   padding: 8px;
   border-radius: 3px;
-  font-family: var(--font-family, 'SF Mono', 'Monaco', monospace);
+  font-family: var(--st-font-family, 'SF Mono', 'Monaco', monospace);
   font-size: 12px;
   line-height: 1.5;
   margin: 4px 0;
   overflow-x: auto;
   white-space: pre;
-  border: 1px solid var(--foreground, #3a3a3a);
+  border: 1px solid var(--st-foreground, #3a3a3a);
 }
 
 .autocomplete-info-tooltip::-webkit-scrollbar {
