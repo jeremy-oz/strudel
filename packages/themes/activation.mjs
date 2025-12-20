@@ -21,7 +21,17 @@ let baseStyleElement = null;
 let themeStyleElement = null;
 
 /**
- * Get or create a style element by ID
+ * Register a new theme dynamically.
+ * 
+ * @param {string} themeName - Name of the theme to register
+ * @param {string} css - CSS string for the theme
+ */
+export function registerTheme(themeName, css) {
+  themes[themeName] = css;
+}
+
+/**
+ * Get or create a style element by ID.
  * @param {string} id - Element ID
  * @returns {HTMLStyleElement}
  */
