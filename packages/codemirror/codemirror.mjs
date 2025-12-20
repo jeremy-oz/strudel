@@ -20,6 +20,7 @@ import { basicSetup } from './basicSetup.mjs';
 import { flash, isFlashEnabled } from './flash.mjs';
 import { highlightMiniLocations, isPatternHighlightingEnabled, updateMiniLocations } from './highlight.mjs';
 import { keybindings } from './keybindings.mjs';
+import { miniNotationPlugin } from './miniNotation.mjs';
 import { sliderPlugin, updateSliderWidgets } from './slider.mjs';
 import { createCodeMirrorTheme } from './themes.mjs';
 import { isTooltipEnabled } from './tooltip.mjs';
@@ -78,7 +79,7 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
   const initialSettings = Object.keys(compartments).map((key) =>
     compartments[key].of(extensions[key](parseBooleans(settings[key]))),
   );
-
+  
   // Create CodeMirror theme extension from CSS
   const themeExtensions = createCodeMirrorTheme();
   
@@ -96,6 +97,7 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
       }),
       sliderPlugin,
       widgetPlugin,
+      miniNotationPlugin,
       // indentOnInput(), // works without. already brought with javascript
       // extension? bracketMatching(), // does not do anything
       themeCompartment.of(themeExtensions),
