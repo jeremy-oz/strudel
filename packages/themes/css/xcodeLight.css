@@ -1,38 +1,61 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/*
+ * Xcode Light Theme
+ * Based on Apple's Xcode editor light theme
+ */
 
-export const settings = {
-  light: true,
-  background: '#fff',
-  lineBackground: '#ffffff99',
-  foreground: '#3D3D3D',
-  selection: '#BBDFFF',
-  selectionMatch: '#BBDFFF',
-  gutterBackground: '#fff',
-  gutterForeground: '#AFAFAF',
-  lineHighlight: '#EDF4FF',
-};
+:root {
+  --st-light-dark: 'light';
 
-export default createTheme({
-  theme: 'light',
-  settings: {
-    background: '#fff',
-    foreground: '#3D3D3D',
-    selection: '#BBDFFF',
-    selectionMatch: '#BBDFFF',
-    gutterBackground: '#fff',
-    gutterForeground: '#AFAFAF',
-    lineHighlight: '#d5e6ff69',
-  },
-  styles: [
-    { tag: [t.comment, t.quote], color: '#707F8D' },
-    { tag: [t.typeName, t.typeOperator], color: '#aa0d91' },
-    { tag: [t.keyword], color: '#aa0d91', fontWeight: 'bold' },
-    { tag: [t.string, t.meta], color: '#D23423' },
-    { tag: [t.name], color: '#032f62' },
-    { tag: [t.typeName], color: '#522BB2' },
-    { tag: [t.variableName], color: '#23575C' },
-    { tag: [t.definition(t.variableName)], color: '#327A9E' },
-    { tag: [t.regexp, t.link], color: '#0e0eff' },
-  ],
-});
+  /* Core UI */
+  --st-background: #fff;
+  --st-line-background: #ffffff99;
+  --st-foreground: #3D3D3D;
+  --st-caret: #3D3D3D;
+  --st-selection: #BBDFFF;
+  --st-line-highlight: #d5e6ff69;
+
+  /* Gutter */
+  --st-gutter-background: #fff;
+  --st-gutter-foreground: #AFAFAF;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #aa0d91;      /* Purple - keywords (bold in original) */
+  --st-name: #23575C;         /* Teal - variables */
+  --st-literal: #3D3D3D;      /* Dark gray - numbers */
+  --st-mini-notation: #D23423; /* Red - strings */
+  --st-operator: #3D3D3D;     /* Dark gray - operators */
+  --st-punctuation: #3D3D3D;  /* Dark gray - punctuation */
+  --st-comment: #707F8D;      /* Gray - comments */
+  --st-meta: #D23423;         /* Red - meta */
+}
+
+.cm-editor .cm-type-definition {
+  color: #522BB2; /* Purple for type names */
+}
+
+.cm-editor .cm-variable-definition {
+  color: #327A9E; /* Blue for variable definitions */
+}
+
+.cm-editor .cm-regexp {
+  color: #0e0eff; /* Blue for regexp */
+}
+
+.cm-editor .cm-control-keyword,
+.cm-editor .cm-operator-keyword,
+.cm-editor .cm-definition-keyword,
+.cm-editor .cm-module-keyword,
+.cm-editor .cm-keyword {
+  font-weight: bold; /* Bold keywords as in original */
+}
+
+/* Migration notes:
+ * - Original theme distinguished strings (#D23423 red) from numbers (default foreground)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.name was #032f62 (blue), but t.variableName was #23575C (teal)
+ * - Using teal for variables as more specific
+ * - Added specific overrides to preserve the Xcode aesthetic
+ * - Original included t.quote, t.typeOperator, t.link which may not appear in JavaScript
+ * - Preserved bold font-weight for keywords from original theme
+ */
+

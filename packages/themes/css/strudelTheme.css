@@ -1,49 +1,52 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/*
+ * Strudel Theme
+ * The default theme for Strudel
+ */
 
-export const settings = {
-  background: '#222',
-  lineBackground: '#22222299',
-  foreground: '#fff',
-  caret: '#ffcc00',
-  selection: 'rgba(128, 203, 196, 0.5)',
-  selectionMatch: '#036dd626',
-  lineHighlight: '#00000050',
-  gutterBackground: 'transparent',
-  gutterForeground: '#8a919966',
-};
+:root {
+  --st-light-dark: 'dark';
 
-export default createTheme({
-  theme: 'dark',
-  settings,
-  styles: [
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: '#89ddff' },
-    { tag: t.labelName, color: '#89ddff' },
-    { tag: t.keyword, color: '#c792ea' },
-    { tag: t.operator, color: '#89ddff' },
-    { tag: t.special(t.variableName), color: '#eeffff' },
-    // { tag: t.typeName, color: '#f07178' }, // original
-    { tag: t.typeName, color: '#c3e88d' },
-    { tag: t.atom, color: '#f78c6c' },
-    // { tag: t.number, color: '#ff5370' }, // original
-    { tag: t.number, color: '#c3e88d' },
-    { tag: t.definition(t.variableName), color: '#82aaff' },
-    { tag: t.string, color: '#c3e88d' },
-    //     { tag: t.special(t.string), color: '#f07178' }, // original
-    { tag: t.special(t.string), color: '#c3e88d' },
-    { tag: t.comment, color: '#7d8799' },
-    // { tag: t.variableName, color: '#f07178' }, // original
-    { tag: t.variableName, color: '#c792ea' },
-    // { tag: t.tagName, color: '#ff5370' }, // original
-    { tag: t.tagName, color: '#c3e88d' },
-    { tag: t.bracket, color: '#525154' },
-    // { tag: t.bracket, color: '#a2a1a4' }, // original
-    { tag: t.meta, color: '#ffcb6b' },
-    { tag: t.attributeName, color: '#c792ea' },
-    { tag: t.propertyName, color: '#c792ea' },
+  /* Core UI */
+  --st-background: #222;
+  --st-line-background: #22222299;
+  --st-foreground: #fff;
+  --st-caret: #ffcc00;
+  --st-selection: rgba(128, 203, 196, 0.5);
+  --st-line-highlight: #00000050;
 
-    { tag: t.className, color: '#decb6b' },
-    { tag: t.invalid, color: '#ffffff' },
-    { tag: [t.unit, t.punctuation], color: '#82aaff' },
-  ],
-});
+  /* Gutter */
+  --st-gutter-background: transparent;
+  --st-gutter-foreground: #8a919966;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #c792ea;       /* Purple - keywords */
+  --st-name: #c792ea;          /* Purple - identifiers (variables, properties) */
+  --st-literal: #c3e88d;       /* Green - strings, numbers */
+  --st-mini-notation: #c3e88d; /* Green - double-quoted strings */
+  --st-operator: #89ddff;      /* Cyan - operators */
+  --st-punctuation: #82aaff;   /* Blue - punctuation, brackets */
+  --st-comment: #7d8799;       /* Gray - comments */
+  --st-meta: #ffcb6b;          /* Yellow - meta, decorators */
+
+  /* Scrollbar - match theme accent colors */
+  --st-scrollbar-thumb: rgba(138, 145, 153, 0.4);  /* Subtle gray matching gutter */
+}
+
+/* Migration notes:
+ * - Original theme had some duplicate/conflicting tag mappings:
+ *   - t.atom was mapped to both #89ddff (cyan) and #f78c6c (orange)
+ *   - t.special(t.variableName) was mapped to both #89ddff and #eeffff
+ * - Using Semantic Groups approach, some fine distinctions are simplified:
+ *   - t.bracket (#525154 dark gray) is now grouped with punctuation (#82aaff blue)
+ *   - t.className (#decb6b yellow-tan) is now grouped with names (#c792ea purple)
+ *   - t.typeName (#c3e88d green) is now grouped with names (#c792ea purple)
+ *   - t.invalid (#ffffff white) is now grouped with meta (#ffcb6b yellow)
+ *   - t.bool/t.atom (#89ddff cyan) are now grouped with literals (#c3e88d green)
+ *   - t.labelName (#89ddff cyan) is now grouped with names (#c792ea purple)
+ * - Original included t.unit, t.attributeName, t.tagName which may not appear in 
+ *   JavaScript parser output
+ * - The core color palette is preserved: purple for keywords/names, green for 
+ *   literals, cyan for operators, blue for punctuation, gray for comments, 
+ *   yellow for meta
+ */
+

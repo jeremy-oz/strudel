@@ -1,45 +1,61 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/*
+ * Monokai Theme
+ * Classic Monokai color scheme
+ */
 
-export const settings = {
-  background: '#272822',
-  lineBackground: '#27282299',
-  foreground: '#FFFFFF',
-  caret: '#FFFFFF',
-  selection: '#49483E',
-  selectionMatch: '#49483E',
-  gutterBackground: '#272822',
-  gutterForeground: '#FFFFFF70',
-  lineHighlight: '#00000059',
-};
+:root {
+  --st-light-dark: 'dark';
 
-export default createTheme({
-  theme: 'dark',
-  settings: {
-    background: '#272822',
-    foreground: '#FFFFFF',
-    caret: '#FFFFFF',
-    selection: '#49483E',
-    selectionMatch: '#49483E',
-    gutterBackground: '#272822',
-    gutterForeground: '#FFFFFF70',
-    lineHighlight: '#0000003b',
-  },
-  styles: [
-    { tag: t.labelName, color: '#bababa' },
-    { tag: [t.comment, t.documentMeta], color: '#8292a2' },
-    { tag: [t.number, t.bool, t.null, t.atom], color: '#ae81ff' },
-    { tag: [t.attributeValue, t.className, t.name], color: '#e6db74' },
-    { tag: [t.propertyName, t.attributeName], color: '#a6e22e' },
-    { tag: [t.variableName], color: '#9effff' },
-    { tag: [t.squareBracket], color: '#bababa' },
-    { tag: [t.string, t.special(t.brace)], color: '#e6db74' },
-    { tag: [t.regexp, t.className, t.typeName, t.definition(t.typeName)], color: '#66d9ef' },
-    {
-      tag: [t.definition(t.variableName), t.definition(t.propertyName), t.function(t.variableName)],
-      color: '#a6e22e',
-    },
-    // { tag: t.keyword, color: '#f92672' },
-    { tag: [t.keyword, t.definitionKeyword, t.modifier, t.tagName, t.angleBracket], color: '#f92672' },
-  ],
-});
+  /* Core UI */
+  --st-background: #272822;
+  --st-line-background: #27282299;
+  --st-foreground: #FFFFFF;
+  --st-caret: #FFFFFF;
+  --st-selection: #49483E;
+  --st-line-highlight: #0000003b;
+
+  /* Gutter */
+  --st-gutter-background: #272822;
+  --st-gutter-foreground: #FFFFFF70;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #f92672;      /* Pink - keywords */
+  --st-name: #9effff;         /* Cyan - variables */
+  --st-literal: #ae81ff;      /* Purple - numbers, bools */
+  --st-mini-notation: #e6db74; /* Yellow - strings */
+  --st-operator: #f92672;     /* Pink - operators */
+  --st-punctuation: #bababa;  /* Light gray - punctuation */
+  --st-comment: #8292a2;      /* Gray - comments */
+  --st-meta: #bababa;         /* Light gray - meta */
+}
+
+.cm-editor .cm-property {
+  color: #a6e22e; /* Green for properties */
+}
+
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call,
+.cm-editor .cm-function-declaration,
+.cm-editor .cm-variable-definition,
+.cm-editor .cm-property-definition {
+  color: #a6e22e; /* Green for function/property definitions */
+}
+
+.cm-editor .cm-class-definition,
+.cm-editor .cm-type-definition {
+  color: #66d9ef; /* Cyan for class/type names */
+}
+
+/* Migration notes:
+ * - Original theme distinguished strings (#e6db74 yellow) from numbers (#ae81ff purple)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.variableName was #9effff (cyan), different from properties (#a6e22e green)
+ * - Added specific overrides to preserve the iconic Monokai look
+ * - Original t.className/t.typeName were #66d9ef (cyan) and #e6db74 (yellow)
+ * - Original included many markdown/formatting tags that may not appear in JavaScript:
+ *   t.documentMeta, t.attributeValue, t.attributeName, t.squareBracket, t.angleBracket,
+ *   t.tagName, t.definitionKeyword, t.modifier, t.regexp
+ * - Original t.labelName was #bababa (light gray), now grouped with names
+ * - Using Monokai's signature pink for keywords and operators
+ */
+

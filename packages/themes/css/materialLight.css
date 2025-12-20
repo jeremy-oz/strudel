@@ -1,52 +1,61 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/*
+ * Material Light Theme
+ * Based on Material Design colors
+ */
 
-export const settings = {
-  light: true,
-  background: '#FAFAFA',
-  lineBackground: '#FAFAFA99',
-  foreground: '#90A4AE',
-  caret: '#272727',
-  selection: '#80CBC440',
-  selectionMatch: '#FAFAFA',
-  gutterBackground: '#FAFAFA',
-  gutterForeground: '#90A4AE',
-  gutterBorder: 'transparent',
-  lineHighlight: '#CCD7DA50',
-};
-export default createTheme({
-  theme: 'light',
-  settings: {
-    background: '#FAFAFA',
-    foreground: '#90A4AE',
-    caret: '#272727',
-    selection: '#80CBC440',
-    selectionMatch: '#80CBC440',
-    gutterBackground: '#FAFAFA',
-    gutterForeground: '#90A4AE',
-    gutterBorder: 'transparent',
-    lineHighlight: '#CCD7DA50',
-  },
-  styles: [
-    { tag: t.keyword, color: '#39ADB5' },
-    { tag: [t.name, t.deleted, t.character, t.macroName], color: '#90A4AE' },
-    { tag: [t.propertyName], color: '#6182B8' },
-    { tag: [t.processingInstruction, t.string, t.inserted, t.special(t.string)], color: '#91B859' },
-    { tag: [t.function(t.variableName), t.labelName], color: '#6182B8' },
-    { tag: [t.color, t.constant(t.name), t.standard(t.name)], color: '#39ADB5' },
-    { tag: [t.definition(t.name), t.separator], color: '#90A4AE' },
-    { tag: [t.className], color: '#E2931D' },
-    { tag: [t.number, t.changed, t.annotation, t.modifier, t.self, t.namespace], color: '#F76D47' },
-    { tag: [t.typeName], color: '#E2931D', fontStyle: '#E2931D' },
-    { tag: [t.operator, t.operatorKeyword], color: '#39ADB5' },
-    { tag: [t.url, t.escape, t.regexp, t.link], color: '#91B859' },
-    { tag: [t.meta, t.comment], color: '#90A4AE' },
-    { tag: t.strong, fontWeight: 'bold' },
-    { tag: t.emphasis, fontStyle: 'italic' },
-    { tag: t.link, textDecoration: 'underline' },
-    { tag: t.heading, fontWeight: 'bold', color: '#39ADB5' },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: '#90A4AE' },
-    { tag: t.invalid, color: '#E5393570' },
-    { tag: t.strikethrough, textDecoration: 'line-through' },
-  ],
-});
+:root {
+  --st-light-dark: 'light';
+
+  /* Core UI */
+  --st-background: #FAFAFA;
+  --st-line-background: #FAFAFA99;
+  --st-foreground: #90A4AE;
+  --st-caret: #272727;
+  --st-selection: #80CBC440;
+  --st-line-highlight: #CCD7DA50;
+
+  /* Gutter */
+  --st-gutter-background: #FAFAFA;
+  --st-gutter-foreground: #90A4AE;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #39ADB5;      /* Cyan - keywords */
+  --st-name: #90A4AE;         /* Blue-gray - variables */
+  --st-literal: #F76D47;      /* Orange - numbers */
+  --st-mini-notation: #91B859; /* Green - strings */
+  --st-operator: #39ADB5;     /* Cyan - operators */
+  --st-punctuation: #90A4AE;  /* Blue-gray - punctuation */
+  --st-comment: #90A4AE;      /* Blue-gray - comments */
+  --st-meta: #90A4AE;         /* Blue-gray - meta */
+}
+
+.cm-editor .cm-property {
+  color: #6182B8; /* Blue for properties */
+}
+
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call,
+.cm-editor .cm-label {
+  color: #6182B8; /* Blue for function calls */
+}
+
+.cm-editor .cm-class-definition {
+  color: #E2931D; /* Yellow for class names */
+}
+
+.cm-editor .cm-type-definition {
+  color: #E2931D; /* Yellow for type names */
+}
+
+/* Migration notes:
+ * - Original theme distinguished strings (#91B859 green) from numbers (#F76D47 orange)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.propertyName was #6182B8 (blue), different from variables (#90A4AE blue-gray)
+ * - Added specific overrides to maintain the Material Design aesthetic
+ * - Original included many markdown/formatting tags that may not appear in JavaScript:
+ *   t.deleted, t.character, t.macroName, t.color, t.constant, t.standard, t.separator,
+ *   t.changed, t.annotation, t.modifier, t.namespace, t.processingInstruction, t.inserted,
+ *   t.url, t.escape, t.regexp, t.link, t.strong, t.emphasis, t.heading, t.strikethrough
+ * - Original t.invalid was #E5393570 (red with transparency)
+ */
+

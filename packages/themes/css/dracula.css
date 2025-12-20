@@ -1,50 +1,50 @@
 /*
+ * Dracula Theme
  * @name dracula
  * Michael Kaminsky (http://github.com/mkaminsky11)
  * Original dracula color scheme by Zeno Rocha (https://github.com/zenorocha/dracula-theme)
+ * 
+ * Note: This is different from https://thememirror.net/dracula
  */
-// this is different from https://thememirror.net/dracula
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-export const settings = {
-  background: '#282a36',
-  lineBackground: '#282a3699',
-  foreground: '#f8f8f2',
-  caret: '#f8f8f0',
-  selection: 'rgba(255, 255, 255, 0.1)',
-  selectionMatch: 'rgba(255, 255, 255, 0.2)',
-  gutterBackground: '#282a36',
-  gutterForeground: '#6272a4',
-  gutterBorder: 'transparent',
-  lineHighlight: 'rgba(255, 255, 255, 0.1)',
-};
+:root {
+  --st-light-dark: 'dark';
 
-const purple = '#BD93F9';
+  /* Core UI */
+  --st-background: #282a36;
+  --st-line-background: #282a3699;
+  --st-foreground: #f8f8f2;
+  --st-caret: #f8f8f0;
+  --st-selection: rgba(255, 255, 255, 0.1);
+  --st-line-highlight: rgba(255, 255, 255, 0.1);
 
-export default createTheme({
-  theme: 'dark',
-  settings: {
-    background: '#282a36',
-    foreground: '#f8f8f2',
-    caret: '#f8f8f0',
-    selection: 'rgba(255, 255, 255, 0.1)',
-    selectionMatch: 'rgba(255, 255, 255, 0.2)',
-    gutterBackground: '#282a36',
-    gutterForeground: '#6272a4',
-    gutterBorder: 'transparent',
-    lineHighlight: 'rgba(255, 255, 255, 0.1)',
-  },
-  styles: [
-    { tag: t.comment, color: '#6272a4' },
-    { tag: t.string, color: '#f1fa8c' },
-    { tag: [t.atom, t.number], color: purple },
-    { tag: [t.meta, t.labelName, t.variableName], color: '#f8f8f2' },
-    {
-      tag: [t.keyword, t.tagName, t.arithmeticOperator],
-      color: '#ff79c6',
-    },
-    { tag: [t.function(t.variableName), t.propertyName], color: '#50fa7b' },
-    { tag: t.atom, color: '#bd93f9' },
-  ],
-});
+  /* Gutter */
+  --st-gutter-background: #282a36;
+  --st-gutter-foreground: #6272a4;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #ff79c6;      /* Pink - keywords */
+  --st-name: #f8f8f2;         /* Light gray - variables */
+  --st-literal: #bd93f9;      /* Purple - numbers, bools */
+  --st-mini-notation: #f1fa8c; /* Yellow - strings */
+  --st-operator: #ff79c6;     /* Pink - operators */
+  --st-punctuation: #f8f8f2;  /* Light gray - punctuation */
+  --st-comment: #6272a4;      /* Blue-gray - comments */
+  --st-meta: #f8f8f2;         /* Light gray - meta */
+}
+
+.cm-editor .cm-function-call,
+.cm-editor .cm-method-call,
+.cm-editor .cm-property {
+  color: #50fa7b; /* Green for function calls and properties */
+}
+
+/* Migration notes:
+ * - Original theme distinguished strings (#f1fa8c yellow) from numbers (#bd93f9 purple)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.atom had conflicting mappings (purple in array, then purple again separately)
+ * - Added specific override for function calls and properties (#50fa7b green) to preserve
+ *   the distinctive Dracula look where functions are green
+ * - Original t.tagName may not appear in JavaScript parser output
+ */
+

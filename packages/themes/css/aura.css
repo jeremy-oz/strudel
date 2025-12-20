@@ -1,51 +1,41 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/*
+ * Aura Theme
+ * A beautiful dark theme with purple accents
+ */
 
-export const settings = {
-  background: '#21202e',
-  lineBackground: '#21202e99',
-  foreground: '#edecee',
-  caret: '#a277ff',
-  selection: '#3d375e7f',
-  selectionMatch: '#3d375e7f',
-  gutterBackground: '#21202e',
-  gutterForeground: '#edecee',
-  gutterBorder: 'transparent',
-  lineHighlight: '#a394f033',
-};
-export default createTheme({
-  theme: 'dark',
-  settings: {
-    background: '#21202e',
-    foreground: '#edecee',
-    caret: '#a277ff',
-    selection: '#5a51898f',
-    selectionMatch: '#5a51898f',
-    gutterBackground: '#21202e',
-    gutterForeground: '#edecee',
-    gutterBorder: 'transparent',
-    lineHighlight: '#a394f033',
-  },
-  styles: [
-    { tag: t.keyword, color: '#a277ff' },
-    { tag: [t.name, t.deleted, t.character, t.macroName], color: '#edecee' },
-    { tag: [t.propertyName], color: '#ffca85' },
-    { tag: [t.processingInstruction, t.string, t.inserted, t.special(t.string)], color: '#61ffca' },
-    { tag: [t.function(t.variableName), t.labelName], color: '#ffca85' },
-    { tag: [t.color, t.constant(t.name), t.standard(t.name)], color: '#61ffca' },
-    { tag: [t.definition(t.name), t.separator], color: '#edecee' },
-    { tag: [t.className], color: '#82e2ff' },
-    { tag: [t.number, t.changed, t.annotation, t.modifier, t.self, t.namespace], color: '#61ffca' },
-    { tag: [t.typeName], color: '#82e2ff' },
-    { tag: [t.operator, t.operatorKeyword], color: '#a277ff' },
-    { tag: [t.url, t.escape, t.regexp, t.link], color: '#61ffca' },
-    { tag: [t.meta, t.comment], color: '#6d6d6d' },
-    { tag: t.strong, fontWeight: 'bold' },
-    { tag: t.emphasis, fontStyle: 'italic' },
-    { tag: t.link, textDecoration: 'underline' },
-    { tag: t.heading, fontWeight: 'bold', color: '#a277ff' },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: '#edecee' },
-    { tag: t.invalid, color: '#ff6767' },
-    { tag: t.strikethrough, textDecoration: 'line-through' },
-  ],
-});
+:root {
+  --st-light-dark: 'dark';
+
+  /* Core UI */
+  --st-background: #21202e;
+  --st-line-background: #21202e99;
+  --st-foreground: #edecee;
+  --st-caret: #a277ff;
+  --st-selection: #5a51898f;
+  --st-line-highlight: #a394f033;
+
+  /* Gutter */
+  --st-gutter-background: #21202e;
+  --st-gutter-foreground: #edecee;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #a277ff;      /* Purple - keywords */
+  --st-name: #ffca85;         /* Orange - variables, properties, functions */
+  --st-literal: #61ffca;      /* Cyan - strings, numbers */
+  --st-mini-notation: #61ffca; /* Cyan - double-quoted strings */
+  --st-operator: #a277ff;     /* Purple - operators */
+  --st-punctuation: #edecee;  /* Light gray - punctuation */
+  --st-comment: #6d6d6d;      /* Gray - comments */
+  --st-meta: #6d6d6d;         /* Gray - meta */
+}
+
+/* Migration notes:
+ * - Original t.className and t.typeName were #82e2ff (light cyan), now grouped with names (#ffca85 orange)
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.deleted, t.character, t.macroName, t.processingInstruction, t.inserted,
+ *   t.color, t.constant, t.standard, t.separator, t.changed, t.annotation,
+ *   t.modifier, t.namespace, t.url, t.escape, t.link, t.strong, t.emphasis,
+ *   t.heading, t.strikethrough
+ * - Original t.invalid was #ff6767 (red), now grouped with meta
+ */
+

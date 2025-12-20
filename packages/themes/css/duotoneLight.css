@@ -1,45 +1,46 @@
 /*
- * duotone
- * author Bram de Haan
- * by Bram de Haan, adapted from DuoTone themes by Simurai (http://simurai.com/projects/2016/01/01/duotone-themes)
+ * Duotone Light Theme
+ * Author: Bram de Haan
+ * Adapted from DuoTone themes by Simurai (http://simurai.com/projects/2016/01/01/duotone-themes)
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-export const settings = {
-  light: true,
-  background: '#faf8f5',
-  lineBackground: '#faf8f599',
-  foreground: '#b29762',
-  caret: '#93abdc',
-  selection: '#e3dcce',
-  selectionMatch: '#e3dcce',
-  gutterBackground: '#faf8f5',
-  gutterForeground: '#cdc4b1',
-  gutterBorder: 'transparent',
-  lineHighlight: '#EFEFEF',
-};
+:root {
+  --st-light-dark: 'light';
 
-export default createTheme({
-  theme: 'light',
-  settings: {
-    background: '#faf8f5',
-    foreground: '#b29762',
-    caret: '#93abdc',
-    selection: '#e3dcce',
-    selectionMatch: '#e3dcce',
-    gutterBackground: '#faf8f5',
-    gutterForeground: '#cdc4b1',
-    gutterBorder: 'transparent',
-    lineHighlight: '#ddceb154',
-  },
-  styles: [
-    { tag: [t.comment, t.bracket], color: '#b6ad9a' },
-    { tag: [t.atom, t.number, t.keyword, t.link, t.attributeName, t.quote], color: '#063289' },
-    { tag: [t.emphasis, t.heading, t.tagName, t.propertyName, t.variableName], color: '#2d2006' },
-    { tag: [t.typeName, t.url, t.string], color: '#896724' },
-    { tag: [t.operator, t.string], color: '#1659df' },
-    { tag: [t.propertyName], color: '#b29762' },
-    { tag: [t.unit, t.punctuation], color: '#063289' },
-  ],
-});
+  /* Core UI */
+  --st-background: #faf8f5;
+  --st-line-background: #faf8f599;
+  --st-foreground: #b29762;
+  --st-caret: #93abdc;
+  --st-selection: #e3dcce;
+  --st-line-highlight: #ddceb154;
+
+  /* Gutter */
+  --st-gutter-background: #faf8f5;
+  --st-gutter-foreground: #cdc4b1;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #063289;      /* Blue - keywords */
+  --st-name: #2d2006;         /* Dark brown - variables */
+  --st-literal: #063289;      /* Blue - numbers */
+  --st-mini-notation: #1659df; /* Bright blue - strings */
+  --st-operator: #1659df;     /* Bright blue - operators */
+  --st-punctuation: #063289;  /* Blue - punctuation */
+  --st-comment: #b6ad9a;      /* Light brown - comments */
+  --st-meta: #2d2006;         /* Dark brown - meta */
+}
+
+.cm-editor .cm-property {
+  color: #b29762; /* Tan for properties */
+}
+
+/* Migration notes:
+ * - Original theme had conflicting t.string mappings (both #896724 and #1659df)
+ * - Using #1659df (bright blue) for strings/mini-notation as it appears last
+ * - Original t.propertyName had multiple mappings, settled on separate override
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.link, t.attributeName, t.quote, t.emphasis, t.heading, t.tagName, t.url, t.unit
+ * - Original t.bracket mapped to comment color, now grouped with punctuation
+ * - Original t.typeName was #896724 (brown), now grouped with names (#2d2006 dark brown)
+ */
+

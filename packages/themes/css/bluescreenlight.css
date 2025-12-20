@@ -1,37 +1,45 @@
 /*
+ * Bluescreen Light Theme
  * A lighter blue screen theme
- * made by Jade
+ * Made by Jade
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-const hex = ['rgb(75, 130, 247)', 'rgb(47, 108, 246)', 'rgb(255, 255, 255)', 'rgba(255, 255, 255,.3)'];
+:root {
+  --st-light-dark: 'dark';
 
-export const settings = {
-  background: hex[0],
-  lineBackground: 'transparent',
-  foreground: hex[2],
-  selection: hex[3],
-  selectionMatch: hex[0],
-  gutterBackground: hex[0],
-  gutterForeground: hex[2],
-  gutterBorder: 'transparent',
-  lineHighlight: hex[1],
-};
+  /* Palette */
+  --hex-0: rgb(75, 130, 247);
+  --hex-1: rgb(47, 108, 246);
+  --hex-2: rgb(255, 255, 255);
+  --hex-3: rgba(255, 255, 255, .3);
 
-export default createTheme({
-  theme: 'dark',
-  settings,
-  styles: [
-    {
-      tag: [t.function(t.variableName), t.function(t.propertyName), t.url, t.processingInstruction],
-      color: hex[2],
-    },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: hex[2] },
-    { tag: [t.comment, t.bracket, t.brace, t.compareOperator], color: hex[3] },
-    { tag: [t.variableName, t.propertyName, t.labelName], color: hex[2] },
-    { tag: [t.attributeName, t.number], color: hex[2] },
-    { tag: t.keyword, color: hex[2] },
-    { tag: [t.string, t.regexp, t.special(t.propertyName)], color: hex[2] },
-  ],
-});
+  /* Core UI */
+  --st-background: var(--hex-0);
+  --st-line-background: transparent;
+  --st-foreground: var(--hex-2);
+  --st-caret: var(--hex-2);
+  --st-selection: var(--hex-3);
+  --st-line-highlight: var(--hex-1);
+
+  /* Gutter */
+  --st-gutter-background: var(--hex-0);
+  --st-gutter-foreground: var(--hex-2);
+
+  /* Syntax Highlighting - Two-color scheme */
+  --st-keyword: var(--hex-2);      /* White */
+  --st-name: var(--hex-2);         /* White */
+  --st-literal: var(--hex-2);      /* White */
+  --st-mini-notation: var(--hex-2); /* White */
+  --st-operator: var(--hex-2);     /* White */
+  --st-punctuation: var(--hex-3);  /* Dimmed white */
+  --st-comment: var(--hex-3);      /* Dimmed white */
+  --st-meta: var(--hex-2);         /* White */
+}
+
+/* Migration notes:
+ * - Original theme used t.url and t.processingInstruction which don't appear
+ *   in JavaScript parser output
+ * - Simple two-color scheme: bright white for code, dimmed white for comments/punctuation
+ * - Original t.compareOperator mapped separately, now grouped with punctuation
+ */
+

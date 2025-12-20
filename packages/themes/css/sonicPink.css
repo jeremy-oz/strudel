@@ -1,39 +1,48 @@
 /*
- * Atom One
- * Atom One dark syntax theme
- *
- * https://github.com/atom/one-dark-syntax
+ * Sonic Pink Theme
+ * Vibrant retro-inspired theme with hot pink accent
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-const hex = ['#1e1e1e', '#fbde2d', '#ff1493', '#4c83ff', '#ededed', '#cccccc', '#ffffff30', '#dc2f8c'];
+:root {
+  --st-light-dark: 'dark';
 
-export const settings = {
-  background: '#000000',
-  lineBackground: 'transparent',
-  foreground: hex[4],
-  selection: hex[6],
-  gutterBackground: hex[0],
-  gutterForeground: hex[5],
-  gutterBorder: 'transparent',
-  lineHighlight: hex[0],
-};
+  /* Color Palette */
+  --hex-0: #1e1e1e;
+  --hex-1: #fbde2d; /* Yellow */
+  --hex-2: #ff1493; /* Hot pink */
+  --hex-3: #4c83ff; /* Blue */
+  --hex-4: #ededed; /* Light gray */
+  --hex-5: #cccccc; /* Gray */
+  --hex-6: #ffffff30; /* Transparent white */
+  --hex-7: #dc2f8c; /* Dark pink */
 
-export default createTheme({
-  theme: 'dark',
-  settings,
-  styles: [
-    {
-      tag: [t.function(t.variableName), t.function(t.propertyName), t.url, t.processingInstruction],
-      color: hex[4],
-    },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: hex[3] },
+  /* Core UI */
+  --st-background: #000000;
+  --st-line-background: transparent;
+  --st-foreground: var(--hex-4);
+  --st-caret: var(--hex-4);
+  --st-selection: var(--hex-6);
+  --st-line-highlight: var(--hex-0);
 
-    { tag: t.comment, color: '#54636D' },
-    { tag: [t.variableName, t.propertyName, t.labelName], color: hex[4] },
-    { tag: [t.attributeName, t.number], color: hex[3] },
-    { tag: t.keyword, color: hex[1] },
-    { tag: [t.string, t.regexp, t.special(t.propertyName)], color: hex[2] },
-  ],
-});
+  /* Gutter */
+  --st-gutter-background: var(--hex-0);
+  --st-gutter-foreground: var(--hex-5);
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: var(--hex-1);      /* Yellow - keywords */
+  --st-name: var(--hex-4);         /* Light gray - variables, properties */
+  --st-literal: var(--hex-3);      /* Blue - numbers, bools */
+  --st-mini-notation: var(--hex-2); /* Hot pink - strings */
+  --st-operator: var(--hex-1);     /* Yellow - operators */
+  --st-punctuation: var(--hex-4);  /* Light gray - punctuation */
+  --st-comment: #54636D;           /* Gray - comments */
+  --st-meta: var(--hex-4);         /* Light gray - meta */
+}
+
+/* Migration notes:
+ * - Original theme used t.url and t.processingInstruction which don't appear
+ *   in JavaScript parser output
+ * - Vibrant color scheme with hot pink for strings, yellow for keywords
+ * - Original t.atom and t.bool were blue (#4c83ff), now grouped with literals
+ */
+

@@ -1,38 +1,45 @@
 /*
- * Arch Btw
+ * Arch Btw Theme
  * Modern terminal inspired theme
- * made by Jade
+ * Made by Jade
  */
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
 
-const hex = ['rgb(0, 0, 0)', 'rgb(82, 208, 250)', 'rgba(113, 208, 250, .4)', 'rgba(113, 208, 250, .15)'];
+:root {
+  --st-light-dark: 'dark';
 
-export const settings = {
-  background: hex[0],
-  lineBackground: 'transparent',
-  foreground: hex[1],
-  selection: hex[2],
-  selectionMatch: hex[0],
-  gutterBackground: hex[0],
-  gutterForeground: hex[2],
-  gutterBorder: 'transparent',
-  lineHighlight: hex[0],
-};
+  /* Palette */
+  --hex-0: rgb(0, 0, 0);
+  --hex-1: rgb(82, 208, 250);
+  --hex-2: rgba(113, 208, 250, .4);
+  --hex-3: rgba(113, 208, 250, .15);
 
-export default createTheme({
-  theme: 'dark',
-  settings,
-  styles: [
-    {
-      tag: [t.function(t.variableName), t.function(t.propertyName), t.url, t.processingInstruction],
-      color: hex[1],
-    },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: hex[1] },
-    { tag: [t.comment, t.brace, t.bracket], color: hex[2] },
-    { tag: [t.variableName, t.propertyName, t.labelName], color: hex[1] },
-    { tag: [t.attributeName, t.number], color: hex[1] },
-    { tag: t.keyword, color: hex[1] },
-    { tag: [t.string, t.regexp, t.special(t.propertyName)], color: hex[1] },
-  ],
-});
+  /* Core UI */
+  --st-background: var(--hex-0);
+  --st-line-background: transparent;
+  --st-foreground: var(--hex-1);
+  --st-caret: var(--hex-1);
+  --st-selection: var(--hex-2);
+  --st-line-highlight: var(--hex-0);
+
+  /* Gutter */
+  --st-gutter-background: var(--hex-0);
+  --st-gutter-foreground: var(--hex-2);
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: var(--hex-1);      /* Bright cyan */
+  --st-name: var(--hex-1);         /* Bright cyan */
+  --st-literal: var(--hex-1);      /* Bright cyan */
+  --st-mini-notation: var(--hex-1); /* Bright cyan */
+  --st-operator: var(--hex-1);     /* Bright cyan */
+  --st-punctuation: var(--hex-2);  /* Dimmed cyan */
+  --st-comment: var(--hex-2);      /* Dimmed cyan */
+  --st-meta: var(--hex-1);         /* Bright cyan */
+}
+
+/* Migration notes:
+ * - Original theme used t.url and t.processingInstruction which don't appear
+ *   in JavaScript parser output - these were likely never matched
+ * - Simple two-color scheme: bright cyan for code, dimmed cyan for punctuation/comments
+ * - Original mapped t.brace and t.bracket to dimmed cyan, now grouped with punctuation
+ */
+

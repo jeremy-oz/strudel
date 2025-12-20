@@ -1,82 +1,73 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/*
+ * Solarized Light Theme
+ * Precision colors for machines and people
+ * https://ethanschoonover.com/solarized/
+ * 
+ * Note: This is slightly different from https://thememirror.net/solarized-light
+ */
 
-// this is slightly different from https://thememirror.net/solarized-light
+:root {
+  --st-light-dark: 'light';
 
-export const settings = {
-  light: true,
-  background: '#fdf6e3',
-  lineBackground: '#fdf6e399',
-  foreground: '#657b83',
-  caret: '#586e75',
-  selection: '#dfd9c8',
-  selectionMatch: '#dfd9c8',
-  gutterBackground: '#00000010',
-  gutterForeground: '#657b83',
-  lineHighlight: '#dfd9c8',
-};
+  /* Solarized Light palette */
+  --sol-base03: #002B36;
+  --sol-base02: #073642;
+  --sol-base01: #586E75;
+  --sol-base00: #657B83;
+  --sol-base0: #839496;
+  --sol-base1: #93A1A1;
+  --sol-base2: #EEE8D5;
+  --sol-base3: #FDF6E3;
+  --sol-yellow: #859900;
+  --sol-orange: #CB4B16;
+  --sol-red: #DC322F;
+  --sol-magenta: #D33682;
+  --sol-violet: #6C71C4;
+  --sol-blue: #268BD2;
+  --sol-cyan: #2AA198;
+  --sol-green: #859900;
 
-const c = {
-  background: '#FDF6E3',
-  foreground: '#657B83',
-  selection: '#EEE8D5',
-  selectionMatch: '#EEE8D5',
-  cursor: '#657B83',
-  dropdownBackground: '#EEE8D5',
-  dropdownBorder: '#D3AF86',
-  activeLine: '#3d392d11',
-  matchingBracket: '#EEE8D5',
-  keyword: '#859900',
-  storage: '#586E75',
-  variable: '#268BD2',
-  parameter: '#268BD2',
-  function: '#268BD2',
-  string: '#2AA198',
-  constant: '#CB4B16',
-  type: '#859900',
-  class: '#268BD2',
-  number: '#D33682',
-  comment: '#93A1A1',
-  heading: '#268BD2',
-  invalid: '#DC322F',
-  regexp: '#DC322F',
-  tag: '#268BD2',
-};
+  /* Core UI */
+  --st-background: var(--sol-base3);
+  --st-line-background: #fdf6e399;
+  --st-foreground: var(--sol-base00);
+  --st-caret: var(--sol-base00);
+  --st-selection: var(--sol-base2);
+  --st-line-highlight: #3d392d11;
 
-export default createTheme({
-  theme: 'light',
-  settings: {
-    background: c.background,
-    foreground: c.foreground,
-    caret: c.cursor,
-    selection: c.selection,
-    selectionMatch: c.selectionMatch,
-    gutterBackground: c.background,
-    gutterForeground: c.foreground,
-    gutterBorder: 'transparent',
-    lineHighlight: c.activeLine,
-  },
-  styles: [
-    { tag: t.keyword, color: c.keyword },
-    { tag: [t.name, t.deleted, t.character, t.macroName], color: c.variable },
-    { tag: [t.propertyName], color: c.function },
-    { tag: [t.processingInstruction, t.string, t.inserted, t.special(t.string)], color: c.string },
-    { tag: [t.function(t.variableName), t.labelName], color: c.function },
-    { tag: [t.color, t.constant(t.name), t.standard(t.name)], color: c.constant },
-    { tag: [t.definition(t.name), t.separator], color: c.variable },
-    { tag: [t.className], color: c.class },
-    { tag: [t.number, t.changed, t.annotation, t.modifier, t.self, t.namespace], color: c.number },
-    { tag: [t.typeName], color: c.type, fontStyle: c.type },
-    { tag: [t.operator, t.operatorKeyword], color: c.keyword },
-    { tag: [t.url, t.escape, t.regexp, t.link], color: c.regexp },
-    { tag: [t.meta, t.comment], color: c.comment },
-    { tag: t.tagName, color: c.tag },
-    { tag: t.strong, fontWeight: 'bold' },
-    { tag: t.emphasis, fontStyle: 'italic' },
-    { tag: t.link, textDecoration: 'underline' },
-    { tag: t.heading, fontWeight: 'bold', color: c.heading },
-    { tag: [t.atom, t.bool, t.special(t.variableName)], color: c.variable },
-    { tag: t.invalid, color: c.invalid },
-    { tag: t.strikethrough, textDecoration: 'line-through' },
-  ],
-});
+  /* Gutter */
+  --st-gutter-background: var(--sol-base3);
+  --st-gutter-foreground: var(--sol-base00);
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: var(--sol-green);     /* Green - keywords */
+  --st-name: var(--sol-blue);         /* Blue - variables, properties, functions */
+  --st-literal: var(--sol-magenta);   /* Magenta - numbers */
+  --st-mini-notation: var(--sol-cyan); /* Cyan - strings */
+  --st-operator: var(--sol-green);    /* Green - operators */
+  --st-punctuation: var(--sol-base00); /* Base00 - punctuation */
+  --st-comment: var(--sol-base1);     /* Base1 - comments */
+  --st-meta: var(--sol-base1);        /* Base1 - meta */
+}
+
+.cm-editor .cm-class-definition {
+  color: var(--sol-blue); /* Blue for class names */
+}
+
+.cm-editor .cm-type-definition {
+  color: var(--sol-yellow); /* Yellow for type names */
+}
+
+/* Migration notes:
+ * - Original theme used the full Solarized Light color palette
+ * - Original distinguished strings (cyan) from numbers (magenta)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original included many tags that may not appear in JavaScript parser output:
+ *   t.deleted, t.character, t.macroName, t.processingInstruction, t.inserted,
+ *   t.color, t.constant, t.standard, t.separator, t.changed, t.annotation,
+ *   t.modifier, t.namespace, t.url, t.escape, t.link, t.strong, t.emphasis,
+ *   t.heading, t.strikethrough, t.tagName
+ * - Original t.invalid was red (DC322F)
+ * - Preserves the distinctive Solarized color palette
+ */
+

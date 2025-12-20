@@ -1,39 +1,37 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
-export const settings = {
-  background: 'white',
-  foreground: 'black', // whats that?
-  caret: 'black',
-  selection: 'rgba(128, 203, 196, 0.5)',
-  selectionMatch: '#ffffff26',
-  lineHighlight: '#cccccc50',
-  lineBackground: '#ffffff50',
-  gutterBackground: 'transparent',
-  gutterForeground: 'black',
-  light: true,
-};
-export default createTheme({
-  theme: 'light',
-  settings,
-  styles: [
-    { tag: t.labelName, color: 'inherit' },
-    { tag: t.keyword, color: 'inherit' },
-    { tag: t.operator, color: 'inherit' },
-    { tag: t.special(t.variableName), color: 'inherit' },
-    { tag: t.typeName, color: 'inherit' },
-    { tag: t.atom, color: 'inherit' },
-    { tag: t.number, color: 'inherit' },
-    { tag: t.definition(t.variableName), color: 'inherit' },
-    { tag: t.string, color: 'inherit' },
-    { tag: t.special(t.string), color: 'inherit' },
-    { tag: t.comment, color: 'inherit' },
-    { tag: t.variableName, color: 'inherit' },
-    { tag: t.tagName, color: 'inherit' },
-    { tag: t.bracket, color: 'inherit' },
-    { tag: t.meta, color: 'inherit' },
-    { tag: t.attributeName, color: 'inherit' },
-    { tag: t.propertyName, color: 'inherit' },
-    { tag: t.className, color: 'inherit' },
-    { tag: t.invalid, color: 'inherit' },
-  ],
-});
+/*
+ * Whitescreen Theme
+ * A pure monochrome black on white theme
+ */
+
+:root {
+  --st-light-dark: 'light';
+
+  /* Core UI */
+  --st-background: white;
+  --st-line-background: #ffffff50;
+  --st-foreground: black;
+  --st-caret: black;
+  --st-selection: rgba(128, 203, 196, 0.5);
+  --st-line-highlight: #cccccc50;
+
+  /* Gutter */
+  --st-gutter-background: transparent;
+  --st-gutter-foreground: black;
+
+  /* Syntax Highlighting - All inherit from foreground (black) */
+  --st-keyword: inherit;
+  --st-name: inherit;
+  --st-literal: inherit;
+  --st-mini-notation: inherit;
+  --st-operator: inherit;
+  --st-punctuation: inherit;
+  --st-comment: inherit;
+  --st-meta: inherit;
+}
+
+/* Migration notes:
+ * - Original theme was purely monochrome - all syntax colors set to 'inherit'
+ * - This creates a minimal black on white aesthetic with no syntax highlighting
+ * - Light mode counterpart to blackscreen theme
+ */
+

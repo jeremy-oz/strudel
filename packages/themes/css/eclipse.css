@@ -1,46 +1,53 @@
-import { tags as t } from '@lezer/highlight';
-import { createTheme } from './theme-helper.mjs';
+/*
+ * Eclipse Theme
+ * Based on the Eclipse IDE light theme
+ */
 
-export const settings = {
-  light: true,
-  background: '#fff',
-  lineBackground: '#ffffff99',
-  foreground: '#000',
-  caret: '#FFFFFF',
-  selection: '#d7d4f0',
-  selectionMatch: '#d7d4f0',
-  gutterBackground: '#f7f7f7',
-  gutterForeground: '#999',
-  lineHighlight: '#e8f2ff',
-  gutterBorder: 'transparent',
-};
+:root {
+  --st-light-dark: 'light';
 
-export default createTheme({
-  theme: 'light',
-  settings: {
-    background: '#fff',
-    foreground: '#000',
-    caret: '#FFFFFF',
-    selection: '#d7d4f0',
-    selectionMatch: '#d7d4f0',
-    gutterBackground: '#f7f7f7',
-    gutterForeground: '#999',
-    lineHighlight: '#006fff1c',
-    gutterBorder: 'transparent',
-  },
-  styles: [
-    { tag: [t.comment], color: '#3F7F5F' },
-    { tag: [t.documentMeta], color: '#FF1717' },
-    { tag: t.keyword, color: '#7F0055', fontWeight: 'bold' },
-    { tag: t.atom, color: '#00f' },
-    { tag: t.number, color: '#164' },
-    { tag: t.propertyName, color: '#164' },
-    { tag: [t.variableName, t.definition(t.variableName)], color: '#0000C0' },
-    { tag: t.function(t.variableName), color: '#0000C0' },
-    { tag: t.string, color: '#2A00FF' },
-    { tag: t.operator, color: 'black' },
-    { tag: t.tagName, color: '#170' },
-    { tag: t.attributeName, color: '#00c' },
-    { tag: t.link, color: '#219' },
-  ],
-});
+  /* Core UI */
+  --st-background: #fff;
+  --st-line-background: #ffffff99;
+  --st-foreground: #000;
+  --st-caret: #FFFFFF;
+  --st-selection: #d7d4f0;
+  --st-line-highlight: #006fff1c;
+
+  /* Gutter */
+  --st-gutter-background: #f7f7f7;
+  --st-gutter-foreground: #999;
+
+  /* Syntax Highlighting - Semantic Groups */
+  --st-keyword: #7F0055;      /* Purple - keywords (bold in original) */
+  --st-name: #0000C0;         /* Dark blue - variables, functions */
+  --st-literal: #164;         /* Dark green - numbers */
+  --st-mini-notation: #2A00FF; /* Blue-purple - strings */
+  --st-operator: black;       /* Black - operators */
+  --st-punctuation: black;    /* Black - punctuation */
+  --st-comment: #3F7F5F;      /* Green - comments */
+  --st-meta: #FF1717;         /* Red - meta */
+}
+
+.cm-editor .cm-property {
+  color: #164; /* Dark green for properties */
+}
+
+.cm-editor .cm-control-keyword,
+.cm-editor .cm-operator-keyword,
+.cm-editor .cm-definition-keyword,
+.cm-editor .cm-module-keyword,
+.cm-editor .cm-keyword {
+  font-weight: bold; /* Bold keywords as in original */
+}
+
+/* Migration notes:
+ * - Original theme distinguished strings (#2A00FF blue) from numbers (#164 green)
+ * - Following migration guide tip #7: string color mapped to mini-notation
+ * - Original t.atom was #00f (blue), now grouped with literals
+ * - Added property color override to maintain distinction
+ * - Preserved bold font-weight for keywords from original theme
+ * - Original included t.documentMeta, t.tagName, t.attributeName, t.link which may
+ *   not appear in JavaScript parser output
+ */
+
