@@ -1,218 +1,87 @@
-import strudelTheme, { settings as strudelThemeSettings } from './themes/strudel-theme.mjs';
-import bluescreen, { settings as bluescreenSettings } from './themes/bluescreen.mjs';
-import blackscreen, { settings as blackscreenSettings } from './themes/blackscreen.mjs';
-import whitescreen, { settings as whitescreenSettings } from './themes/whitescreen.mjs';
-import teletext, { settings as teletextSettings } from './themes/teletext.mjs';
-import algoboy, { settings as algoboySettings } from './themes/algoboy.mjs';
-import CutiePi, { settings as CutiePiSettings } from './themes/CutiePi.mjs';
-import sonicPink, { settings as sonicPinkSettings } from './themes/sonic-pink.mjs';
-import redText, { settings as redTextSettings } from './themes/red-text.mjs';
-import greenText, { settings as greenTextSettings } from './themes/green-text.mjs';
-import archBtw, { settings as archBtwSettings } from './themes/archBtw.mjs';
-import fruitDaw, { settings as fruitDawSettings } from './themes/fruitDaw.mjs';
+import { syntaxHighlighting, HighlightStyle } from '@codemirror/language';
+import { tags } from '@lezer/highlight';
 
-import bluescreenlight, { settings as bluescreenlightsettings } from './themes/bluescreenlight.mjs';
+/**
+ * Create a CodeMirror theme extension for syntax highlighting.
+ * Base editor styles are handled by CSS; this function only defines the
+ * class mappings for syntax highlighting.
+ * 
+ * Tag mappings are based on what @lezer/javascript actually emits.
+ * See: node_modules/@lezer/javascript/dist/index.js (styleTags definition)
+ * 
+ * @returns {Array} CodeMirror theme extensions [syntaxHighlighting]
+ */
+export function createCodeMirrorTheme() {
+  
+  // Map syntax tags to CSS class names
+  // Order matters: more specific tags should come first for proper precedence
+  const highlightStyles = [
 
-import androidstudio, { settings as androidstudioSettings } from './themes/androidstudio.mjs';
-import atomone, { settings as atomOneSettings } from './themes/atomone.mjs';
-import aura, { settings as auraSettings } from './themes/aura.mjs';
-import darcula, { settings as darculaSettings } from './themes/darcula.mjs';
-import dracula, { settings as draculaSettings } from './themes/dracula.mjs';
-import duotoneDark, { settings as duotoneDarkSettings } from './themes/duotoneDark.mjs';
-import eclipse, { settings as eclipseSettings } from './themes/eclipse.mjs';
-import githubDark, { settings as githubDarkSettings } from './themes/githubDark.mjs';
-import githubLight, { settings as githubLightSettings } from './themes/githubLight.mjs';
-import gruvboxDark, { settings as gruvboxDarkSettings } from './themes/gruvboxDark.mjs';
-import gruvboxLight, { settings as gruvboxLightSettings } from './themes/gruvboxLight.mjs';
-import materialDark, { settings as materialDarkSettings } from './themes/materialDark.mjs';
-import materialLight, { settings as materialLightSettings } from './themes/materialLight.mjs';
-import nord, { settings as nordSettings } from './themes/nord.mjs';
-import monokai, { settings as monokaiSettings } from './themes/monokai.mjs';
-import solarizedDark, { settings as solarizedDarkSettings } from './themes/solarizedDark.mjs';
-import solarizedLight, { settings as solarizedLightSettings } from './themes/solarizedLight.mjs';
-import sublime, { settings as sublimeSettings } from './themes/sublime.mjs';
-import tokyoNight, { settings as tokyoNightSettings } from './themes/tokyoNight.mjs';
-import tokyoNightStorm, { settings as tokyoNightStormSettings } from './themes/tokioNightStorm.mjs';
-import tokyoNightDay, { settings as tokyoNightDaySettings } from './themes/tokyoNightDay.mjs';
-import vscodeDark, { settings as vscodeDarkSettings } from './themes/vscodeDark.mjs';
-import vscodeLight, { settings as vscodeLightSettings } from './themes/vscodeLight.mjs';
-import xcodeLight, { settings as xcodeLightSettings } from './themes/xcodeLight.mjs';
-import bbedit, { settings as bbeditSettings } from './themes/bbedit.mjs';
-import noctisLilac, { settings as noctisLilacSettings } from './themes/noctisLilac.mjs';
-
-import { setTheme } from '@strudel/draw';
-export const themes = {
-  strudelTheme,
-  algoboy,
-  archBtw,
-  androidstudio,
-  atomone,
-  aura,
-  bbedit,
-  blackscreen,
-  bluescreen,
-  bluescreenlight,
-  CutiePi,
-  darcula,
-  dracula,
-  duotoneDark,
-  eclipse,
-  fruitDaw,
-  githubDark,
-  githubLight,
-  greenText,
-  gruvboxDark,
-  gruvboxLight,
-  sonicPink,
-  materialDark,
-  materialLight,
-  monokai,
-  noctisLilac,
-  nord,
-  redText,
-  solarizedDark,
-  solarizedLight,
-  sublime,
-  teletext,
-  tokyoNight,
-  tokyoNightDay,
-  tokyoNightStorm,
-  vscodeDark,
-  vscodeLight,
-  whitescreen,
-  xcodeLight,
-};
-
-export const settings = {
-  strudelTheme: strudelThemeSettings,
-  bluescreen: bluescreenSettings,
-  bluescreenlight: bluescreenlightsettings,
-  blackscreen: blackscreenSettings,
-  whitescreen: whitescreenSettings,
-  teletext: teletextSettings,
-  algoboy: algoboySettings,
-  archBtw: archBtwSettings,
-  androidstudio: androidstudioSettings,
-  atomone: atomOneSettings,
-  aura: auraSettings,
-  bbedit: bbeditSettings,
-  darcula: darculaSettings,
-  dracula: draculaSettings,
-  duotoneDark: duotoneDarkSettings,
-  eclipse: eclipseSettings,
-  CutiePi: CutiePiSettings,
-  sonicPink: sonicPinkSettings,
-  fruitDaw: fruitDawSettings,
-  githubLight: githubLightSettings,
-  githubDark: githubDarkSettings,
-  greenText: greenTextSettings,
-
-  gruvboxDark: gruvboxDarkSettings,
-  gruvboxLight: gruvboxLightSettings,
-  materialDark: materialDarkSettings,
-  materialLight: materialLightSettings,
-  noctisLilac: noctisLilacSettings,
-  nord: nordSettings,
-  monokai: monokaiSettings,
-  redText: redTextSettings,
-  solarizedLight: solarizedLightSettings,
-  solarizedDark: solarizedDarkSettings,
-  sublime: sublimeSettings,
-  tokyoNight: tokyoNightSettings,
-  tokyoNightStorm: tokyoNightStormSettings,
-  vscodeDark: vscodeDarkSettings,
-  vscodeLight: vscodeLightSettings,
-  xcodeLight: xcodeLightSettings,
-  tokyoNightDay: tokyoNightDaySettings,
-};
-
-function getColors(str) {
-  const colorRegex = /#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})/g;
-  const colors = [];
-
-  let match;
-  while ((match = colorRegex.exec(str)) !== null) {
-    const color = match[0];
-    if (!colors.includes(color)) {
-      colors.push(color);
-    }
-  }
-
-  return colors;
-}
-
-// TODO: remove
-export function themeColors(theme) {
-  return getColors(stringifySafe(theme));
-}
-
-function getCircularReplacer() {
-  const seen = new WeakSet();
-  return (key, value) => {
-    if (typeof value === 'object' && value !== null) {
-      if (seen.has(value)) {
-        return;
-      }
-      seen.add(value);
-    }
-    return value;
-  };
-}
-
-function stringifySafe(json) {
-  return JSON.stringify(json, getCircularReplacer());
-}
-
-export const theme = (theme) => themes[theme] || themes.strudelTheme;
-
-// css style injection helpers
-export function injectStyle(rule) {
-  const newStyle = document.createElement('style');
-  document.head.appendChild(newStyle);
-  const styleSheet = newStyle.sheet;
-  const ruleIndex = styleSheet.insertRule(rule, 0);
-  return () => styleSheet.deleteRule(ruleIndex);
-}
-
-let currentTheme,
-  resetThemeStyle,
-  themeStyle,
-  styleID = 'strudel-theme-vars';
-export function initTheme(theme) {
-  if (!document.getElementById(styleID)) {
-    themeStyle = document.createElement('style');
-    themeStyle.id = styleID;
-    document.head.append(themeStyle);
-  }
-  activateTheme(theme);
-}
-
-export function activateTheme(name) {
-  if (currentTheme === name) {
-    return;
-  }
-  currentTheme = name;
-  if (!settings[name]) {
-    console.warn('theme', name, 'has no settings.. defaulting to strudelTheme settings');
-  }
-  const themeSettings = settings[name] || settings.strudelTheme;
-  // set css variables
-  themeStyle.innerHTML = `:root {
-      ${Object.entries(themeSettings)
-        // important to override fallback
-        .map(([key, value]) => `--${key}: ${value} !important;`)
-        .join('\n')}
-    }`;
-  setTheme(themeSettings);
-  // tailwind dark mode
-  if (themeSettings.light) {
-    document.documentElement.classList.remove('dark');
-  } else {
-    document.documentElement.classList.add('dark');
-  }
-  resetThemeStyle?.();
-  resetThemeStyle = undefined;
-  if (themeSettings.customStyle) {
-    resetThemeStyle = injectStyle(themeSettings.customStyle);
-  }
+    // Composed tags (more specific, must come first)
+    { tag: tags.special(tags.string), class: 'cm-template-string' },
+    { tag: tags.special(tags.propertyName), class: 'cm-private-property' },
+    { tag: tags.special(tags.brace), class: 'cm-interpolation-brace' },
+    { tag: tags.function(tags.variableName), class: 'cm-function-call' },
+    { tag: tags.function(tags.propertyName), class: 'cm-method-call' },
+    { tag: tags.function(tags.punctuation), class: 'cm-arrow' },
+    { tag: tags.function(tags.definition(tags.variableName)), class: 'cm-function-declaration' },
+    { tag: tags.definition(tags.variableName), class: 'cm-variable-definition' },
+    { tag: tags.definition(tags.className), class: 'cm-class-definition' },
+    { tag: tags.definition(tags.propertyName), class: 'cm-property-definition' },
+    { tag: tags.definition(tags.special(tags.propertyName)), class: 'cm-private-property-definition' },
+    { tag: tags.definition(tags.typeName), class: 'cm-type-definition' },
+    
+    // Keywords
+    { tag: tags.controlKeyword, class: 'cm-control-keyword' },
+    { tag: tags.operatorKeyword, class: 'cm-operator-keyword' },
+    { tag: tags.definitionKeyword, class: 'cm-definition-keyword' },
+    { tag: tags.moduleKeyword, class: 'cm-module-keyword' },
+    { tag: tags.keyword, class: 'cm-keyword' },
+    
+    // Identifiers and names
+    { tag: tags.variableName, class: 'cm-variable' },
+    { tag: tags.propertyName, class: 'cm-property' },
+    { tag: tags.labelName, class: 'cm-label' },
+    { tag: tags.className, class: 'cm-class' },
+    { tag: tags.typeName, class: 'cm-type' },
+    
+    // Literals
+    { tag: tags.string, class: 'cm-string' },
+    { tag: tags.number, class: 'cm-number' },
+    { tag: tags.bool, class: 'cm-bool' },
+    { tag: tags.null, class: 'cm-null' },
+    { tag: tags.atom, class: 'cm-atom' },
+    { tag: tags.regexp, class: 'cm-regexp' },
+    { tag: tags.escape, class: 'cm-escape' },
+    { tag: tags.self, class: 'cm-self' },
+    
+    // Operators
+    { tag: tags.arithmeticOperator, class: 'cm-arithmetic-operator' },
+    { tag: tags.logicOperator, class: 'cm-logic-operator' },
+    { tag: tags.bitwiseOperator, class: 'cm-bitwise-operator' },
+    { tag: tags.compareOperator, class: 'cm-compare-operator' },
+    { tag: tags.updateOperator, class: 'cm-update-operator' },
+    { tag: tags.definitionOperator, class: 'cm-definition-operator' },
+    { tag: tags.derefOperator, class: 'cm-deref-operator' },
+    
+    // Punctuation
+    { tag: tags.paren, class: 'cm-paren' },
+    { tag: tags.squareBracket, class: 'cm-square-bracket' },
+    { tag: tags.brace, class: 'cm-brace' },
+    { tag: tags.punctuation, class: 'cm-punctuation' },
+    { tag: tags.separator, class: 'cm-separator' },
+    
+    // Comments and meta
+    { tag: tags.lineComment, class: 'cm-line-comment' },
+    { tag: tags.blockComment, class: 'cm-block-comment' },
+    { tag: tags.meta, class: 'cm-meta' },
+    
+    // Modifiers and special
+    { tag: tags.modifier, class: 'cm-modifier' },
+    { tag: tags.invalid, class: 'cm-invalid' },
+  ];
+  
+  const highlightStyle = HighlightStyle.define(highlightStyles);
+  
+  return [syntaxHighlighting(highlightStyle)];
 }

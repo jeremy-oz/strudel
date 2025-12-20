@@ -1,7 +1,7 @@
 import { closeBrackets } from '@codemirror/autocomplete';
 import { indentWithTab, toggleLineComment } from '@codemirror/commands';
 import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
-import { bracketMatching, defaultHighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { bracketMatching } from '@codemirror/language';
 import { Compartment, EditorState, Prec } from '@codemirror/state';
 import {
   drawSelection,
@@ -21,7 +21,7 @@ import { flash, isFlashEnabled } from './flash.mjs';
 import { highlightMiniLocations, isPatternHighlightingEnabled, updateMiniLocations } from './highlight.mjs';
 import { keybindings } from './keybindings.mjs';
 import { sliderPlugin, updateSliderWidgets } from './slider.mjs';
-import { activateTheme, initTheme, theme } from './themes.mjs';
+import { createCodeMirrorTheme } from './themes.mjs';
 import { isTooltipEnabled } from './tooltip.mjs';
 import { updateWidgets, widgetPlugin } from './widget.mjs';
 
@@ -32,7 +32,6 @@ const extensions = {
   isBracketMatchingEnabled: (on) => (on ? bracketMatching({ brackets: '()[]{}<>' }) : []),
   isBracketClosingEnabled: (on) => (on ? closeBrackets() : []),
   isLineNumbersDisplayed: (on) => (on ? lineNumbers() : []),
-  theme,
   isAutoCompletionEnabled,
   isTooltipEnabled,
   isPatternHighlightingEnabled,
@@ -49,6 +48,7 @@ const extensions = {
       : [],
 };
 const compartments = Object.fromEntries(Object.keys(extensions).map((key) => [key, new Compartment()]));
+const themeCompartment = new Compartment();
 
 export const defaultSettings = {
   keybindings: 'codemirror',
@@ -63,7 +63,6 @@ export const defaultSettings = {
   isLineWrappingEnabled: false,
   isTabIndentationEnabled: false,
   isMultiCursorEnabled: false,
-  theme: 'strudelTheme',
   fontFamily: 'monospace',
   fontSize: 18,
 };
@@ -80,7 +79,9 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
     compartments[key].of(extensions[key](parseBooleans(settings[key]))),
   );
 
-  initTheme(settings.theme);
+  // Create CodeMirror theme extension from CSS
+  const themeExtensions = createCodeMirrorTheme();
+  
   let state = EditorState.create({
     doc: initialCode,
     extensions: [
@@ -97,7 +98,7 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
       widgetPlugin,
       // indentOnInput(), // works without. already brought with javascript
       // extension? bracketMatching(), // does not do anything
-      syntaxHighlighting(defaultHighlightStyle),
+      themeCompartment.of(themeExtensions),
       EditorView.updateListener.of((v) => onChange(v)),
       drawSelection({ cursorBlinkRate: 0 }),
       Prec.highest(
@@ -343,9 +344,6 @@ export class StrudelMirror {
     this.editor.dispatch({
       effects: compartments[key].reconfigure(newValue),
     });
-    if (key === 'theme') {
-      activateTheme(value);
-    }
   }
   setLineWrappingEnabled(enabled) {
     this.reconfigureExtension('isLineWrappingEnabled', enabled);
@@ -358,9 +356,6 @@ export class StrudelMirror {
   }
   setBracketClosingEnabled(enabled) {
     this.reconfigureExtension('isBracketClosingEnabled', enabled);
-  }
-  setTheme(theme) {
-    this.reconfigureExtension('theme', theme);
   }
   setAutocompletionEnabled(enabled) {
     this.reconfigureExtension('isAutoCompletionEnabled', enabled);
