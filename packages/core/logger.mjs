@@ -3,12 +3,39 @@ export const logKey = 'strudel.log';
 let debounce = 1000,
   lastMessage,
   lastTime;
+const errorListeners = new Set();
+
+export function addErrorListener(fn) {
+  errorListeners.add(fn);
+  return () => errorListeners.delete(fn);
+}
+
+export function removeErrorListener(fn) {
+  errorListeners.delete(fn);
+}
+
+export function setErrorListener(fn) {
+  errorListeners.clear();
+  if (fn) {
+    errorListeners.add(fn);
+  }
+}
 
 export function errorLogger(e, origin = 'cyclist') {
   if (process.env.NODE_ENV === 'development') {
     console.error(e);
   }
-  logger(`[${origin}] error: ${e.message}`);
+  const message = e?.message || String(e);
+  logger(`[${origin}] error: ${message}`, 'error', { error: e, origin });
+  if (errorListeners.size) {
+    for (const listener of errorListeners) {
+      try {
+        listener(e, { origin });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  }
 }
 
 export function logger(message, type, data = {}) {
