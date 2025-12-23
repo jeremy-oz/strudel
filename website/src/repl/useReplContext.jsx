@@ -175,6 +175,16 @@ export function useReplContext() {
     editorRef.current?.updateSettings(editorSettings);
   }, [_settings]);
 
+  useEffect(() => {
+    const prebake = async () =>
+      Promise.all([modulesLoading, presets]).then(() => {
+        if (prebakeScript?.length) {
+          return evaluate(prebakeScript ?? '');
+        }
+      });
+    editorRef.current?.updatePrebake(prebake);
+  }, [prebakeScript]);
+
   //
   // UI Actions
   //
