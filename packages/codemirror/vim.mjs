@@ -1,9 +1,9 @@
 import { Vim } from '@replit/codemirror-vim';
 import { logger } from '@strudel/core';
 
-if (typeof window !== "undefined") {
+if (typeof window !== 'undefined') {
   // Create a simple linewise register for Vim-like yanks and deletes.
-  window.__strudelVimRegister = "";
+  window.__strudelVimRegister = '';
 
   // Map Vim :w to trigger the same action as evaluation. We dispatch a custom
   // event 'repl-evaluate' that the editor listens for, and also simulate
@@ -106,10 +106,10 @@ if (typeof window !== "undefined") {
       });
 
       // :y standard vim yank command
-      Vim.defineEx("yankRange", "y", (cm, params) => {
-        const editor = window.__activeStrudelMirror?.editor;  
+      Vim.defineEx('yankRange', 'y', (cm, params) => {
+        const editor = window.__activeStrudelMirror?.editor;
         if (!editor) {
-          console.error("No active StrudelMirror editor found");
+          console.error('No active StrudelMirror editor found');
           return;
         }
         // Get EditorState instance within StrudelMirror
@@ -117,12 +117,8 @@ if (typeof window !== "undefined") {
         // If no line numbers specified (in params), use cursor lineAt fallback
         const cursorLine = state.doc.lineAt(state.selection.main.head).number;
         // Get line numbers (params.line, params.lineEnd)
-        const lineStart = params.line !== undefined
-          ? params.line + 1
-          : cursorLine;
-        const lineEnd = params.lineEnd !== undefined
-          ? params.lineEnd + 1
-          : lineStart;
+        const lineStart = params.line !== undefined ? params.line + 1 : cursorLine;
+        const lineEnd = params.lineEnd !== undefined ? params.lineEnd + 1 : lineStart;
         const from = state.doc.line(lineStart).from;
         const to = state.doc.line(lineEnd).to;
         const text = state.doc.sliceString(from, to);
@@ -132,53 +128,49 @@ if (typeof window !== "undefined") {
         navigator.clipboard.writeText(text).catch(() => {});
         try {
           const count = lineEnd - lineStart + 1;
-          logger(`[vim] :y — ${count} line${count > 1 ? "s" : ""} yanked`);
+          logger(`[vim] :y — ${count} line${count > 1 ? 's' : ''} yanked`);
         } catch {}
       });
-      
+
       // :d standard vim delete command
-      Vim.defineEx("deleteRange", "d", (cm, params) => {
-        const editor = window.__activeStrudelMirror?.editor;  
+      Vim.defineEx('deleteRange', 'd', (cm, params) => {
+        const editor = window.__activeStrudelMirror?.editor;
         if (!editor) {
-          console.error("No active StrudelMirror editor found");
+          console.error('No active StrudelMirror editor found');
           return;
         }
         const state = editor.state;
         const doc = state.doc;
         const cursorLine = doc.lineAt(state.selection.main.head).number;
-        const lineStart = params.line !== undefined
-          ? params.line + 1
-          : cursorLine;
-        const lineEnd = params.lineEnd !== undefined
-          ? params.lineEnd + 1
-          : lineStart;
+        const lineStart = params.line !== undefined ? params.line + 1 : cursorLine;
+        const lineEnd = params.lineEnd !== undefined ? params.lineEnd + 1 : lineStart;
         const from = doc.line(lineStart).from;
         const to = doc.line(lineEnd).to;
         const text = state.doc.sliceString(from, to);
         window.__strudelVimRegister = text;
         // Copy to clipboard
-        navigator.clipboard.writeText(text).catch(() => {}); 
+        navigator.clipboard.writeText(text).catch(() => {});
         // Perform the deletion
         editor.dispatch({
-          changes: { from, to, insert: "" },
-          selection: { anchor: from }  // move cursor to start of deleted block
+          changes: { from, to, insert: '' },
+          selection: { anchor: from }, // move cursor to start of deleted block
         });
         try {
           const count = lineEnd - lineStart + 1;
-          logger(`[vim] :d — ${count} line${count > 1 ? "s" : ""} deleted`);
+          logger(`[vim] :d — ${count} line${count > 1 ? 's' : ''} deleted`);
         } catch {}
       });
 
       // p normal mode paste
-      Vim.defineAction("strudelPaste", cm => {
+      Vim.defineAction('strudelPaste', (cm) => {
         const editor = window.__activeStrudelMirror?.editor;
         if (!editor) {
-          console.error("No active StrudelMirror editor found");
+          console.error('No active StrudelMirror editor found');
           return;
         }
         const state = editor.state;
         const doc = state.doc;
-        const reg = window.__strudelVimRegister ?? "";
+        const reg = window.__strudelVimRegister ?? '';
         if (!reg || reg.length === 0) return;
         // Current cursor line
         const cursorPos = state.selection.main.head;
@@ -186,20 +178,20 @@ if (typeof window !== "undefined") {
         // Insert AFTER the line (linewise paste)
         const insertPos = line.to;
         editor.dispatch({
-        changes: {
-          from: insertPos,
-          to: insertPos,
-          insert: (reg.endsWith("\n") ? "" : "\n") + reg  // Avoid double trailing newline
-        },
-        selection: { anchor: insertPos + 1 }  // Place cursor on the pasted block
+          changes: {
+            from: insertPos,
+            to: insertPos,
+            insert: (reg.endsWith('\n') ? '' : '\n') + reg, // Avoid double trailing newline
+          },
+          selection: { anchor: insertPos + 1 }, // Place cursor on the pasted block
         });
         try {
-          logger("[vim] p — pasted");
+          logger('[vim] p — pasted');
         } catch {}
       });
 
       // Bind 'p' in normal mode
-      Vim.mapCommand("p", "action", "strudelPaste", {}, { context: "normal" });
+      Vim.mapCommand('p', 'action', 'strudelPaste', {}, { context: 'normal' });
     }
   } catch (e) {
     console.error('Vim ex command setup failed (defineEx missing or Vim unavailable)', e);

@@ -10,6 +10,7 @@ When the REPL editor (CodeMirror) is configured to use Vim keybindings, the foll
 ## Ex Commands
 
 ### `:w` — Evaluate the current code
+
 - Triggers the same evaluation as **Ctrl+Enter / Alt+Enter**
 - Console output may include:
   - `[vim] :w — evaluating code`
@@ -17,10 +18,12 @@ When the REPL editor (CodeMirror) is configured to use Vim keybindings, the foll
   - `[eval] code updated`
 
 ### `:q` — Stop/pause playback
+
 - Triggers the same stop action as **Alt+.**
 - Useful for stopping the scheduler without leaving Vim mode
 
 ### `:y` — Yank (copy) lines
+
 - Works like Vim's linewise `:y`
 - Usage:
   - `:y` — yanks the current line
@@ -33,6 +36,7 @@ When the REPL editor (CodeMirror) is configured to use Vim keybindings, the foll
   - `[vim] :y — 3 lines yanked`
 
 ### `:d` — Delete lines
+
 - Linewise delete with yank (like Vim)
 - Usage:
   - `:d` — deletes the current line
@@ -47,7 +51,8 @@ When the REPL editor (CodeMirror) is configured to use Vim keybindings, the foll
 ## Normal Mode Commands
 
 ### `p` — Paste after the current line
-- Pastes the contents of the internal Vim register *below* the current line
+
+- Pastes the contents of the internal Vim register _below_ the current line
 - Behaves like Vim's linewise `p`
 - Console output example:
   - `[vim] p — pasted`
@@ -57,6 +62,7 @@ When the REPL editor (CodeMirror) is configured to use Vim keybindings, the foll
 ## Commenting
 
 ### `gc` — Toggle line comments
+
 - Works in **normal** and **visual** mode
 - Toggles all selected lines
 
