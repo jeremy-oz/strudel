@@ -9,6 +9,7 @@ import { Pattern, isPattern, logger, ref } from '@strudel/core';
 import { noteToMidi, getControlName } from '@strudel/core';
 import { Note } from 'webmidi';
 import { scheduleAtTime } from '../superdough/helpers.mjs';
+import { mini } from '../mini/mini.mjs';
 
 // if you use WebMidi from outside of this package, make sure to import that instance:
 export const { WebMidi } = _WebMidi;
@@ -480,15 +481,26 @@ Pattern.prototype.midi = function (midiport, options = {}) {
 let listeners = {};
 const refs = {};
 const refsByChan = {};
+const refNotesByChan = {};
+const refNotesOnByChan = {};
+const refNotesOnLatchedByChan = {};
+const NOTE_ON = 0x90;
+const NOTE_OFF = 0x80;
+const CONTROL_CHANGE = 0xb0;
 
 /**
  * MIDI input: Opens a MIDI input port to receive MIDI control change messages.
  *
  * The output is a function that accepts a midi cc value to query as well as (optionally) a midi channel
  * @param {string | number} input MIDI device name or index defaulting to 0
- * @returns {function(number, number=): Pattern} A function from (cc, channel?) to a pattern.
- *   When queried, the pattern will produces the most recently received midi value (normalized to 0 to 1)
- *   that came through that cc number (and channel, if provided)
+ * @returns {function(number, number=, string=, boolean=): Pattern} A function from (cc, channel?, kind?, latch?) to a pattern.
+ *   When queried, the pattern will produces one of the following:
+ *   - by default, the most recently received midi value (normalized to 0 to 1) gotthe cc number (and channel)
+ *   - when kind is "note_velocity", the most recently received velocity for the given note number (and channel)
+ *   - when kind is "notes", number is ignored and the pattern is the stack of notes currently "on" for the given channel
+ *       - when kind is "notes" and latch is true, the pattern latches the notes until a new note(s) is on
+ *   - when kind is "clear", number is ignored and the latched notes will be cleared from the channel
+ *
  * @example
  * const cc = await midin('IAC Driver Bus 1')
  * note("c a f e").lpf(cc(0).range(0, 1000)).lpq(cc(1).range(0, 10)).sound("sawtooth")
@@ -497,6 +509,16 @@ const refsByChan = {};
  * const cc = (ccNum) => allCC(ccNum, 2) // just channel 2
  * note("c a f e").s("saw")
  *   .when(cc(0).gt(0), x => x.postgain(0))
+ * @example
+ * const cc = await midin('IAC Driver Bus 1')
+ * note("c4").gain(cc(64, 1, 'note_velocity')) // velocity of note c4 on channel 1
+ * @example
+ * const cc = await midin('IAC Driver Bus 1')
+ * // number of currently pressed notes on channel 1
+ * note(cc(-1, 0, 'notes', true)).s(sine)
+ * @example
+ * const cc = await midin('IAC Driver Bus 1')
+ * "~".when(cc(64, 0).gt(0), () => cc(-1, 0, 'clear'))
  */
 export async function midin(input) {
   if (isPattern(input)) {
@@ -523,23 +545,104 @@ export async function midin(input) {
   }
   refs[input] ??= {};
   refsByChan[input] ??= {};
-  const cc = (cc, chan) => {
-    if (chan !== undefined) {
-      return ref(() => refsByChan[input][cc]?.[chan] || 0);
+  refNotesByChan[input] ??= {};
+  refNotesOnByChan[input] ??= {};
+  refNotesOnLatchedByChan[input] ??= {};
+
+  const cc = (num, chan, kind, latch) => {
+    if (kind === 'note_velocity') {
+      if (chan === undefined) {
+        console.log('Must specify a channel for kind=note_velocity');
+        return ref(() => 0);
+      }
+      refNotesByChan[input][num] ??= {};
+      return ref(() => refNotesByChan[input][num]?.[chan] || 0);
+    } else if (kind === 'notes') {
+      if (chan === undefined) {
+        console.log('Must specify a channel for kind=notes');
+        return ref(() => mini('~'));
+      }
+      refNotesOnByChan[input][chan] ??= new Set();
+      refNotesOnLatchedByChan[input][chan] ??= { on: new Set(), off: new Set() };
+      if (latch === true) {
+        return ref(() =>
+          mini(
+            (refNotesOnLatchedByChan[input][chan].on.size > 0
+              ? Array.from(refNotesOnLatchedByChan[input][chan].on)
+              : ['~']
+            ).join(','),
+          ),
+        );
+      } else {
+        return ref(() =>
+          mini((refNotesOnByChan[input][chan].size > 0 ? Array.from(refNotesOnByChan[input][chan]) : ['~']).join(',')),
+        );
+      }
+    } else if (kind === 'clear') {
+      if (chan === undefined) {
+        console.log('Must specify a channel for kind=clear');
+        return ref(() => mini('~'));
+      }
+      return ref(() => {
+        // this is just set up to be evaluated at regular intervals to clear the latched notes
+        console.log('clearing latched notes on chan %s', chan);
+        if (refNotesOnLatchedByChan[input][chan]) {
+          refNotesOnLatchedByChan[input][chan].on = new Set();
+          refNotesOnLatchedByChan[input][chan].off = new Set();
+        }
+        return ref(() => mini('~'));
+      });
+    } else {
+      if (chan !== undefined) {
+        return ref(() => refsByChan[input][num]?.[chan] || 0);
+      }
+      return ref(() => refs[input][num] || 0);
     }
-    return ref(() => refs[input][cc] || 0);
   };
 
   listeners[input] && device.removeListener('midimessage', listeners[input]);
   listeners[input] = (e) => {
-    const ccNum = e.dataBytes[0];
-    const v = e.dataBytes[1];
-    const chan = e.message.channel;
+    const kind = e.data[0] & 0xf0;
+    console.log('MIDI IN %s (%d %d %d)', e.data.join(', '), kind, e.data[1], e.data[2]);
+    if (kind !== NOTE_ON && kind !== NOTE_OFF && kind !== CONTROL_CHANGE) {
+      return; // only handle note on/off and cc messages
+    }
+    const chan = e.data[0] & 0x0f;
+    const num = e.data[1] & 0x7f;
+    const v = e.data[2] & 0x7f;
     const scaled = v / 127;
-    refsByChan[input][ccNum] ??= {};
-    refsByChan[input][ccNum][chan] = scaled;
-    refs[input][ccNum] = scaled;
+
+    if (kind === CONTROL_CHANGE) {
+      refsByChan[input][num] ??= {};
+      refsByChan[input][num][chan] = scaled;
+      refs[input][num] = scaled;
+    } else if (kind === NOTE_ON) {
+      // for kind note_velocity
+      refNotesByChan[input][num] ??= {};
+      refNotesByChan[input][num][chan] = scaled;
+      // for kind notes
+      refNotesOnByChan[input][chan] ??= new Set();
+      refNotesOnByChan[input][chan].add(num);
+      // for kin notes and latch=true
+      refNotesOnLatchedByChan[input][chan] ??= { on: new Set(), off: new Set() };
+      refNotesOnLatchedByChan[input][chan].on = refNotesOnLatchedByChan[input][chan].on.difference(
+        refNotesOnLatchedByChan[input][chan].off,
+      );
+      refNotesOnLatchedByChan[input][chan].off = new Set();
+      refNotesOnLatchedByChan[input][chan].on.add(num);
+    } else if (kind === NOTE_OFF) {
+      // for kind note_velocity
+      refNotesByChan[input][num] ??= {};
+      refNotesByChan[input][num][chan] = 0;
+      // for kind notes
+      refNotesOnByChan[input][chan] ??= new Set();
+      refNotesOnByChan[input][chan].delete(num);
+      // for kind note latch = true
+      refNotesOnLatchedByChan[input][chan] ??= { on: new Set(), off: new Set() };
+      refNotesOnLatchedByChan[input][chan].off.add(num);
+    }
   };
+
   device.addListener('midimessage', listeners[input]);
   return cc;
 }
