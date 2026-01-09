@@ -44,12 +44,13 @@ export async function renderPatternAudio(
   end,
   sampleRate,
   maxPolyphony,
+  channelCount,
   multiChannelOrbits,
   downloadName = undefined,
 ) {
   let audioContext = getAudioContext();
   await audioContext.close();
-  audioContext = new OfflineAudioContext(2, ((end - begin) / cps) * sampleRate, sampleRate);
+  audioContext = new OfflineAudioContext(channelCount, ((end - begin) / cps) * sampleRate, sampleRate);
   setAudioContext(audioContext);
   setSuperdoughAudioController(new SuperdoughAudioController(audioContext));
   await initAudio({
@@ -123,12 +124,7 @@ function audioBufferToWav(buffer, opt) {
   var format = opt.float32 ? 3 : 1;
   var bitDepth = format === 3 ? 32 : 16;
 
-  var result;
-  if (numChannels === 2) {
-    result = interleave(buffer.getChannelData(0), buffer.getChannelData(1));
-  } else {
-    result = buffer.getChannelData(0);
-  }
+  var result = interleave(...[...Array(numChannels)].map((_, index) => buffer.getChannelData(index)));
 
   return encodeWAV(result, format, sampleRate, numChannels, bitDepth);
 }
@@ -176,16 +172,17 @@ function encodeWAV(samples, format, sampleRate, numChannels, bitDepth) {
   return buffer;
 }
 
-function interleave(inputL, inputR) {
-  var length = inputL.length + inputR.length;
+function interleave(...inputs) {
+  var length = inputs.map((input) => input.length).reduce((acc, a) => acc + a, 0);
   var result = new Float32Array(length);
 
   var index = 0;
   var inputIndex = 0;
 
   while (index < length) {
-    result[index++] = inputL[inputIndex];
-    result[index++] = inputR[inputIndex];
+    for (let channel = 0; channel < inputs.length; channel++) {
+      result[index++] = inputs[channel][inputIndex];
+    }
     inputIndex++;
   }
   return result;

@@ -33,6 +33,7 @@ export default function ExportTab(Props) {
   const [sampleRate, setSampleRate] = useState(48000);
   const [multiChannelOrbits, setMultiChannelOrbits] = useState(true);
   const [maxPolyphony, setMaxPolyphony] = useState(1024);
+  const [channelCount, setChannelCount] = useState(2);
   const [exporting, setExporting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [length, setLength] = useState(1);
@@ -148,6 +149,26 @@ export default function ExportTab(Props) {
           </FormItem>
         </div>
         <div>
+          <FormItem label="Channel Count" disabled={exporting}>
+            <Textbox
+              min={1}
+              max={Infinity}
+              onBlur={(e) => {
+                let v = parseInt(e.target.value);
+                v = isNaN(v) ? Math.max(1, parseInt(v)) : v;
+                setChannelCount(v);
+              }}
+              onChange={(v) => {
+                v = Math.max(1, parseInt(v));
+                setChannelCount(v);
+              }}
+              type="number"
+              placeholder=""
+              disabled={exporting}
+              className={cx(exporting && 'opacity-50 border-opacity-50')}
+              value={channelCount ?? ''}
+            />
+          </FormItem>
           <Checkbox
             label="Multi Channel Orbits"
             onChange={(cbEvent) => {
@@ -166,7 +187,15 @@ export default function ExportTab(Props) {
             setTimeout(refreshProgress, 2000);
             const modal = document.getElementById('exportProgressModal');
             modal.showModal();
-            await handleExport(startCycle, endCycle, sampleRate, maxPolyphony, multiChannelOrbits, downloadName)
+            await handleExport(
+              startCycle,
+              endCycle,
+              sampleRate,
+              maxPolyphony,
+              channelCount,
+              multiChannelOrbits,
+              downloadName,
+            )
               .then(() => {
                 const modal = document.getElementById('exportProgressModal');
                 modal.close();
