@@ -45,7 +45,6 @@ export async function renderPatternAudio(
   sampleRate,
   maxPolyphony,
   channelCount,
-  multiChannelOrbits,
   downloadName = undefined,
 ) {
   let audioContext = getAudioContext();
@@ -55,7 +54,7 @@ export async function renderPatternAudio(
   setSuperdoughAudioController(new SuperdoughAudioController(audioContext));
   await initAudio({
     maxPolyphony,
-    multiChannelOrbits,
+    multiChannelOrbits: channelCount > 2,
   });
   logger('[webaudio] preloading');
 
