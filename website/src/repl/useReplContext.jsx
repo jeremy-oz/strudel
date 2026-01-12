@@ -214,8 +214,11 @@ export function useReplContext() {
         console.warn('WebSocket not available');
       }
     };
-    
-    initWebSocket();
+
+    // Only initialize WebSocket in development mode
+    if (import.meta.env.DEV) {
+      initWebSocket();
+    }
 
     // init settings
     initCode().then(async (decoded) => {
