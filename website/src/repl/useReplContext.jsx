@@ -158,7 +158,6 @@ export function useReplContext() {
 
       try {
         const ws = new WebSocket(`ws://${websocketHost}:${websocketPort}`);
-        let bootstrap = null;
 
         const messageHandlers = {
           [MESSAGES.TOGGLE]: () => {
@@ -184,13 +183,17 @@ export function useReplContext() {
         const prefixHandlers = {
           [MESSAGES.CONTENT]: (data) => {
             const code = data.substring(MESSAGES.CONTENT.length);
-            console.log('📝 Received code, length:', code.length, 'bootstrap:', !!bootstrap);
-            if (bootstrap) {
-              editor.setCode(bootstrap + '\n\n' + code);
-            } else {
+            console.log('📝 Received code, length:', code.length);
+            console.log('📝 Document length before:', editor.editor?.state.doc.length);
+
+            try {
               editor.setCode(code);
+              console.log('✅ setCode called without error');
+            } catch (err) {
+              console.error('❌ setCode failed:', err);
             }
-            console.log('✅ Code updated in editor');
+
+            console.log('📝 Document length after:', editor.editor?.state.doc.length);
           },
           [MESSAGES.CURSOR]: (data) => {
             const cursorData = data.substring(MESSAGES.CURSOR.length);
@@ -202,7 +205,6 @@ export function useReplContext() {
         ws.addEventListener('open', (event) => {
           console.log('Connected to Strudel WebSocket');
           window.strudelWebSocket = ws;
-          bootstrap = editor.code;
         });
 
         ws.addEventListener('close', (event) => {
