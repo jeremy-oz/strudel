@@ -125,11 +125,15 @@ if (typeof window !== 'undefined') {
         // Copy to internal register
         window.__strudelVimRegister = text;
         // Copy to clipboard
-        navigator.clipboard.writeText(text).catch(() => {});
+        navigator.clipboard.writeText(text).catch((e) => {
+          console.error('Error: write to clipboard failed', e);
+        });
         try {
           const count = lineEnd - lineStart + 1;
           logger(`[vim] :y — ${count} line${count > 1 ? 's' : ''} yanked`);
-        } catch {}
+        } catch (e) {
+          console.error('Error logging Vim :y evaluation', e);
+        }
       });
 
       // :d standard vim delete command
@@ -149,7 +153,9 @@ if (typeof window !== 'undefined') {
         const text = state.doc.sliceString(from, to);
         window.__strudelVimRegister = text;
         // Copy to clipboard
-        navigator.clipboard.writeText(text).catch(() => {});
+        navigator.clipboard.writeText(text).catch((e) => {
+          console.error('Error: write to clipboard failed', e);
+        });
         // Perform the deletion
         editor.dispatch({
           changes: { from, to, insert: '' },
@@ -158,7 +164,9 @@ if (typeof window !== 'undefined') {
         try {
           const count = lineEnd - lineStart + 1;
           logger(`[vim] :d — ${count} line${count > 1 ? 's' : ''} deleted`);
-        } catch {}
+        } catch (e) {
+          console.error('Error logging Vim :d evaluation', e);
+        }
       });
 
       // p normal mode paste
@@ -187,7 +195,9 @@ if (typeof window !== 'undefined') {
         });
         try {
           logger('[vim] p — pasted');
-        } catch {}
+        } catch (e) {
+          console.error('Error logging Vim p evaluation', e);
+        }
       });
 
       // Bind 'p' in normal mode
