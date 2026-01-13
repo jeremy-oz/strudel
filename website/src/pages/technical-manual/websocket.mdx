@@ -1,0 +1,69 @@
+---
+title: WebSocket Integration
+layout: ../../layouts/MainLayout.astro
+---
+
+# WebSocket Integration
+
+Strudel supports WebSocket communication for sending code from external editors to the browser REPL.
+
+## Architecture
+
+The Vite dev server acts as a relay hub:
+
+```
+Editor Client → Vite WebSocket Server (port 1232) → Browser Client(s)
+```
+
+Multiple editors and browser tabs can connect simultaneously. Messages are broadcast to all connected browsers.
+
+## Protocol
+
+Messages are text-based with prefixed commands:
+
+| Command                  | Description                                |
+|--------------------------|--------------------------------------------|
+| `STRUDEL_CONTENT:<code>` | Set editor content (appended to bootstrap) |
+| `STRUDEL_TOGGLE`         | Toggle playback on/off                     |
+| `STRUDEL_UPDATE`         | Evaluate current code                      |
+| `STRUDEL_STOP`           | Stop playback                              |
+| `STRUDEL_REFRESH`        | Re-evaluate if playing                     |
+
+Example:
+```bash
+echo 'STRUDEL_CONTENT:sound("bd").fast(2)' | websocat ws://localhost:1232
+echo 'STRUDEL_TOGGLE' | websocat ws://localhost:1232
+```
+
+## Setup
+
+### Browser (Dev Mode Only)
+
+1. Start dev server: `cd website && pnpm dev`
+2. Open Settings → WebSocket (Dev Mode)
+3. Enable WebSocket and verify host/port (default: `localhost:1232`)
+4. Reload page
+
+### Server Configuration
+
+Edit `website/astro.config.mjs` to change port:
+
+```javascript
+vite: {
+  plugins: [websocketPlugin({ port: 1232, host: 'localhost' })],
+}
+```
+
+### Editor Client
+
+Connect to `ws://localhost:1232` and send protocol messages. See examples above or check `docs/ws-nvim/` for reference implementations.
+
+## Bootstrap Pattern
+
+On connection, the browser saves current editor content as "bootstrap". Subsequent `STRUDEL_CONTENT` messages are appended to it, allowing you to maintain setup code while sending pattern snippets.
+
+## Implementation
+
+- **Server**: `website/vite-plugin-websocket.mjs` - Vite plugin with protocol validation
+- **Client**: `website/src/repl/useReplContext.jsx` - Browser WebSocket handler
+- **Settings**: `website/src/settings.mjs` - Persisted configuration
