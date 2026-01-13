@@ -54,6 +54,9 @@ export const defaultSettings = {
   maxPolyphony: 128,
   multiChannelOrbits: false,
   includePrebakeScriptInShare: true,
+  websocketEnabled: false,
+  websocketHost: 'localhost',
+  websocketPort: 1232,
 };
 
 let search = null;
@@ -103,6 +106,9 @@ export const $settings = computed(settingsMap, (state) => {
       : state.patternAutoStart === undefined
         ? true
         : parseBoolean(state.patternAutoStart),
+    websocketEnabled: parseBoolean(state.websocketEnabled),
+    websocketHost: state.websocketHost,
+    websocketPort: Number(state.websocketPort),
   };
 });
 

@@ -123,6 +123,53 @@ const fontFamilyOptions = {
   galactico: 'galactico',
 };
 
+function WebSocketSettings({ websocketEnabled, websocketHost, websocketPort }) {
+  return (
+    <FormItem label="WebSocket (Dev Mode)">
+      <Checkbox
+        label="Enable WebSocket Server"
+        onChange={(cbEvent) => {
+          const val = cbEvent.target.checked;
+          confirmAndReloadPage(() => {
+            settingsMap.setKey('websocketEnabled', val);
+          });
+        }}
+        value={websocketEnabled}
+      />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
+        <div>
+          <label className="text-sm">Host:</label>
+          <Textbox
+            type="text"
+            value={websocketHost}
+            onChange={(v) => settingsMap.setKey('websocketHost', v)}
+            onBlur={() => {
+              if (websocketEnabled) {
+                confirmAndReloadPage(() => {});
+              }
+            }}
+            placeholder="localhost"
+          />
+        </div>
+        <div>
+          <label className="text-sm">Port:</label>
+          <Textbox
+            type="number"
+            value={websocketPort}
+            onChange={(v) => settingsMap.setKey('websocketPort', parseInt(v) || 1232)}
+            onBlur={() => {
+              if (websocketEnabled) {
+                confirmAndReloadPage(() => {});
+              }
+            }}
+            placeholder="1232"
+          />
+        </div>
+      </div>
+    </FormItem>
+  );
+}
+
 export function SettingsTab({ started }) {
   const {
     theme,
@@ -151,6 +198,9 @@ export function SettingsTab({ started }) {
     patternAutoStart,
     includePrebakeScriptInShare,
     isBlockBasedEvalEnabled,
+    websocketEnabled,
+    websocketHost,
+    websocketPort,
   } = useSettings();
   const shouldAlwaysSync = isUdels();
   const canChangeAudioDevice = AudioContext.prototype.setSinkId != null;
@@ -212,6 +262,13 @@ export function SettingsTab({ started }) {
           value={multiChannelOrbits}
         />
       </FormItem>
+      {import.meta.env.DEV && (
+        <WebSocketSettings
+          websocketEnabled={websocketEnabled}
+          websocketHost={websocketHost}
+          websocketPort={websocketPort}
+        />
+      )}
       <FormItem label="Theme">
         <SelectInput options={themeOptions} value={theme} onChange={(theme) => settingsMap.setKey('theme', theme)} />
       </FormItem>
