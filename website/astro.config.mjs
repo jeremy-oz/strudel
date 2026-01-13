@@ -139,7 +139,7 @@ export default defineConfig({
   site,
   base,
   vite: {
-    plugins: [bundleAudioWorkletPlugin(), websocketPlugin()],
+    plugins: [bundleAudioWorkletPlugin(), websocketPlugin({ port: 1232, host: 'localhost' })],
     ssr: {
       // Example: Force a broken package to skip SSR processing, if needed
       // external: ['fraction.js'], // https://github.com/infusion/Fraction.js/issues/51

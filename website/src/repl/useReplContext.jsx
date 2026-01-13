@@ -66,7 +66,7 @@ async function getModule(name) {
 const initialCode = `// LOADING`;
 
 export function useReplContext() {
-  const { isSyncEnabled, audioEngineTarget, prebakeScript, includePrebakeScriptInShare } = useSettings();
+  const { isSyncEnabled, audioEngineTarget, prebakeScript, includePrebakeScriptInShare, websocketEnabled, websocketHost, websocketPort } = useSettings();
   const shouldUseWebaudio = audioEngineTarget !== audioEngineTargets.osc;
   const defaultOutput = shouldUseWebaudio ? webaudioOutput : superdirtOutput;
   const getTime = shouldUseWebaudio ? getAudioContextCurrentTime : getPerformanceTimeSeconds;
@@ -144,79 +144,123 @@ export function useReplContext() {
 
     const initWebSocket = () => {
       if (window.strudelWebSocket) {
-        return; 
+        return;
       }
-      
+
+      const MESSAGES = {
+        CONTENT: 'STRUDEL_CONTENT:',
+        TOGGLE: 'STRUDEL_TOGGLE',
+        UPDATE: 'STRUDEL_UPDATE',
+        STOP: 'STRUDEL_STOP',
+        REFRESH: 'STRUDEL_REFRESH',
+        CURSOR: 'STRUDEL_CURSOR:',
+      };
+
       try {
-        const ws = new WebSocket('ws://localhost:8080');
-        
+        const ws = new WebSocket(`ws://${websocketHost}:${websocketPort}`);
+        let bootstrap = null;
+
+        const messageHandlers = {
+          [MESSAGES.TOGGLE]: () => {
+            console.log('🔄 Toggle playback');
+            editor.toggle();
+          },
+          [MESSAGES.UPDATE]: () => {
+            console.log('▶️  Update and play');
+            editor.evaluate();
+          },
+          [MESSAGES.STOP]: () => {
+            console.log('⏹️  Stop');
+            editor.stop();
+          },
+          [MESSAGES.REFRESH]: () => {
+            console.log('🔄 Refresh (update if playing)');
+            if (editor.isPlaying?.()) {
+              editor.evaluate();
+            }
+          },
+        };
+
+        const prefixHandlers = {
+          [MESSAGES.CONTENT]: (data) => {
+            const code = data.substring(MESSAGES.CONTENT.length);
+            console.log('📝 Received code, length:', code.length, 'bootstrap:', !!bootstrap);
+            if (bootstrap) {
+              editor.setCode(bootstrap + '\n\n' + code);
+            } else {
+              editor.setCode(code);
+            }
+            console.log('✅ Code updated in editor');
+          },
+          [MESSAGES.CURSOR]: (data) => {
+            const cursorData = data.substring(MESSAGES.CURSOR.length);
+            console.log('👆 Cursor:', cursorData);
+            // TODO: Implement cursor sync
+          },
+        };
+
         ws.addEventListener('open', (event) => {
           console.log('Connected to Strudel WebSocket');
           window.strudelWebSocket = ws;
+          bootstrap = editor.code;
         });
-        
+
         ws.addEventListener('close', (event) => {
           console.log('Disconnected from WebSocket:', event.reason);
           window.strudelWebSocket = null;
           setTimeout(initWebSocket, 3000);
         });
-        
+
         ws.addEventListener('error', (event) => {
           console.warn('WebSocket connection failed');
           window.strudelWebSocket = null;
         });
-        
+
         ws.addEventListener('message', (event) => {
+          const data = event.data;
+          console.log('📨 WebSocket message received:', data.substring(0, 100));
+
           try {
-            const message = JSON.parse(event.data);
-            console.log('Received command from websocket:', message.command);
-            
-            switch(message.command) {
-              case 'update':
-                console.log('Updating');
-                editor.setCode(message.code);
-                break;
-                
-              case 'play':
-                console.log('▶️ Playing');
-                editor.setCode(message.code);
-                editor.evaluate();
-                break;
-                
-              case 'stop':
-                console.log('⏹️ Stopping');
-                editor.stop();
-                break;
-                
-              case 'evaluate':
-                console.log('Evaluating...');
-                editor.evaluate();
-                break;
-                
-              case 'toggle':
-                console.log('toggling playback...');
-                editor.toggle();
-                break;
-                
-              case 'welcome':
-                console.log(message.message);
-                break;
-                
-              default:
-                console.log('Unknown command:', message.command);
+            // Check exact match handlers
+            if (messageHandlers[data]) {
+              console.log('✓ Exact match handler found');
+              messageHandlers[data]();
+              return;
+            }
+
+            // Check prefix handlers
+            for (const prefix in prefixHandlers) {
+              if (data.startsWith(prefix)) {
+                console.log('✓ Prefix handler found for:', prefix);
+                prefixHandlers[prefix](data);
+                return;
+              }
+            }
+
+            // Try to parse as JSON for other message types
+            try {
+              const message = JSON.parse(data);
+              if (message.type === 'signals') {
+                console.log('📊 Signal data received:', message.data);
+                // TODO: Route to signal handler
+              } else {
+                console.warn('⚠️  Unknown message type:', message);
+              }
+            } catch (e) {
+              console.warn('⚠️  Unknown WebSocket message format:', data.substring(0, 50));
             }
           } catch (e) {
-            console.error('Error parsing WebSocket message:', e);
+            console.error('Error processing WebSocket message:', e);
           }
         });
-        
+
       } catch (error) {
         console.warn('WebSocket not available');
       }
     };
 
-    // Only initialize WebSocket in development mode
-    if (import.meta.env.DEV) {
+    // Only initialize WebSocket in development mode if enabled
+    if (import.meta.env.DEV && websocketEnabled) {
       initWebSocket();
     }
 
