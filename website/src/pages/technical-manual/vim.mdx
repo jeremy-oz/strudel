@@ -12,7 +12,7 @@ When the REPL editor (CodeMirror) is configured to use Vim keybindings, the foll
 ### `:w` — Evaluate the current code
 
 - Triggers the same evaluation as **Ctrl+Enter / Alt+Enter**
-- Console output may include:
+- You'll see messages in the Console panel such as:
   - `[vim] :w — evaluating code`
   - `[repl] evaluate via event`
   - `[eval] code updated`
@@ -20,7 +20,7 @@ When the REPL editor (CodeMirror) is configured to use Vim keybindings, the foll
 ### `:q` — Stop/pause playback
 
 - Triggers the same stop action as **Alt+.**
-- Useful for stopping the scheduler without leaving Vim mode
+- Useful to quickly stop scheduling without leaving Vim mode
 
 ### `:y` — Yank (copy) lines
 
@@ -61,29 +61,47 @@ When the REPL editor (CodeMirror) is configured to use Vim keybindings, the foll
 
 ## Commenting
 
-### `gc` — Toggle line comments
+### `gc` — Toggle line comments for the current selection(s)
 
 - Works in **normal** and **visual** mode
-- Toggles all selected lines
-
-### `gcc` — Toggle comment on the current line
+- If there's a selection, all selected lines are toggled
 
 ---
 
 ## Notes
 
-- All commands respect the current language’s comment syntax.
-- If multiple REPL editors are open, commands operate on the **active** one.
+- Behavior respects the current language mode in the editor for comment syntax.
+- If multiple REPL editors are open, commands target the active editor. The implementation dispatches custom events handled by the editor.
 - `:y`, `:d`, and `p` use a Strudel-specific linewise register (`__strudelVimRegister`).
+- If you don't see the Console panel, open the right panel in the REPL UI.
 
 ---
 
 ## Troubleshooting
 
-- If `:w` logs but doesn't evaluate:
-  - ensure Vim keybindings are enabled
-  - try Ctrl+Enter as fallback
-- If `:q`, `gc`, or `p` do nothing:
-  - ensure the editor has focus
-- If yank/delete behaves strangely on empty lines:
-  - reload the page to reset the editor state
+- If :w logs but evaluation doesn't apply, ensure Vim keybindings are active and try again. You can also use Ctrl+Enter as a fallback.
+- For :q / gc / p, ensure focus is inside the editor. If an error occurs, reload the page to reset editor state and try again.
+- If yank/delete behaves strangely on empty lines, reload the page to reset the editor state and try again.
+
+---
+
+## Adding custom keybindings
+
+To add custom keybindings the `Vim` object can be used (either from within a pattern or in a prebake script)
+
+Example:
+
+```javascript
+// Map 'jk' to Escape in normal mode
+Vim.map('jk', '<Esc>', 'insert');
+// Map 'U' to :w (Evaluate the current code)
+Vim.map('U', ':w<CR>', 'normal');
+// Map 'Q' to :q — Stop/pause playback
+Vim.map('Q', ':q<CR>', 'normal');
+// Map 'J' to find next '$' (jump to next label)
+Vim.map('J', '/\\$<CR>', 'normal');
+// Map 'K' to find previous '$' (jump to previous label)
+Vim.map('K', '?\\$<CR>', 'normal');
+```
+
+For more information on how to use the `Vim` object see [CodeMirror Vim](https://github.com/replit/codemirror-vim)
