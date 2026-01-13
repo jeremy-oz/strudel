@@ -20,8 +20,8 @@ import {
 import { setVersionDefaultsFrom } from './util.mjs';
 import { StrudelMirror, defaultSettings } from '@strudel/codemirror';
 import { clearHydra } from '@strudel/hydra';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { parseBoolean, settingsMap, useSettings } from '../settings.mjs';
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { parseBoolean, settingsMap, storePrebakeScript, useSettings } from '../settings.mjs';
 import {
   setActivePattern,
   setLatestCode,
@@ -65,12 +65,41 @@ async function getModule(name) {
 
 const initialCode = `// LOADING`;
 
+function isPrebake(code) {
+  const meta = getMetadata(code);
+  return meta.prebake !== undefined;
+}
+
+function isSettingsPrebake(code) {
+  const meta = getMetadata(code);
+  return meta.prebakeimported !== undefined;
+}
+
 export function useReplContext() {
-  const { isSyncEnabled, audioEngineTarget, prebakeScript, includePrebakeScriptInShare } = useSettings();
+  const { isSyncEnabled, audioEngineTarget, prebakeScript, includePrebakeScriptInShare, userPatterns } = useSettings();
   const shouldUseWebaudio = audioEngineTarget !== audioEngineTargets.osc;
   const defaultOutput = shouldUseWebaudio ? webaudioOutput : superdirtOutput;
   const getTime = shouldUseWebaudio ? getAudioContextCurrentTime : getPerformanceTimeSeconds;
+  const prebakePattern = useMemo(() => {
+    const prebakePatterns = Object.entries(userPatterns)
+      .flatMap(([_key, pattern]) => {
+        return isPrebake(pattern.code) ? [pattern.code] : [];
+      })
+      .join('\n');
+    return prebakePatterns;
+  }, [userPatterns]);
+  const settingsPrebakeStored = useMemo(() => {
+    return Object.entries(userPatterns).some(([_key, pattern]) => isSettingsPrebake(pattern.code));
+  }, [userPatterns]);
   const init = useCallback(() => {
+    // Migrate sittings to a prebake pattern
+    if (prebakeScript?.length !== 0 && !settingsPrebakeStored) {
+      const prebakeScriptForSave = `// @title Prebake from settings\n// @prebake\n// @prebakeimported\n\n${prebakeScript}`;
+      const newPattern = userPattern.duplicate({ code: prebakeScriptForSave });
+      userPattern.update(newPattern.id, newPattern.data);
+      storePrebakeScript('');
+      logger('[repl] imported prebake from settings');
+    }
     const drawTime = [-2, 2];
     const drawContext = getDrawContext();
     const editor = new StrudelMirror({
@@ -88,10 +117,11 @@ export function useReplContext() {
       drawContext,
       prebake: async () =>
         Promise.all([modulesLoading, presets]).then(() => {
-          if (prebakeScript?.length) {
-            return evaluate(prebakeScript ?? '');
+          if (prebakePattern?.length) {
+            return evaluate(prebakePattern ?? '');
           }
         }),
+      isPrebake,
       onUpdateState: (state) => {
         setReplState({ ...state });
       },
@@ -126,6 +156,7 @@ export function useReplContext() {
         } else {
           id = userPattern.isValidID(id) ? id : createPatternID();
           setViewingPatternData(userPattern.update(id, data).data);
+          logger(`[repl] pattern saved`);
         }
         setActivePattern(id);
       },
@@ -174,6 +205,16 @@ export function useReplContext() {
     });
     editorRef.current?.updateSettings(editorSettings);
   }, [_settings]);
+
+  useEffect(() => {
+    const prebake = async () =>
+      Promise.all([modulesLoading, presets]).then(() => {
+        if (prebakePattern?.length) {
+          return evaluate(prebakePattern ?? '');
+        }
+      });
+    editorRef.current?.updatePrebake(prebake);
+  }, [prebakePattern]);
 
   //
   // UI Actions
@@ -249,7 +290,11 @@ export function useReplContext() {
   const handleShare = async () => {
     let code = replState.code;
     if (includePrebakeScriptInShare) {
-      code = prebakeScript + '\n' + code;
+      let modifiedPrebakePattern = prebakePattern.replaceAll('@by', '@byprebake');
+      modifiedPrebakePattern = modifiedPrebakePattern.replaceAll('@title', '@titleprebake');
+      modifiedPrebakePattern = modifiedPrebakePattern.replaceAll('@prebakeimported', '');
+      modifiedPrebakePattern = modifiedPrebakePattern.replaceAll('@prebake', '');
+      code = modifiedPrebakePattern + '\n' + code;
     }
     shareCode(code);
   };

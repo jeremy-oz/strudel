@@ -160,6 +160,7 @@ export class StrudelMirror {
       prebake,
       bgFill = true,
       solo = true,
+      isPrebake,
       ...replOptions
     } = options;
     this.code = initialCode;
@@ -171,6 +172,8 @@ export class StrudelMirror {
     this.onDraw = onDraw || this.draw;
     this.id = id || s4();
     this.solo = solo;
+    this.isPrebake = isPrebake || ((_code) => false);
+    this.afterEval = replOptions?.afterEval;
 
     this.drawer = new Drawer((haps, time, _, painters) => {
       const currentFrame = haps.filter((hap) => hap.isActive(time));
@@ -233,7 +236,7 @@ export class StrudelMirror {
           this.repl.setCode?.(this.code);
         }
       },
-      onEvaluate: () => this.evaluate(),
+      onEvaluate: () => this.evaluate(true, this.isPrebake(this.code)),
       onStop: () => this.stop(),
       mondo: replOptions.mondo,
     });
@@ -262,7 +265,7 @@ export class StrudelMirror {
       try {
         // Evaluate current editor on repl-evaluate
         logger('[repl] evaluate via event');
-        this.evaluate();
+        this.evaluate(true, this.isPrebake(this.code));
         e?.cancelable && e.preventDefault?.();
       } catch (err) {
         console.error('Error handling repl-evaluate event', err);
@@ -302,9 +305,14 @@ export class StrudelMirror {
       console.warn('first frame could not be painted');
     }
   }
-  async evaluate(autostart = true) {
+  async evaluate(autostart = true, prebake = false) {
     this.flash();
-    await this.repl.evaluate(this.code, autostart);
+    if (prebake) {
+      // Only call afterEval to save the pattern for prebake pattern
+      this.afterEval?.({ code: this.code });
+    } else {
+      await this.repl.evaluate(this.code, autostart);
+    }
   }
   async stop() {
     this.repl.scheduler.stop();
@@ -323,7 +331,7 @@ export class StrudelMirror {
     if (this.repl.scheduler.started) {
       this.repl.stop();
     } else {
-      this.evaluate();
+      this.evaluate(true, this.isPrebake(this.code));
     }
   }
   flash(ms) {
@@ -373,6 +381,10 @@ export class StrudelMirror {
   }
   setAutocompletionEnabled(enabled) {
     this.reconfigureExtension('isAutoCompletionEnabled', enabled);
+  }
+  updatePrebake(prebake) {
+    logger('[repl] prebake updated');
+    this.prebaked = prebake();
   }
   updateSettings(settings) {
     this.setFontSize(settings.fontSize);
