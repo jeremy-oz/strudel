@@ -174,15 +174,118 @@ export class SuperdoughOutput {
   };
 }
 
+export class CueOutput {
+  mainAudioContext;
+  cueAudioContext;
+  destinationGain;
+  streamDestination;
+  streamSource;
+  deviceId = null;
+  isUsingCueContext = false;
+
+  constructor(audioContext) {
+    this.mainAudioContext = audioContext;
+    this.cueAudioContext = null;
+    // Create a gain node in the main context - this is what audio sources connect to
+    this.destinationGain = new GainNode(audioContext, { gain: 1 });
+    // By default, cue goes to main output
+    this.destinationGain.connect(audioContext.destination);
+  }
+
+  async setDevice(deviceId) {
+    if (this.deviceId === deviceId) return;
+    this.deviceId = deviceId;
+
+    // Clean up previous stream routing
+    this._cleanupStreamRouting();
+
+    if (!deviceId) {
+      // No cue device - route to main output
+      this.destinationGain.connect(this.mainAudioContext.destination);
+      this.isUsingCueContext = false;
+      return;
+    }
+
+    // Create a separate AudioContext for cue output with different device
+    try {
+      // Close previous cue context
+      if (this.cueAudioContext) {
+        await this.cueAudioContext.close();
+      }
+
+      // Create new AudioContext for cue
+      this.cueAudioContext = new AudioContext();
+
+      // Set the cue device
+      if (this.cueAudioContext.setSinkId) {
+        await this.cueAudioContext.setSinkId(deviceId);
+        console.log(`[cue] Cue output device set`);
+      }
+
+      // Create MediaStream bridge: main context -> stream -> cue context
+      this.streamDestination = this.mainAudioContext.createMediaStreamDestination();
+      this.destinationGain.connect(this.streamDestination);
+
+      // Create source in cue context from the stream
+      this.streamSource = this.cueAudioContext.createMediaStreamSource(this.streamDestination.stream);
+      this.streamSource.connect(this.cueAudioContext.destination);
+
+      this.isUsingCueContext = true;
+    } catch (e) {
+      console.warn('[cue] Failed to set cue device, falling back to main:', e);
+      this._cleanupStreamRouting();
+      this.destinationGain.connect(this.mainAudioContext.destination);
+      this.isUsingCueContext = false;
+    }
+  }
+
+  _cleanupStreamRouting() {
+    try {
+      this.destinationGain.disconnect();
+    } catch (e) {
+      // May already be disconnected
+    }
+    if (this.streamSource) {
+      this.streamSource.disconnect();
+      this.streamSource = null;
+    }
+    if (this.streamDestination) {
+      this.streamDestination = null;
+    }
+  }
+
+  getAudioContext() {
+    return this.mainAudioContext; // Always return main context for node creation
+  }
+
+  connect(node) {
+    node.connect(this.destinationGain);
+  }
+
+  disconnect() {
+    this._cleanupStreamRouting();
+    if (this.cueAudioContext) {
+      this.cueAudioContext.close();
+      this.cueAudioContext = null;
+    }
+  }
+
+  setGain(value) {
+    this.destinationGain.gain.value = value;
+  }
+}
+
 export class SuperdoughAudioController {
   audioContext;
   output;
+  cueOutput;
   nodes = {};
   buses = {};
 
   constructor(audioContext) {
     this.audioContext = audioContext;
     this.output = new SuperdoughOutput(audioContext);
+    this.cueOutput = new CueOutput(audioContext);
   }
 
   reset() {

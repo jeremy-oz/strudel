@@ -1077,6 +1077,28 @@ export const { byteBeatStartTime, bbst } = registerControl('byteBeatStartTime', 
 export const { channels, ch } = registerControl('channels', 'ch');
 
 /**
+ * Route signal to the cue/headphone output for DJ-style pre-listening.
+ * This sends a copy of the signal to a separate output device (configured in settings)
+ * while the main output continues to play through the main speakers.
+ *
+ * @name cue
+ * @synonyms q
+ *
+ * @param {number | Pattern} gain cue send level (0-1, default 1)
+ * @example
+ * // Preview a pattern in headphones before sending to main output
+ * s("bd sd").cue()
+ * @example
+ * // Send to cue with reduced volume
+ * s("hh*8").cue(0.5)
+ * @example
+ * // Using short alias
+ * note("c e g").q()
+ *
+ */
+export const { cue, q } = registerControl('cue', 'q');
+
+/**
  * Controls the pulsewidth of the pulse oscillator
  *
  * @name pw

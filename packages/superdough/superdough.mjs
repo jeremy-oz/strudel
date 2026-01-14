@@ -260,6 +260,7 @@ export async function initAudio(options = {}) {
     disableWorklets = false,
     maxPolyphony,
     audioDeviceName = DEFAULT_AUDIO_DEVICE_NAME,
+    cueAudioDeviceName,
     multiChannelOrbits = false,
   } = options;
 
@@ -290,6 +291,26 @@ export async function initAudio(options = {}) {
   if ((!audioCtx) instanceof OfflineAudioContext) {
     await audioCtx.resume();
   }
+  // Initialize cue output device if specified
+  if (cueAudioDeviceName) {
+    try {
+      const devices = await getAudioDevices();
+      const cueDeviceId = devices.get(cueAudioDeviceName);
+      logger(`[superdough] Cue device lookup: name="${cueAudioDeviceName}", id="${cueDeviceId}"`);
+      if (cueDeviceId) {
+        const controller = getSuperdoughAudioController();
+        await controller.cueOutput.setDevice(cueDeviceId);
+        logger(`[superdough] Cue output device set to ${cueAudioDeviceName}`);
+      } else {
+        logger(`[superdough] Cue device "${cueAudioDeviceName}" not found in available devices`, 'warning');
+      }
+    } catch (err) {
+      console.warn('[superdough] Failed to set cue audio device:', err);
+    }
+  } else {
+    logger('[superdough] No cue audio device configured');
+  }
+
   if (disableWorklets) {
     logger('[superdough]: AudioWorklets disabled with disableWorklets');
     return;
@@ -484,6 +505,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     orbit = getDefaultValue('orbit'),
     bus,
     busgain = getDefaultValue('busgain'),
+    cue,
     room,
     roomfade,
     roomlp,
@@ -943,6 +965,13 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     chain.audioNodes.push(busSend);
   }
 
+  // cue output for DJ-style headphone pre-listening
+  if (cue != null) {
+    const cueGain = typeof cue === 'number' ? cue : 1;
+    const cueSend = effectSend(post, audioController.cueOutput.destinationGain, cueGain);
+    chain.audioNodes.push(cueSend);
+  }
+
   if (djf != null) {
     const djfNode = orbitBus.getDjf(djf, t);
     nodes.main['djf'] = [djfNode];
@@ -954,13 +983,17 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     const analyserSend = effectSend(post, analyserNode, 1);
     chain.audioNodes.push(analyserSend);
   }
-  if (dry != null) {
-    dry = applyGainCurve(dry);
-    const dryGain = new GainNode(ac, { gain: dry });
-    chain.connect(dryGain);
-    orbitBus.connectToOutput(dryGain);
-  } else {
-    orbitBus.connectToOutput(post);
+  // Only connect to main output if not using cue-only mode
+  // When .cue() is used, signal goes only to cue output, not main speakers
+  if (cue == null) {
+    if (dry != null) {
+      dry = applyGainCurve(dry);
+      const dryGain = new GainNode(ac, { gain: dry });
+      chain.connect(dryGain);
+      orbitBus.connectToOutput(dryGain);
+    } else {
+      orbitBus.connectToOutput(post);
+    }
   }
 
   // finally, now that `nodes` is populated, set up modulators

@@ -52,6 +52,7 @@ export const defaultSettings = {
   maxPolyphony: 128,
   multiChannelOrbits: false,
   includePrebakeScriptInShare: true,
+  cueAudioDeviceName: undefined,
 };
 
 let search = null;

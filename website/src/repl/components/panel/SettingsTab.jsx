@@ -106,6 +106,7 @@ export function SettingsTab({ started }) {
     fontFamily,
     panelPosition,
     audioDeviceName,
+    cueAudioDeviceName,
     audioEngineTarget,
     togglePanelTrigger,
     maxPolyphony,
@@ -120,17 +121,30 @@ export function SettingsTab({ started }) {
   return (
     <div className="text-foreground p-4 space-y-4 w-full" style={{ fontFamily }}>
       {canChangeAudioDevice && (
-        <FormItem label="Audio Output Device">
-          <AudioDeviceSelector
-            isDisabled={started}
-            audioDeviceName={audioDeviceName}
-            onChange={(audioDeviceName) => {
-              confirmAndReloadPage(() => {
-                settingsMap.setKey('audioDeviceName', audioDeviceName);
-              });
-            }}
-          />
-        </FormItem>
+        <>
+          <FormItem label="Audio Output Device">
+            <AudioDeviceSelector
+              isDisabled={started}
+              audioDeviceName={audioDeviceName}
+              onChange={(audioDeviceName) => {
+                confirmAndReloadPage(() => {
+                  settingsMap.setKey('audioDeviceName', audioDeviceName);
+                });
+              }}
+            />
+          </FormItem>
+          <FormItem label="Cue Output Device (Headphones)">
+            <AudioDeviceSelector
+              isDisabled={started}
+              audioDeviceName={cueAudioDeviceName}
+              onChange={(cueAudioDeviceName) => {
+                confirmAndReloadPage(() => {
+                  settingsMap.setKey('cueAudioDeviceName', cueAudioDeviceName);
+                });
+              }}
+            />
+          </FormItem>
+        </>
       )}
       <FormItem label="Audio Engine Target">
         <AudioEngineTargetSelector

@@ -40,13 +40,14 @@ import { setInterval, clearInterval } from 'worker-timers';
 import { getMetadata } from '../metadata_parser';
 import { debugAudiograph } from './audiograph';
 
-const { latestCode, maxPolyphony, audioDeviceName, multiChannelOrbits } = settingsMap.get();
+const { latestCode, maxPolyphony, audioDeviceName, cueAudioDeviceName, multiChannelOrbits } = settingsMap.get();
 let modulesLoading, presets, drawContext, clearCanvas, audioReady;
 
 if (typeof window !== 'undefined') {
   audioReady = initAudioOnFirstClick({
     maxPolyphony,
     audioDeviceName,
+    cueAudioDeviceName,
     multiChannelOrbits: parseBoolean(multiChannelOrbits),
   });
   modulesLoading = loadModules();
@@ -225,11 +226,12 @@ export function useReplContext() {
       multiChannelOrbits,
       downloadName,
     ).finally(async () => {
-      const { latestCode, maxPolyphony, audioDeviceName, multiChannelOrbits } = settingsMap.get();
+      const { latestCode, maxPolyphony, audioDeviceName, cueAudioDeviceName, multiChannelOrbits } = settingsMap.get();
       await initAudio({
         latestCode,
         maxPolyphony,
         audioDeviceName,
+        cueAudioDeviceName,
         multiChannelOrbits,
       });
       editorRef.current.repl.scheduler.stop();
