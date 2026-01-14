@@ -967,7 +967,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
 
   // cue output for DJ-style headphone pre-listening
   if (cue != null) {
-    const cueGain = typeof cue === 'number' ? cue : 1;
+    const cueGain = typeof cue === 'number' ? Math.max(0, Math.min(1, cue)) : 1;
     const cueSend = effectSend(post, audioController.cueOutput.destinationGain, cueGain);
     chain.audioNodes.push(cueSend);
   }

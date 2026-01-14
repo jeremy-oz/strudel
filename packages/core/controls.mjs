@@ -1082,7 +1082,6 @@ export const { channels, ch } = registerControl('channels', 'ch');
  * while the main output continues to play through the main speakers.
  *
  * @name cue
- * @synonyms q
  *
  * @param {number | Pattern} gain cue send level (0-1, default 1)
  * @example
@@ -1091,12 +1090,9 @@ export const { channels, ch } = registerControl('channels', 'ch');
  * @example
  * // Send to cue with reduced volume
  * s("hh*8").cue(0.5)
- * @example
- * // Using short alias
- * note("c e g").q()
  *
  */
-export const { cue, q } = registerControl('cue', 'q');
+export const { cue } = registerControl('cue');
 
 /**
  * Controls the pulsewidth of the pulse oscillator
