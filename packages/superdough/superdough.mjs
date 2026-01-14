@@ -966,8 +966,14 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   }
 
   // cue output for DJ-style headphone pre-listening
+  // When .cue() is called without a value, the pattern value object gets passed as cue (e.g., {s: 'hh'})
+  // We treat both number values and object values as "cue enabled" with gain=1 for objects
   if (cue != null) {
-    const cueGain = typeof cue === 'number' ? Math.max(0, Math.min(1, cue)) : 1;
+    let cueGain = 1;
+    if (typeof cue === 'number' && isFinite(cue)) {
+      cueGain = Math.max(0, Math.min(1, cue));
+    }
+    // cue is either a number or an object (from .cue() without args) - both should work
     const cueSend = effectSend(post, audioController.cueOutput.destinationGain, cueGain);
     chain.audioNodes.push(cueSend);
   }

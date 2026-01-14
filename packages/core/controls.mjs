@@ -1092,7 +1092,11 @@ export const { channels, ch } = registerControl('channels', 'ch');
  * s("hh*8").cue(0.5)
  *
  */
-export const { cue } = registerControl('cue');
+const _cue = createParam('cue');
+export const cue = (value, pat) => _cue(value ?? 1, pat);
+Pattern.prototype.cue = function (value) {
+  return cue(value ?? 1, this);
+};
 
 /**
  * Controls the pulsewidth of the pulse oscillator
