@@ -17,15 +17,15 @@
     <div id="output"></div>
     <script type="module">
       // TODO: refactor to use newer version without controls import
-      import { controls, repl, evalScope } from 'https://cdn.skypack.dev/@strudel/core@0.11.0';
-      import { mini } from 'https://cdn.skypack.dev/@strudel/mini@0.11.0';
-      import { transpiler } from 'https://cdn.skypack.dev/@strudel/transpiler@0.11.0';
+      import { controls, repl, evalScope } from 'https://cdn.skypack.dev/@strudel/core@1.2.5';
+      import { mini } from 'https://cdn.skypack.dev/@strudel/mini@1.2.5';
+      import { transpiler } from 'https://cdn.skypack.dev/@strudel/transpiler@1.2.5';
       import {
         getAudioContext,
         webaudioOutput,
         initAudioOnFirstClick,
         registerSynthSounds,
-      } from 'https://cdn.skypack.dev/@strudel/webaudio@0.11.0';
+      } from 'https://cdn.skypack.dev/@strudel/webaudio@1.2.6';
 
       const ctx = getAudioContext();
       const input = document.getElementById('text');
@@ -33,10 +33,10 @@
 
       const loadModules = evalScope(
         controls,
-        import('https://cdn.skypack.dev/@strudel/core@0.11.0'),
-        import('https://cdn.skypack.dev/@strudel/mini@0.11.0'),
-        import('https://cdn.skypack.dev/@strudel/tonal@0.11.0'),
-        import('https://cdn.skypack.dev/@strudel/webaudio@0.11.0'),
+        import('https://cdn.skypack.dev/@strudel/core@1.2.5'),
+        import('https://cdn.skypack.dev/@strudel/mini@1.2.5'),
+        import('https://cdn.skypack.dev/@strudel/tonal@1.2.5'),
+        import('https://cdn.skypack.dev/@strudel/webaudio@1.2.6'),
       );
 
       const initAudio = Promise.all([initAudioOnFirstClick(), registerSynthSounds()]);
