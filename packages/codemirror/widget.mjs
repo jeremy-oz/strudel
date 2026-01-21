@@ -93,50 +93,50 @@ export function registerWidget(type, fn) {
 
 // wire up @strudel/draw functions
 
-function getCanvasWidget(id, options = {}) {
-  const { width = 500, height = 60, pixelRatio = window.devicePixelRatio } = options;
+function getCanvasWidgetContext(id, options = {}) {
+  const { width = 500, height = 60, pixelRatio = window.devicePixelRatio, colorSpace = 'srgb' } = options;
   let canvas = document.getElementById(id) || document.createElement('canvas');
   canvas.width = width * pixelRatio;
   canvas.height = height * pixelRatio;
   canvas.style.width = width + 'px';
   canvas.style.height = height + 'px';
   setWidget(id, canvas);
-  return canvas;
+  return canvas.getContext('2d', {colorSpace});
 }
 
 registerWidget('_pianoroll', (id, options = {}, pat) => {
-  const ctx = getCanvasWidget(id, options).getContext('2d');
+  const ctx = getCanvasWidgetContext(id, options);
   return pat.tag(id).pianoroll({ fold: 1, ...options, ctx, id });
 });
 
 registerWidget('_punchcard', (id, options = {}, pat) => {
-  const ctx = getCanvasWidget(id, options).getContext('2d');
+  const ctx = getCanvasWidgetContext(id, options);
   return pat.tag(id).punchcard({ fold: 1, ...options, ctx, id });
 });
 
 registerWidget('_spiral', (id, options = {}, pat) => {
   let _size = options.size || 275;
   options = { width: _size, height: _size, ...options, size: _size / 5 };
-  const ctx = getCanvasWidget(id, options).getContext('2d');
+  const ctx = getCanvasWidgetContext(id, options);
   return pat.tag(id).spiral({ ...options, ctx, id });
 });
 
 registerWidget('_scope', (id, options = {}, pat) => {
   options = { width: 500, height: 60, pos: 0.5, scale: 1, ...options };
-  const ctx = getCanvasWidget(id, options).getContext('2d');
+  const ctx = getCanvasWidgetContext(id, options);
   return pat.tag(id).scope({ ...options, ctx, id });
 });
 
 registerWidget('_pitchwheel', (id, options = {}, pat) => {
   let _size = options.size || 200;
   options = { width: _size, height: _size, ...options, size: _size / 5 };
-  const ctx = getCanvasWidget(id, options).getContext('2d');
+  const ctx = getCanvasWidgetContext(id, options);
   return pat.pitchwheel({ ...options, ctx, id });
 });
 
 registerWidget('_spectrum', (id, options = {}, pat) => {
   let _size = options.size || 200;
   options = { width: _size, height: _size, ...options, size: _size / 5 };
-  const ctx = getCanvasWidget(id, options).getContext('2d');
+  const ctx = getCanvasWidgetContext(id, options);
   return pat.spectrum({ ...options, ctx, id });
 });
