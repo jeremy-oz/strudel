@@ -4,21 +4,27 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { Pattern, getTime, State, TimeSpan } from '@strudel/core';
+import { Pattern, getTime, State, TimeSpan } from "@strudel/core";
 
-export const getDrawContext = (id = 'test-canvas', options) => {
-  let { contextType = '2d', pixelated = false, pixelRatio = window.devicePixelRatio, colorSpace = 'srgb' } = options || {};
-  let canvas = document.querySelector('#' + id);
+export const getDrawContext = (id = "test-canvas", options) => {
+  let {
+    contextType = "2d",
+    pixelated = false,
+    pixelRatio = window.devicePixelRatio,
+    colorSpace = "srgb",
+  } = options || {};
+  let canvas = document.querySelector("#" + id);
   if (!canvas) {
-    canvas = document.createElement('canvas');
+    canvas = document.createElement("canvas");
     canvas.id = id;
     canvas.width = window.innerWidth * pixelRatio;
     canvas.height = window.innerHeight * pixelRatio;
-    canvas.style = 'pointer-events:none;width:100%;height:100%;position:fixed;top:0;left:0';
-    pixelated && (canvas.style.imageRendering = 'pixelated');
+    canvas.style =
+      "pointer-events:none;width:100%;height:100%;position:fixed;top:0;left:0";
+    pixelated && (canvas.style.imageRendering = "pixelated");
     document.body.prepend(canvas);
     let timeout;
-    window.addEventListener('resize', () => {
+    window.addEventListener("resize", () => {
       timeout && clearTimeout(timeout);
       timeout = setTimeout(() => {
         canvas.width = window.innerWidth * pixelRatio;
@@ -26,7 +32,10 @@ export const getDrawContext = (id = 'test-canvas', options) => {
       }, 200);
     });
   }
-  return canvas.getContext(contextType, { willReadFrequently: true, colorSpace });
+  return canvas.getContext(contextType, {
+    willReadFrequently: true,
+    colorSpace,
+  });
 };
 
 let animationFrames = {};
@@ -37,12 +46,14 @@ function stopAnimationFrame(id) {
   }
 }
 function stopAllAnimations(replID) {
-  Object.keys(animationFrames).forEach((id) => (!replID || id.startsWith(replID)) && stopAnimationFrame(id));
+  Object.keys(animationFrames).forEach(
+    (id) => (!replID || id.startsWith(replID)) && stopAnimationFrame(id),
+  );
 }
 
 let memory = {};
 Pattern.prototype.draw = function (fn, options) {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     return this;
   }
   let { id = 1, lookbehind = 0, lookahead = 0 } = options;
@@ -51,7 +62,9 @@ Pattern.prototype.draw = function (fn, options) {
   lookbehind = Math.abs(lookbehind);
   // init memory, clear future haps of old pattern
   memory[id] = (memory[id] || []).filter((h) => !h.isInFuture(__t));
-  let newFuture = this.queryArc(__t, __t + lookahead).filter((h) => h.hasOnset());
+  let newFuture = this.queryArc(__t, __t + lookahead).filter((h) =>
+    h.hasOnset(),
+  );
   memory[id] = memory[id].concat(newFuture);
 
   let last;
@@ -142,7 +155,7 @@ export class Drawer {
     this.framer = new Framer(
       () => {
         if (!this.scheduler) {
-          console.warn('Drawer: no scheduler');
+          console.warn("Drawer: no scheduler");
           return;
         }
         const lookbehind = Math.abs(this.drawTime[0]);
@@ -155,18 +168,23 @@ export class Drawer {
           return;
         }
         // query haps from last frame till now. take last 100ms max
-        const haps = this.scheduler.pattern.queryArc(Math.max(this.lastFrame, phase - 1 / 10), phase);
+        const haps = this.scheduler.pattern.queryArc(
+          Math.max(this.lastFrame, phase - 1 / 10),
+          phase,
+        );
         this.lastFrame = phase;
         this.visibleHaps = (this.visibleHaps || [])
           // filter out haps that are too far in the past (think left edge of screen for pianoroll)
-          .filter((h) => h.whole && h.endClipped >= phase - lookbehind - lookahead)
+          .filter(
+            (h) => h.whole && h.endClipped >= phase - lookbehind - lookahead,
+          )
           // add new haps with onset (think right edge bars scrolling in)
           .concat(haps.filter((h) => h.hasOnset()));
         const time = phase - lookahead;
         onDraw(this.visibleHaps, time, this, this.painters);
       },
       (err) => {
-        console.warn('draw error', err);
+        console.warn("draw error", err);
       },
     );
   }
@@ -187,7 +205,9 @@ export class Drawer {
     this.visibleHaps = this.visibleHaps.filter((h) => h.whole?.begin < t);
     this.painters = []; // will get populated by .onPaint calls attached to the pattern
     // query future haps
-    const futureHaps = scheduler.pattern.queryArc(begin, end, { painters: this.painters });
+    const futureHaps = scheduler.pattern.queryArc(begin, end, {
+      painters: this.painters,
+    });
     // append future haps
     this.visibleHaps = this.visibleHaps.concat(futureHaps);
   }
@@ -204,21 +224,21 @@ export class Drawer {
 }
 
 export function getComputedPropertyValue(name) {
-  if (typeof window === 'undefined') {
-    return '#fff';
+  if (typeof window === "undefined") {
+    return "#fff";
   }
   return getComputedStyle(document.documentElement).getPropertyValue(name);
 }
 
 let theme = {
-  background: '#222',
-  foreground: '#75baff',
-  caret: '#ffcc00',
-  selection: 'rgba(128, 203, 196, 0.5)',
-  selectionMatch: '#036dd626',
-  lineHighlight: '#00000050',
-  gutterBackground: 'transparent',
-  gutterForeground: '#8a919966',
+  background: "#222",
+  foreground: "#75baff",
+  caret: "#ffcc00",
+  selection: "rgba(128, 203, 196, 0.5)",
+  selectionMatch: "#036dd626",
+  lineHighlight: "#00000050",
+  gutterBackground: "transparent",
+  gutterForeground: "#8a919966",
 };
 export function getTheme() {
   return theme;

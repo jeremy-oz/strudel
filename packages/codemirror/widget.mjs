@@ -83,7 +83,7 @@ export const widgetPlugin = [widgetField];
 export function registerWidget(type, fn) {
   registerWidgetType(type);
   if (fn) {
-    Pattern.prototype[type] = function (id, options = { fold: 1 }) {
+    Pattern.prototype[type] = function (id, options = { fold: 1, colorSpace: 'srgb' }) {
       // fn is expected to create a dom element and call setWidget(id, el);
       // fn should also return the pattern
       return fn(id, options, this);
@@ -101,7 +101,7 @@ function getCanvasWidgetContext(id, options = {}) {
   canvas.style.width = width + 'px';
   canvas.style.height = height + 'px';
   setWidget(id, canvas);
-  return canvas.getContext('2d', {colorSpace});
+  return canvas.getContext('2d', { colorSpace });
 }
 
 registerWidget('_pianoroll', (id, options = {}, pat) => {
