@@ -11,7 +11,8 @@ export function drawTimeScope(
     scale = 0.25,
     pos = 0.75,
     trigger = 0,
-    ctx = getDrawContext(),
+    colorSpace = 'srgb',
+    ctx = getDrawContext({ colorSpace }),
     id = 1,
   } = {},
 ) {
@@ -57,7 +58,17 @@ export function drawTimeScope(
 
 export function drawFrequencyScope(
   analyser,
-  { color = 'white', scale = 0.25, pos = 0.75, lean = 0.5, min = -150, max = 0, ctx = getDrawContext(), id = 1 } = {},
+  {
+    color = 'white',
+    scale = 0.25,
+    pos = 0.75,
+    lean = 0.5,
+    min = -150,
+    max = 0,
+    colorSpace = 'srgb',
+    ctx = getDrawContext({ colorSpace }),
+    id = 1,
+  } = {},
 ) {
   if (!analyser) {
     ctx.beginPath();
@@ -105,6 +116,7 @@ function clearScreen(smear = 0, smearRGB = `0,0,0`, ctx = getDrawContext()) {
  * @param {number} lean y-axis alignment where 0 = top and 1 = bottom
  * @param {number} min min value
  * @param {number} max max value
+ * @param {string} colorSpace color space of the drawn canvas, valid values: 'srgb' (default) | 'display-p3'
  * @example
  * s("sawtooth").fscope()
  */
@@ -131,6 +143,7 @@ Pattern.prototype.fscope = function (config = {}) {
  * @param {number} scale scales the y-axis. Defaults to 0.25
  * @param {number} pos y-position relative to screen height. 0 = top, 1 = bottom of screen
  * @param {number} trigger amplitude value that is used to align the scope. defaults to 0.
+ * @param {string} colorSpace color space of the drawn canvas, valid values: 'srgb' (default) | 'display-p3'
  * @example
  * s("sawtooth")._scope()
  */
