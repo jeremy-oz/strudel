@@ -303,7 +303,14 @@ Pattern.prototype.punchcard = function (options) {
  * @tags visualization
  */
 Pattern.prototype.wordfall = function (options) {
-  return this.punchcard({ vertical: 1, labels: 1, stroke: 0, fillActive: 1, active: 'white', ...options });
+  return this.punchcard({
+    vertical: 1,
+    labels: 1,
+    stroke: 0,
+    fillActive: 1,
+    active: 'white',
+    ...options,
+  });
 };
 
 /* Pattern.prototype.pianoroll = function (options) {
