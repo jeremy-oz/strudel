@@ -2699,7 +2699,7 @@ export const { cps } = registerControl('cps');
  * @param {number | Pattern} factor >= 0
  * @example
  * note("c a f e").s("piano").clip("<.5 1 2>")
- * 
+ *
  */
 export const { clip, legato } = registerControl('clip', 'legato');
 
