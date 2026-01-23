@@ -2698,10 +2698,10 @@ export const { cps } = registerControl('cps');
  * note("c g").clip(1/2) 
  * // originally both events would have been 1/2 cycles long, but now:
  * // note `c` cuts off at exactly 1/4 cycle
- * // note `e` cuts off at exactly 3/4 cycle
+ * // note `g` cuts off at exactly 3/4 cycle
  * @example
  * note("c a f e").s("piano").clip("<.5 1 2>")
- * 
+ *
  */
 export const { clip, legato } = registerControl('clip', 'legato');
 
