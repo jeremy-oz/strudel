@@ -2685,9 +2685,7 @@ export const { val } = registerControl('val');
 export const { cps } = registerControl('cps');
 /**
  * Multiplies the duration with the given number. Also cuts samples off at the end if they exceed the specified event duration.
- * clip() does not wait until the end of a full cycle relative to cpm,
- * but instead cuts off after each event duration, with 1=original duration
- * any release/delay/room effects will be executed *after* clip
+ * Any release/delay/room effects will be preserved and executed *after* clip.
  * *hint: you can use values greater than 1 to overlap each note onto the next one*
  * *hint: you can avoid overlaps with .clip(1), which often fixes performance issues*
  * *caveat: when applied to samples, the default duration is chosen based on sample duration, not a fraction of cycle duration*
