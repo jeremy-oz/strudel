@@ -2686,9 +2686,8 @@ export const { cps } = registerControl('cps');
 /**
  * Multiplies the duration with the given number. Also cuts samples off at the end if they exceed the specified event duration.
  * clip() does not wait until the end of a full cycle relative to cpm,
- * but instead cuts off each event cycle duration, with 1=original duration
- * for instance in `note("c g").clip(1/2)` both events would have been 1/2 cycles long, 
- clip() makes the note `c` cut off at 1/4 cycle; note `e` cuts off at 3/4 cycle
+ * but instead cuts off after each event duration, with 1=original duration
+ * any release/delay/room effects will be executed *after* clip
  * *hint: you can use values greater than 1 to overlap each note onto the next one*
  * *hint: you can avoid overlaps with .clip(1), which often fixes performance issues*
  * *caveat: when applied to samples, the default duration is chosen based on sample duration, not a fraction of cycle duration*
@@ -2697,6 +2696,11 @@ export const { cps } = registerControl('cps');
  * @tags temporal
  * @synonyms legato
  * @param {number | Pattern} factor >= 0
+ * @example
+ * note("c g").clip(1/2) 
+ * // originally both events would have been 1/2 cycles long, but now:
+ * // note `c` cuts off at exactly 1/4 cycle
+ * // note `e` cuts off at exactly 3/4 cycle
  * @example
  * note("c a f e").s("piano").clip("<.5 1 2>")
  * 
