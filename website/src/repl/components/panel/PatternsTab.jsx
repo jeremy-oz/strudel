@@ -33,8 +33,10 @@ export function PatternLabel({ pattern } /* : { pattern: Tables<'code'> } */) {
     }
   }
 
+  const prefix = meta['prebake'] !== undefined ? '💾 [prebake] ' : '🎵 ';
+
   const author = Array.isArray(meta.by) ? meta.by.join(',') : 'Anonymous';
-  return <>{`${title} by ${author.slice(0, 100)}`.slice(0, 60)}</>;
+  return <>{`${prefix}${title} by ${author.slice(0, 100)}`.slice(0, 60)}</>;
 }
 
 function PatternButton({ showOutline, onClick, pattern, showHiglight }) {
@@ -110,6 +112,10 @@ export function PatternsTab({ context }) {
             }
           }
         }
+        if (searchLowercaseTrimmed.startsWith('@')) {
+          const metaKey = searchLowercaseTrimmed.slice(1);
+          return meta[metaKey] !== undefined;
+        }
         const title = meta.title ? meta.title : 'unnamed';
         const authors = meta.by ? meta.by : ['anonymous'];
         const tags = meta.tag ? meta.tag : [];
@@ -164,6 +170,17 @@ export function PatternsTab({ context }) {
           onClick={() => {
             const { data } = userPattern.clearAll();
             updateCodeWindow(context, data);
+          }}
+        />
+        <ActionButton
+          className={cx('border-b-2', search === '@prebake' ? 'border-foreground' : 'border-transparent')}
+          label="prebake"
+          onClick={() => {
+            if (search !== '@prebake') {
+              setSearch('@prebake');
+            } else {
+              setSearch('');
+            }
           }}
         />
       </div>

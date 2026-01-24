@@ -205,7 +205,7 @@ export function RightPanel({ context }) {
 
 const tabNames = {
   welcome: 'intro',
-  patterns: 'patterns',
+  files: 'files',
   sounds: 'sounds',
   reference: 'reference',
   export: 'export',
@@ -237,7 +237,7 @@ function PanelNav({ children, className, ...props }) {
 function PanelContent({ context, tab }) {
   useLogger();
   switch (tab) {
-    case tabNames.patterns:
+    case tabNames.files:
       return <PatternsTab context={context} />;
     case tabNames.console:
       return <ConsoleTab />;
