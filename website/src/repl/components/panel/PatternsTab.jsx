@@ -8,7 +8,7 @@ import {
   useViewingPatternData,
   userPattern,
 } from '../../../user_pattern_utils.mjs';
-import { useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { getMetadata } from '../../../metadata_parser.js';
 import { useExamplePatterns } from '../../useExamplePatterns.jsx';
 import { parseJSON, isUdels } from '../../util.mjs';
@@ -69,7 +69,7 @@ function PatternButtons({ patterns, activePattern, onClick, started }) {
               key={id}
               showHiglight={id === viewingPatternID}
               showOutline={id === activePattern && started}
-              onClick={() => onClick(id)}
+              onClick={() => onClick(id, pattern)}
             />
           );
         })}
@@ -85,6 +85,7 @@ export function PatternsTab({ context }) {
   const [search, setSearch] = useState('');
   const activePattern = useActivePattern();
   const viewingPatternData = useViewingPatternData();
+  const { setEditPrebake } = context;
 
   const { userPatterns, patternAutoStart } = useSettings();
   const viewingPatternID = viewingPatternData?.id;
@@ -127,6 +128,20 @@ export function PatternsTab({ context }) {
       }),
     );
   }, [search, userPatterns]);
+
+  const handlePatternSelect = useCallback((id, pattern) => {
+    const meta = getMetadata(pattern.code);
+    if (meta['prebake'] !== undefined) {
+      setEditPrebake(true);
+    } else {
+      setEditPrebake(false);
+    }
+    updateCodeWindow(context, { ...userPatterns[id], collection: userPattern.collection }, patternAutoStart);
+
+    if (context.started && activePattern === id) {
+      context.handleEvaluate();
+    }
+  }, []);
 
   const importRef = useRef();
   return (
@@ -189,13 +204,7 @@ export function PatternsTab({ context }) {
         {/* bg-background */}
         {/* {patternFilter === patternFilterName.user && ( */}
         <PatternButtons
-          onClick={(id) => {
-            updateCodeWindow(context, { ...userPatterns[id], collection: userPattern.collection }, patternAutoStart);
-
-            if (context.started && activePattern === id) {
-              context.handleEvaluate();
-            }
-          }}
+          onClick={handlePatternSelect}
           patterns={visiblePatterns}
           started={context.started}
           activePattern={activePattern}

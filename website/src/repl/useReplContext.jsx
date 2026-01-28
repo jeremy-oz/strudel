@@ -189,6 +189,7 @@ export function useReplContext() {
   }, []);
 
   const [replState, setReplState] = useState({});
+  const [editPrebake, setEditPrebake] = useState(true);
   const { started, isDirty, error, activeCode, pending } = replState;
   const editorRef = useRef();
   const containerRef = useRef();
@@ -313,6 +314,8 @@ export function useReplContext() {
     error,
     editorRef,
     containerRef,
+    editPrebake,
+    setEditPrebake,
   };
   return context;
 }

@@ -1,4 +1,4 @@
-import { Bars3Icon, PlayIcon, StopIcon, XMarkIcon } from '@heroicons/react/16/solid';
+import { Bars3Icon, DocumentArrowDownIcon, PlayIcon, StopIcon, XMarkIcon } from '@heroicons/react/16/solid';
 import cx from '@src/cx.mjs';
 import { StrudelIcon } from '@src/repl/components/icons/StrudelIcon';
 import { useSettings, setIsZen, setIsPanelOpened, setActiveFooter as setTab } from '../../../settings.mjs';
@@ -96,24 +96,34 @@ export function Footer({ context, isEmbedded = false }) {
 }
 
 function MainMenu({ context, isEmbedded = false, className }) {
-  const { started, pending, isDirty, activeCode, handleTogglePlay, handleEvaluate, handleShare } = context;
+  const { started, editPrebake, pending, isDirty, activeCode, handleTogglePlay, handleEvaluate, handleShare } = context;
   const { isCSSAnimationDisabled } = useSettings();
+  const playTitle = editPrebake ? 'save' : started ? 'stop' : 'play';
   return (
     <div className={cx('flex text-sm max-w-full shrink-0 overflow-hidden text-foreground px-2 h-10', className)}>
       <button
         onClick={handleTogglePlay}
-        title={started ? 'stop' : 'play'}
-        className={cx('px-2 hover:opacity-50', !started && !isCSSAnimationDisabled && 'animate-pulse')}
+        title={playTitle}
+        className={cx('px-2 hover:opacity-50', !started && !editPrebake && !isCSSAnimationDisabled && 'animate-pulse')}
       >
         <span className={cx('flex items-center space-x-2')}>
-          {started ? <StopIcon className="w-5 h-5" /> : <PlayIcon className="w-5 h-5" />}
-          {!isEmbedded && <span>{pending ? '...' : started ? 'stop' : 'play'}</span>}
+          {editPrebake ? (
+            <DocumentArrowDownIcon className="w-5 h-5" />
+          ) : started ? (
+            <StopIcon className="w-5 h-5" />
+          ) : (
+            <PlayIcon className="w-5 h-5" />
+          )}
+          {!isEmbedded && <span>{pending ? '...' : playTitle}</span>}
         </span>
       </button>
       <button
         onClick={handleEvaluate}
         title="update"
-        className={cx('flex items-center space-x-1 px-2', !isDirty || !activeCode ? 'opacity-50' : 'hover:opacity-50')}
+        className={cx(
+          'flex items-center space-x-1 px-2',
+          !isDirty || !activeCode || editPrebake ? 'opacity-50' : 'hover:opacity-50',
+        )}
       >
         {!isEmbedded && <span>update</span>}
       </button>
@@ -205,7 +215,7 @@ export function RightPanel({ context }) {
 
 const tabNames = {
   welcome: 'intro',
-  files: 'files',
+  patterns: 'files',
   sounds: 'sounds',
   reference: 'reference',
   export: 'export',
@@ -213,7 +223,7 @@ const tabNames = {
   settings: 'settings',
 };
 if (TAURI) {
-  tabNames.files = 'files';
+  tabNames.patterns = 'files';
 }
 
 function PanelNav({ children, className, ...props }) {
@@ -237,7 +247,7 @@ function PanelNav({ children, className, ...props }) {
 function PanelContent({ context, tab }) {
   useLogger();
   switch (tab) {
-    case tabNames.files:
+    case tabNames.patterns:
       return <PatternsTab context={context} />;
     case tabNames.console:
       return <ConsoleTab />;
@@ -249,7 +259,7 @@ function PanelContent({ context, tab }) {
       return <ExportTab handleExport={context.handleExport} />;
     case tabNames.settings:
       return <SettingsTab started={context.started} />;
-    case tabNames.files:
+    case tabNames.patterns:
       return <FilesTab />;
     default:
       return <WelcomeTab context={context} />;
@@ -282,7 +292,7 @@ function Tabs({ className }) {
     >
       {Object.keys(tabNames).map((key) => {
         const val = tabNames[key];
-        return <PanelTab key={key} isSelected={tab === val && isPanelOpen} label={key} onClick={() => setTab(val)} />;
+        return <PanelTab key={key} isSelected={tab === val && isPanelOpen} label={val} onClick={() => setTab(val)} />;
       })}
     </div>
   );
