@@ -24,6 +24,7 @@ module.exports = {
         background: 'var(--st-background)',
         lineBackground: 'var(--st-line-background)',
         foreground: 'var(--st-foreground)',
+        muted: 'var(--st-muted)',
         caret: 'var(--st-caret)',
         selection: 'var(--st-selection)',
         selectionMatch: 'var(--st-selection-match)',
