@@ -117,8 +117,6 @@ export const $settings = computed(settingsMap, (state) => {
   };
 });
 
-export const parseBoolean = (booleanlike) => ([true, 'true'].includes(booleanlike) ? true : false);
-
 export function useSettings() {
   return useStore($settings);
 }
