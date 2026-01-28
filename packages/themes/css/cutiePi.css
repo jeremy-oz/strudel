@@ -20,12 +20,13 @@
   --st-background: white;
   --st-line-background: transparent;
   --st-foreground: var(--deep-purple);
+  --st-muted: #5c019a50;
   --st-caret: #797977;
   --st-selection: var(--yellow-pink);
   --st-line-highlight: var(--pink-accent);
 
   /* Gutter */
-  --st-gutter-background: var(--grey);
+  --st-gutter-background: var(--pink-accent);
   --st-gutter-foreground: var(--light-grey);
 
   /* Syntax Highlighting - Semantic Groups */

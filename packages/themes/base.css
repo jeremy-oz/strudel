@@ -25,6 +25,9 @@
   --st-line-background: color-mix(in srgb, var(--st-background) 50%, transparent);
   --st-line-highlight: color-mix(in srgb, var(--st-background) 50%, transparent);
 
+  /* Muted text color for placeholders, disabled elements, etc. */
+  --st-muted: color-mix(in srgb, var(--st-foreground) 50%, transparent);
+
   --st-gutter-background: transparent;
   --st-gutter-foreground: color-mix(in srgb, var(--st-foreground) 50%, transparent);
 }

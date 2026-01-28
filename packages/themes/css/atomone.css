@@ -12,6 +12,7 @@
   --st-background: #272c35;
   --st-line-background: #272c3599;
   --st-foreground: #9d9b97;
+  --st-muted: hsl(220, 14%, 41%);
   --st-caret: #797977;
   --st-selection: #3d4c64;
   --st-line-highlight: #2e3f5940;

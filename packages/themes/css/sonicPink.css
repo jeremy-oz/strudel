@@ -20,6 +20,7 @@
   --st-background: #000000;
   --st-line-background: transparent;
   --st-foreground: var(--hex-4);
+  --st-muted: var(--hex-6);
   --st-caret: var(--hex-4);
   --st-selection: var(--hex-6);
   --st-line-highlight: var(--hex-0);

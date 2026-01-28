@@ -17,6 +17,7 @@
   --st-background: var(--hex-0);
   --st-line-background: transparent;
   --st-foreground: var(--hex-2);
+  --st-muted: var(--hex-3);
   --st-caret: var(--hex-2);
   --st-selection: var(--hex-3);
   --st-line-highlight: var(--hex-1);
