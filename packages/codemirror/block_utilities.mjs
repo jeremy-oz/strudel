@@ -44,7 +44,7 @@ export const evalBlock = (strudelMirror) => {
     if (block) {
       // Flash the block being evaluated
       strudelMirror.flash(200, { from: a, to: b });
-      strudelMirror.repl.evaluateBlock(block, true, { range });
+      strudelMirror.repl.evaluateBlock(block, true, { range, fullCode: code });
     }
   }
   return true;

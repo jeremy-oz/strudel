@@ -39,7 +39,7 @@ const miniLocations = StateField.define({
               // this green is only to verify that the decoration moves when the document is edited
               // it will be removed later, so the mark is not visible by default
               attributes: { style: `background-color: #00CA2880` },
-            }).range(...range); // -> Decoration
+            }).range(...range);
           });
 
           const previousMarks = stateMiniLocations
@@ -222,18 +222,9 @@ export const highlightExtension = [
   miniLocationHighlights,
 ];
 
-export const isPatternHighlightingEnabled = (on, config) => {
-  // NOTE:
-  // Modified this function to always return the highlightExtension, and instead just toggle whether or not the miniLocations are displayed.
-  // This is because block based evaluation only updates regions of miniLocations, and those updates need to be kept track of constantly.
-  // The setTimeout was also removed because it conflicted with the range-specific updates required by
-  // block based evaluation.
-  // Not sure if this is the best approach, but for block based eval I can't think of a better way to do it.
-
-  if (config) {
-    // Toggle the display state for miniLocations
-    config.editor.dispatch({ effects: displayMiniLocations.of(on) });
-  }
-
-  return Prec.highest(highlightExtension);
+export const isPatternHighlightingEnabled = (on) => {
+  // Install visuals only when enabled; always keep tracking field for block eval
+  // When disabled, we install just `miniLocations` so range-aware updates persist
+  // without triggering decoration recomputation each frame.
+  return on ? Prec.highest(highlightExtension) : Prec.highest([miniLocations]);
 };

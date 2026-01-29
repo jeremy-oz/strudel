@@ -85,6 +85,8 @@ export function repl({
   let lastActiveVisualizerLabel = null;
   // Track which patterns belong to which blocks: { blockRange: [patternKeys] }
   let blockPatterns = new Map();
+  // Track label positions for offset tracking
+  let labelPositions = new Map();
 
   // Helper function to collect properties from all code blocks (handles both labeled and anonymous blocks)
   function collectFromBlocks(property) {
@@ -98,6 +100,53 @@ export function repl({
     });
   }
 
+  // Helper function to shift a location by an offset
+  function shiftLocation(loc, offset) {
+    if (Array.isArray(loc)) {
+      return [loc[0] + offset, loc[1] + offset];
+    }
+    return {
+      ...loc,
+      from: (loc.from ?? 0) + offset,
+      to: (loc.to ?? 0) + offset,
+      start: loc.start !== undefined ? (loc.start ?? 0) + offset : undefined,
+      end: loc.end !== undefined ? (loc.end ?? 0) + offset : undefined,
+    };
+  }
+
+  // Update stored block positions when blocks move in the document
+  function updateBlockPositions(fullCode) {
+    const labelPattern = /^\s*(\w+)\s*:/gm;
+    const newLabelPositions = new Map();
+    let match;
+
+    while ((match = labelPattern.exec(fullCode)) !== null) {
+      const labelStart = match.index + match[0].indexOf(match[1]);
+      newLabelPositions.set(match[1], labelStart);
+    }
+
+    for (const [labelName, block] of Object.entries(codeBlocks)) {
+      if (labelName.startsWith('_decl:')) continue;
+      if (!labelPositions.has(labelName) || !newLabelPositions.has(labelName)) continue;
+
+      const offset = newLabelPositions.get(labelName) - labelPositions.get(labelName);
+      if (offset === 0) continue;
+
+      // Shift all position data by the offset
+      block.range = [block.range[0] + offset, block.range[1] + offset];
+      block.miniLocations = block.miniLocations.map((loc) => shiftLocation(loc, offset));
+      block.sliders = block.sliders.map((s) => ({ ...s, from: s.from + offset, to: s.to + offset }));
+      block.widgets = block.widgets.map((w) => ({
+        ...w,
+        from: (w.from ?? 0) + offset,
+        to: (w.to ?? 0) + offset,
+        index: w.index !== undefined ? w.index + offset : undefined,
+      }));
+    }
+
+    labelPositions = newLabelPositions;
+  }
+
   // Helper function to process a single labeled block
   function processLabeledBlock(labels, i, code, options, meta) {
     const label = labels[i];
@@ -107,7 +156,9 @@ export function repl({
     const labelRange = [label.index + options.range[0], label.end + options.range[0]];
 
     // Calculate the full block range (from label start to next label start)
-    const blockStart = label.index + options.range[0];
+    // For first label, include everything from block start (for const declarations)
+    // For subsequent labels, only include from label position (to avoid duplicates)
+    const blockStart = i === 0 ? options.range[0] : label.index + options.range[0];
     const blockEnd = nextLabel.index + options.range[0];
 
     const blockWidgets = (meta?.widgets || []).filter((widget) => {
@@ -174,6 +225,10 @@ export function repl({
 
     // Clean up any blocks with conflicting ranges (including declaration blocks)
     cleanupConflictingRanges(codeBlocks, label.name, options.range);
+
+    // Also clean up solo/non-solo variant (sine: <-> Ssine:)
+    const soloAlt = label.name.startsWith('S') ? label.name.slice(1) : 'S' + label.name;
+    delete codeBlocks[soloAlt];
   }
 
   // helper
@@ -442,6 +497,12 @@ export function repl({
       throw new Error('no code to evaluate');
     }
     try {
+      // Update block positions based on label position changes
+      // options.fullCode should contain the full document code for position tracking
+      if (options.fullCode) {
+        updateBlockPositions(options.fullCode);
+      }
+
       updateState({ code, pending: true });
       await injectPatternMethods();
       setTime(() => scheduler.now()); // TODO: refactor?
