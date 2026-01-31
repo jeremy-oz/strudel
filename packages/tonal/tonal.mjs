@@ -409,8 +409,8 @@ export const { pcscale } = register(['pcscale'], (scale, pat) => {
  * To use the function properly with microtuning without MIDI,
  * you can use `.xen()` and `.freq()` and not use `note()` for the pattern.
  * @example
- * (irand(27)).seg(14).edopcscale(19,"0:<3 4!3>:5:8:<11!2 12!2>:13:<16 15>")
- * .xen("19edo").freq().s("sine")
+ * (irand(27)).seg(14).edopcscale(19,"0:<3 4!3>:5:8:<11!2 12!2>:13:<16 15>").sub(19)
+ * .xen("19edo").freq().s("sine").room(2)
  */
 export const { edopcscale } = register(['edopcscale'], (edo, scale, pat) => {
   return __pcscale(edo, scale, pat);
