@@ -366,14 +366,14 @@ const __pcscale = (edo, scale, pat) => {
  * The next octave will be used.
  * @example
  * Major scale in the familiar 12-TET
- * note(sine.range(0,12).add(48).seg(18).pcscale("0:2:4:5:7:9:11")).s("sine")
+ * note(sine.range(0,12).round().add(20).seg(18).pcscale("0:2:4:5:7:9:11")).s("sine")
  * Pitch class notation is useful for hexatonic scales,
  * don't have commonly accepted names. 
- * note(sine.range(0,8).add(48).seg(18).pscale("0:2:4:7:9:11")).s("sine")
+ * note(sine.range(0,8).round().add(24).seg(18).pcscale("0:2:4:7:9:11")).s("sine")
  * @example
  * Notes in the scale do not need to be in increasing order,
  * nor do they need to be less than 12. This example shows octave displacement.
- * note(sine.range(0,12).add(48).seg(18).pscale("0:14:4:5:7:21:11")).s("sine")
+ *   note(sine.range(0,14).round().add("<23 25 26>/2").seg(20).pcscale("0:14:4:5:7:21:11")).s("sine")
  * @name pcscale
  * @tags tonal
  * @param scale { Pattern }
@@ -398,7 +398,7 @@ export const { pcscale } = register(['pcscale'], (scale, pat) => {
  * Major scale in 31-EDO (you must be using MIDI and
  *  microtuning as above for this to sound right)
  * @example
- * note(sine.range(0,11).seg(14).edopcscale("0:5:10:13:18:23:28")).midi().midichan(1)
+ * note(irand(20).add(30).seg(18).pcscale("0:14:4:5:7:21:11")).midi().midichan(1)
  *
  * Without using MIDI, you can still use edopcscale.
  * You can even use it to pattern the definition of an octave,
