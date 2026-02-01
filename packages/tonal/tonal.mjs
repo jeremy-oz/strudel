@@ -349,7 +349,7 @@ const __pcscale = (edo, scale, pat) => {
     if (isObject) {
       delete hap.value.n; // remove n so it won't cause trouble
     }
-    // here we scale degree based on the mod remainder,
+    // here we choose the scale degree based on the mod remainder,
     // then transpose it by an octave times the mod quotient.
     note =  scale[note % scale.length] + edo * Math.floor(note / scale.length);
 
@@ -358,59 +358,106 @@ const __pcscale = (edo, scale, pat) => {
 };
 
 /**
- * This function enables using custom scales that maybe don't have a
- * widely accepted name.
+ * This function creates custom scales that may not have a
+ * widely accepted name or be included in existing scale dictionaries.
  * Define them on-the-fly with the pitch classes you want to use.
+ *
  * Zero will be mapped to the first note in the scale.
+ *
  * When the input notes exceed the octave (12 chromatic notes),
- * The next octave will be used.
+ * the next octave will be used.  
+ *
+ * This function maps integers to different integers, and assumes 
+ * the chromatic parent scale has 12 steps.
+ * Because of this, you can use it independently from `.scale()`, `.xen()`,
+ * and other functions that operate on notes.
+ *
+ *  In these examples, `pcscale` is added to the patterns inside the `note()` function
+ *
  * @example
- * Major scale in the familiar 12-TET
+ * // Major scale in the familiar 12-TET
+ * note("0 1 2 3 4 5 6 7 8".add(24).pcscale("0:2:4:5:7:9:11")).s("tri")
+ * @example
+ * // Major scale in the familiar 12-TET, using a sampled mathematical signal
  * note(sine.range(0,12).round().add(20).seg(18).pcscale("0:2:4:5:7:9:11")).s("sine")
- * Pitch class notation is useful for hexatonic scales,
- * don't have commonly accepted names. 
+ * @example
+ * // Pitch class notation is useful for hexatonic scales, which don't have commonly accepted names. 
  * note(sine.range(0,8).round().add(24).seg(18).pcscale("0:2:4:7:9:11")).s("sine")
  * @example
- * Notes in the scale do not need to be in increasing order,
- * nor do they need to be less than 12. This example shows octave displacement.
- *   note(sine.range(0,14).round().add("<23 25 26>/2").seg(20).pcscale("0:14:4:5:7:21:11")).s("sine")
+ * // Notes in the scale do not need to be in increasing order,
+ * // nor do they need to be less than 12. 
+ * // But this does yield a different effect, 
+ * // changing the order of the mapping.  
+ * // This example shows octave displacement and non-monotonic order.
+ *  note(sine.range(0,14).round().add("<23 25 26>/2").seg(20)
+ *  .pcscale("0:14:5:4:7:21:11")).s("sine")._punchcard()
+ *  @example
+ * // because pcscale operates on numbers, not notes, you can use it upstream of .scale()
+ * // This example also shows patterning the scale definitions
+ * note("0 1 2 3 4 5 6 7 8".fast(3)
+ *    .pcscale("<[0:4:5:7:9:11] <[0:2:4:5:7:9:11] [-5:2:4:5:7:9:12]>>"))
+ *    .s("tri").scale("C:minor")
  * @name pcscale
  * @tags tonal
  * @param scale { Pattern }
  */
-
 export const { pcscale } = register(['pcscale'], (scale, pat) => {
   return __pcscale(12, scale, pat);
 });
 
-/*
- * edopcscale:  specify pitch classes for EDO scales
- * @name edopcscale
- * @param {integer | Pattern } edo the number of Equal Divisions per Octave.
- * @param { Pattern } scale, an array of pitch classes,
- * e.g "0:3:5:8:11:13:16", the minor scale in 19-EDO.
+/** This function is for creating scales
+ * that don't repeat after 12 chromatic notes, but after a different number
+ * of chromatic notes (like 19, 22, or 7, or any integer.)
  *
- * Useful for sending MIDI to EDO-tuned VSTs
- * (via MTS-ESP ODDSound and/or .scl and .tun files).
- * Check out the xen wiki's list of microtunable VSTs
- * (https://en.xen.wiki/w/List_of_Microtonal_Software_Plugins)
+ * It can be used for xenharmonic EDO scales
+ * that divide the octave into many steps.
+ * There are two approaches:
  *
- * Major scale in 31-EDO (you must be using MIDI and
- *  microtuning as above for this to sound right)
+ *  - Using `xen().freq()` for synthesis in strudel,
+ *
+ *  - or with `midi().midichan()` to send MIDI to external microtuned synths. 
+ *
+ * Alternatively, without xen() or midi(), this function may be used to 
+ * "change the definition of the octave" in 12-TET, leading to
+ * interesting chromaticism.
+ *
+ * This is a port of the function `tScale'` from TidalCycles
  * @example
- * note(irand(20).add(30).seg(18).pcscale("0:14:4:5:7:21:11")).midi().midichan(1)
- *
- * Without using MIDI, you can still use edopcscale.
- * You can even use it to pattern the definition of an octave,
- * resulting in a chromatic 12-TET melody.
+ * // a basic approach is using `.xen()` with `.freq()`
+ * // major scale in 19-EDO.  
+ * // Notice how the major third interval (the longer note here)
+ * // is much flatter than a 12-TET major third,
+ * // and flatter than a JI major third.
+ * "0 1 2@2 7 [6 5] 4 3".edopcscale(19, "0:3:6:8:11:14:17")
+ *   .xen("19edo").freq()
  * @example
+ * // a more advanced example, with voice leading achieved
+ * // by patterning the 19-EDO scale.
+ * (irand(27)).seg(14).edopcscale(19,"0:<3 4!3>:5:8:<11!2 12!2>:13:<16 15>").sub(19)
+ *   .xen("19edo").freq().s("sine").room(2)
+ * @example
+ * // This function is also useful for sending MIDI to microtuned VSTs
+ * // (via MTS-ESP ODDSound and/or .scl and .tun files) particularly 
+ * // for scales with > 12 notes per MIDI octave.
+ * // Check out the xen wiki's list of microtunable VSTs
+ * // (https://en.xen.wiki/w/List_of_Microtonal_Software_Plugins)
+ * // This example shows the major scale in 31-EDO. 
+ * // You must be using MIDI for this to work,
+ * // and microtuning externally (e.g. .scl as above)
+ * // for this to sound right.
+ * note(irand(20).add(30).seg(18)
+ *     .pcscale("0:14:4:5:7:21:11"))
+ * .midi().midichan(1)
+ * @example
+ * // Without using MIDI or xen().freq(), you can still use edopcscale.
+ * // You can use it to pattern the definition of an octave,
+ * // resulting in a chromatic 12-TET melody.
  * note(irand(13).add(20).seg(16).rib(0,2).edopcscale("<12 13 14 15>", "0:<5 24>:7:9:11")).s("sine")
  *    .room(1).room(3)
- * To use the function properly with microtuning without MIDI,
- * you can use `.xen()` and `.freq()` and not use `note()` for the pattern.
- * @example
- * (irand(27)).seg(14).edopcscale(19,"0:<3 4!3>:5:8:<11!2 12!2>:13:<16 15>").sub(19)
- * .xen("19edo").freq().s("sine").room(2)
+ * @name edopcscale
+ * @tags tonal
+ * @param {integer | Pattern } edo - the number of Equal Divisions per Octave.
+ * @param { Pattern } scale - an array of pitch classes, e.g "0:3:5:8:11:13:16", the minor scale in 19-EDO.
  */
 export const { edopcscale } = register(['edopcscale'], (edo, scale, pat) => {
   return __pcscale(edo, scale, pat);
