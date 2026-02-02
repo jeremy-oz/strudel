@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { defaultSettings, settingsMap, useSettings } from '../../../settings.mjs';
 import { themes } from '@strudel/codemirror';
 import { confirmAndReloadPage, isUdels } from '../../util.mjs';
@@ -21,6 +22,14 @@ export function Textbox({ onChange, className, ...inputProps }) {
   return (
     <input className={cx('px-2', inputClass, className)} onChange={(e) => onChange(e.target.value)} {...inputProps} />
   );
+}
+
+function isJSONString(json) {
+  let ok = false;
+  try {
+    ok = !!JSON.parse(json);
+  } catch (e) {}
+  return ok;
 }
 
 function Checkbox({ label, value, onChange, disabled = false }) {
@@ -103,6 +112,29 @@ function FormItem({ label, children, sublabel }) {
   );
 }
 
+function FormFieldSet({ legend, children }) {
+  return (
+    <fieldset className="p-2 border-2 border-solid border-foreground rounded-md">
+      <legend>{legend}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
+function TextareaItem({ value, className, onChange }) {
+  return (
+    <textarea
+      className={cx(
+        'p-2 text-xs bg-background rounded-md  border-foreground text-foreground placeholder-foreground',
+        className,
+      )}
+      onChange={(e) => onChange(e.target.value)}
+      rows={value.split('\n').length}
+      value={value}
+    ></textarea>
+  );
+}
+
 const themeOptions = Object.fromEntries(Object.keys(themes).map((k) => [k, k]));
 const fontFamilyOptions = {
   monospace: 'monospace',
@@ -121,6 +153,42 @@ const fontFamilyOptions = {
   PressStart: 'PressStart2P',
   'we-come-in-peace': 'we-come-in-peace',
   galactico: 'galactico',
+};
+
+const multiviewGridStylesOptions = {
+  '{}': 'custom',
+  [JSON.stringify(
+    {
+      grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, calc(100%/3))', gridAutoRows: '%LINEHEIGHT%' },
+      items: { gridRowEnd: 'span %LINECOUNT%' },
+    },
+    null,
+    2,
+  )]: '3 columns / implicit rows based on code line height',
+  [JSON.stringify(
+    {
+      grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, calc(100%/4))', gridAutoRows: '%LINEHEIGHT%' },
+      items: { gridRowEnd: 'span %LINECOUNT%' },
+    },
+    null,
+    2,
+  )]: '4 columns / implicit rows based on code line height',
+  [JSON.stringify(
+    {
+      grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, calc(100%/5))', gridAutoRows: '%LINEHEIGHT%' },
+      items: { gridRowEnd: 'span %LINECOUNT%' },
+    },
+    null,
+    2,
+  )]: '5 columns / implicit rows based on code line height',
+  [JSON.stringify(
+    {
+      grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, calc(100%/6))', gridAutoRows: '%LINEHEIGHT%' },
+      items: { gridRowEnd: 'span %LINECOUNT%' },
+    },
+    null,
+    2,
+  )]: '6 columns / implicit rows based on code line height',
 };
 
 export function SettingsTab({ started }) {
@@ -151,9 +219,18 @@ export function SettingsTab({ started }) {
     patternAutoStart,
     includePrebakeScriptInShare,
     isBlockBasedEvalEnabled,
+    isMultiviewEnabled,
+    multiviewSeparator,
+    multiviewHideSeparatorLines,
+    multiviewGridStyles,
   } = useSettings();
   const shouldAlwaysSync = isUdels();
   const canChangeAudioDevice = AudioContext.prototype.setSinkId != null;
+  const [multiviewGridStylesCustom, setMultiviewGridStylesCustom] = useState(
+    (multiviewGridStylesOptions[multiviewGridStyles] || 'custom') === 'custom'
+      ? multiviewGridStyles
+      : multiviewGridStyles.replace('{', '{..customize your grid/item styles by writing a valid json'),
+  );
   return (
     <div className="p-4 text-foreground space-y-4 w-full" style={{ fontFamily }}>
       {canChangeAudioDevice && (
@@ -307,6 +384,46 @@ export function SettingsTab({ started }) {
           onChange={(cbEvent) => settingsMap.setKey('isMultiCursorEnabled', cbEvent.target.checked)}
           value={isMultiCursorEnabled}
         />
+        <FormFieldSet legend="Multiview configuration (split views)">
+          <Checkbox
+            label="Enable Multiview"
+            onChange={(cbEvent) => settingsMap.setKey('isMultiviewEnabled', cbEvent.target.checked)}
+            value={isMultiviewEnabled}
+          />
+          <br />
+          Separator:{' '}
+          <Textbox
+            value={multiviewSeparator}
+            onChange={(v) => {
+              settingsMap.setKey('multiviewSeparator', v);
+            }}
+          />
+          <br />
+          <Checkbox
+            label="Hide config lines (separator & local config)"
+            onChange={(cbEvent) => settingsMap.setKey('multiviewHideSeparatorLines', cbEvent.target.checked)}
+            value={multiviewHideSeparatorLines}
+          />
+          <FormItem label="Multiview grid / items styles :">
+            <SelectInput
+              options={multiviewGridStylesOptions}
+              value={multiviewGridStylesOptions[multiviewGridStyles] ? multiviewGridStyles : '{}'}
+              onChange={(v) => settingsMap.setKey('multiviewGridStyles', v)}
+            />
+            {(multiviewGridStylesOptions[multiviewGridStyles] || 'custom') === 'custom' && (
+              <TextareaItem
+                onChange={(v) => {
+                  setMultiviewGridStylesCustom(v);
+                  if (isJSONString(v)) {
+                    settingsMap.setKey('multiviewGridStyles', v);
+                  }
+                }}
+                value={multiviewGridStylesCustom}
+                className={isJSONString(multiviewGridStylesCustom) ? '' : 'bg-selection'}
+              />
+            )}
+          </FormItem>
+        </FormFieldSet>
         <Checkbox
           label="Enable Block-based Evaluation (EXPERIMENTAL)"
           onChange={(cbEvent) => settingsMap.setKey('isBlockBasedEvalEnabled', cbEvent.target.checked)}

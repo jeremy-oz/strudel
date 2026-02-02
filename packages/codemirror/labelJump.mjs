@@ -1,8 +1,9 @@
 import { EditorSelection } from '@codemirror/state';
 import { SearchCursor } from '@codemirror/search';
+import { multiviewPlugin, searchViewByPos } from './multiview.mjs';
 
 export function jumpToCharacter(view, character, direction = 1) {
-  const { state, dispatch } = view;
+  const { state } = view;
   const pos = state.selection.main.head;
   const cursor = new SearchCursor(state.doc, character);
 
@@ -23,7 +24,15 @@ export function jumpToCharacter(view, character, direction = 1) {
   if (jumpPos == null) {
     return false;
   }
-  dispatch({
+
+  // compatibility with multiview mode
+  // the target pos could be in another EditorView
+  if (view.plugin(multiviewPlugin)) {
+    view = searchViewByPos(jumpPos);
+  }
+
+  view.focus();
+  view.dispatch({
     selection: EditorSelection.cursor(jumpPos - 1),
     scrollIntoView: true,
   });

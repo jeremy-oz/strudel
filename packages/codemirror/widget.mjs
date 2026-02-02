@@ -54,49 +54,25 @@ export const widgetPlugin = ViewPlugin.fromClass(
       update.transactions.forEach((tr) => {
         if (tr.docChanged) {
           this.decorations = this.decorations.map(tr.changes);
-          const iterator = this.decorations.iter();
-          // Apply changes to iterator.from and iterator.to if docChanged
-          while (iterator.value) {
-            // when the widgets are moved, we need to tell the dom node the current position
-            // this is important because the widget functions have to work with the dom node
-            if (iterator.value?.widget instanceof BlockWidget) {
-              iterator.value.widget.from = iterator.from;
-              iterator.value.widget.to = iterator.to;
-            }
-            iterator.next();
-          }
         }
         for (let e of tr.effects) {
           if (e.is(setWidgetsInRange)) {
             // Block-aware widget update logic
             const { widgets, range } = e.value;
-            const [rangeStart, rangeEnd] = range;
+            const [blockFrom, blockTo] = range;
 
-            // Get existing widget widgets that should be preserved
-            const existingWidgets = [];
-            this.decorations.between(0, update.view.state.doc.length, (from, to, decoration) => {
-              if (decoration.widget instanceof BlockWidget) {
-                // Preserve widgets outside the evaluation range
-                // Use strict > for rangeEnd because when code is deleted, widget positions
-                // map to the deletion boundary (rangeEnd), and those should be removed, not preserved
-                if (from < rangeStart || from > rangeEnd) {
-                  existingWidgets.push({
-                    from: decoration.widget.from,
-                    to: decoration.widget.to,
-                    type: decoration.widget.type,
-                    index: decoration.widget.index,
-                    id: decoration.widget.id,
-                  });
-                }
-              }
-            });
-
-            // Merge preserved widgets with new widgets, deduplicating by ID
-            const mergedWidgets = [...existingWidgets, ...widgets].filter(
-              (widget, index, self) => index === self.findIndex((w) => w.type === widget.type && w.id === widget.id),
+            const newWidgets = getWidgets(
+              widgets.filter(({ from, to }) => blockFrom <= from && to <= blockTo),
+              update.view,
             );
 
-            this.decorations = Decoration.set(getWidgets(mergedWidgets, update.view));
+            this.decorations = this.decorations.update({
+              add: newWidgets,
+              sort: true,
+              filter: () => false,
+              filterFrom: blockFrom,
+              filterTo: blockTo,
+            });
           } else if (e.is(setWidgets)) {
             this.decorations = Decoration.set(getWidgets(e.value, update.view));
           }
@@ -124,17 +100,11 @@ export class BlockWidget extends WidgetType {
       widgetConfig = { type: 'unknown', from: 0, to: 0 };
     }
 
-    this.from = widgetConfig.from || 0;
-    this.originalFrom = widgetConfig.from || 0;
-    this.to = widgetConfig.to || this.from;
-    this.originalTo = widgetConfig.to || this.from;
     this.type = widgetConfig.type || 'unknown';
     this.index = widgetConfig.index || 0;
-    this.view = view;
 
     // Use range-based ID for stability, similar to sliders
     this.id = widgetConfig.id || getWidgetID?.(widgetConfig);
-    this.widgetConfig = widgetConfig;
   }
 
   eq(other) {
@@ -195,8 +165,8 @@ export function getActiveWidgets(view) {
     if (decoration.widget instanceof BlockWidget) {
       widgets.push({
         type: decoration.widget.type,
-        from: decoration.widget.from,
-        to: decoration.widget.to,
+        from,
+        to,
         index: decoration.widget.index,
         id: decoration.widget.id,
       });

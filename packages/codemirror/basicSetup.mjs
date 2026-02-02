@@ -26,7 +26,7 @@ export const basicSetup = (() => [
   //   lineNumbers(),
   //   highlightActiveLineGutter(),
   highlightSpecialChars(),
-  history(),
+  //history(),
   // foldGutter(),
   // drawSelection(),
   dropCursor(),

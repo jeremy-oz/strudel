@@ -21,53 +21,53 @@ const miniLocations = StateField.define({
     }
 
     for (let e of tr.effects) {
+      // note that miniLocations in e.value.range can come in 3 flavors
+      // - [from, to] afterEval from the transpiler. id will be from:to
+      // - [from, to, id] during multiview reconfiguration as we need to keep the
+      //   current ids to keep in sync with haps currently playing
       if (e.is(setMiniLocations)) {
         //block-based eval case
         if (e.value.range) {
-          const stateMiniLocations = getMiniLocationsFromDecorations(locations);
-
-          const normalized = e.value.locations
+          const [blockFrom, blockTo] = e.value.range;
+          // build Decorations of the new block
+          const marks = e.value.locations
             .filter(([from]) => from < tr.newDoc.length)
-            .map(([from, to]) => [from, Math.min(to, tr.newDoc.length)]);
-
-          const newIds = new Set(normalized.map((r) => r.join(':')));
-
-          const marks = normalized.map((range) => {
-            const id = range.join(':');
-            return Decoration.mark({
-              id,
-              // this green is only to verify that the decoration moves when the document is edited
-              // it will be removed later, so the mark is not visible by default
-              attributes: { style: `background-color: #00CA2880` },
-            }).range(...range); // -> Decoration
-          });
-
-          const previousMarks = stateMiniLocations
-            .filter(({ id }) => !newIds.has(id))
-            .map(({ from, to, id }) =>
-              Decoration.mark({
+            .map(([from, to, id]) => [from, Math.min(to, tr.newDoc.length), id])
+            .filter(([from, to]) => blockFrom <= from && to <= blockTo)
+            .map((range) => {
+              const id = range[2] || range.slice(0, 2).join(':');
+              return Decoration.mark({
                 id,
+                // this green is only to verify that the decoration moves when the document is edited
+                // it will be removed later, so the mark is not visible by default
                 attributes: { style: `background-color: #00CA2880` },
-              }).range(from, to),
-            );
+              }).range(...range.slice(0, 2));
+            });
 
-          locations = Decoration.set(previousMarks.concat(marks), true); // -> DecorationSet === RangeSet<Decoration>
+          locations = locations.update({
+            add: marks,
+            sort: true,
+            filter: () => false,
+            filterFrom: blockFrom,
+            filterTo: blockTo,
+          });
         } else {
           // this is called on eval, with the mini locations obtained from the transpiler
           // codemirror will automatically remap the marks when the document is edited
           // create a mark for each mini location, adding the range to the spec to find it later
           const marks = e.value.locations
+            // sanitize locations
             .filter(([from]) => from < tr.newDoc.length)
-            .map(([from, to]) => [from, Math.min(to, tr.newDoc.length)])
-            .map(
-              (range) =>
-                Decoration.mark({
-                  id: range.join(':'),
-                  // this green is only to verify that the decoration moves when the document is edited
-                  // it will be removed later, so the mark is not visible by default
-                  attributes: { style: `background-color: #00CA2880` },
-                }).range(...range), // -> Decoration
-            );
+            .map(([from, to, id]) => [from, Math.min(to, tr.newDoc.length), id])
+            .map((range) => {
+              const id = range[2] || range.slice(0, 2).join(':');
+              return Decoration.mark({
+                id,
+                // this green is only to verify that the decoration moves when the document is edited
+                // it will be removed later, so the mark is not visible by default
+                attributes: { style: `background-color: #00CA2880` },
+              }).range(...range.slice(0, 2)); // -> Decoration
+            });
           locations = Decoration.set(marks, true); // -> DecorationSet === RangeSet<Decoration>
         }
       }

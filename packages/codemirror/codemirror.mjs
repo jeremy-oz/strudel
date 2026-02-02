@@ -1,5 +1,5 @@
 import { closeBrackets } from '@codemirror/autocomplete';
-import { indentWithTab, toggleLineComment } from '@codemirror/commands';
+import { indentWithTab, history, undo, redo, toggleLineComment } from '@codemirror/commands';
 import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
 import { bracketMatching, defaultHighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { Compartment, EditorState, Prec } from '@codemirror/state';
@@ -18,7 +18,22 @@ import { isAutoCompletionEnabled } from './autocomplete.mjs';
 import { basicSetup } from './basicSetup.mjs';
 import { evalBlock } from './block_utilities.mjs';
 import { flash, isFlashEnabled } from './flash.mjs';
-import { highlightMiniLocations, isPatternHighlightingEnabled, updateMiniLocations } from './highlight.mjs';
+import {
+  highlightMiniLocations,
+  isPatternHighlightingEnabled,
+  updateMiniLocations,
+  getMiniLocations,
+} from './highlight.mjs';
+import {
+  multiviewExtension,
+  multiviewPlugin,
+  multiviewRangeFacet,
+  setGridStyles,
+  setViewFactory,
+  setViewSplitter,
+  setHideViewSplitterLines,
+  onDispatch,
+} from './multiview.mjs';
 import { keybindings } from './keybindings.mjs';
 import { jumpToCharacter } from './labelJump.mjs';
 import { getSliderWidgets, sliderPlugin, updateSliderWidgets } from './slider.mjs';
@@ -48,6 +63,7 @@ export const extensions = {
           EditorView.clickAddsSelectionRange.of((ev) => ev.metaKey || ev.ctrlKey),
         ]
       : [],
+  isMultiviewEnabled: (on) => (on ? multiviewExtension : []),
 };
 export const compartments = Object.fromEntries(Object.keys(extensions).map((key) => [key, new Compartment()]));
 
@@ -68,6 +84,10 @@ export const defaultSettings = {
   theme: 'strudelTheme',
   fontFamily: 'monospace',
   fontSize: 18,
+  isMultiviewEnabled: false,
+  multiviewSeparator: '//:',
+  multiviewHideSeparatorLines: false,
+  multiviewGridStyles: '{}',
 };
 
 export const codemirrorSettings = persistentAtom('codemirror-settings', defaultSettings, {
@@ -76,12 +96,21 @@ export const codemirrorSettings = persistentAtom('codemirror-settings', defaultS
 });
 
 // https://codemirror.net/docs/guide/
-export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, root, mondo, strudelMirror }) {
+export function initEditor({
+  initialCode = '',
+  onChange,
+  onEvaluate,
+  onStop,
+  onMultiview,
+  root,
+  mondo,
+  strudelMirror,
+  viewType,
+}) {
   const settings = codemirrorSettings.get();
   const initialSettings = Object.keys(compartments).map((key) =>
     compartments[key].of(extensions[key](parseBooleans(settings[key]))),
   );
-
   initTheme(settings.theme);
   let state = EditorState.create({
     doc: initialCode,
@@ -89,6 +118,7 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
       /* search(),
       highlightSelectionMatches(), */
       ...initialSettings,
+      viewType === 'editor' ? history() : [],
       basicSetup,
       mondo ? [] : javascript(),
       javascriptLanguage.data.of({
@@ -103,48 +133,60 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
       EditorView.updateListener.of((v) => onChange(v)),
       drawSelection({ cursorBlinkRate: 0 }),
       Prec.highest(
-        keymap.of([
-          {
-            key: 'Ctrl-Enter',
-            run: () => {
-              // issue with referencing settings, this works more reliably
-              if (strudelMirror?.isBlockBasedEvalEnabled) {
-                evalBlock(strudelMirror);
-                return true;
-              } else {
-                return onEvaluate?.();
-              }
+        keymap.of(
+          [
+            {
+              key: 'Ctrl-Enter',
+              run: (view) => {
+                // issue with referencing settings, this works more reliably
+                if (strudelMirror?.isBlockBasedEvalEnabled) {
+                  evalBlock(strudelMirror, view);
+                  return true;
+                } else {
+                  return onEvaluate?.();
+                }
+              },
             },
-          },
-          {
-            key: 'Alt-Enter',
-            run: () => {
-              if (strudelMirror?.isBlockBasedEvalEnabled) {
-                evalBlock(strudelMirror);
-                return true;
-              } else {
-                return onEvaluate?.();
-              }
+            {
+              key: 'Alt-Enter',
+              run: (view) => {
+                if (strudelMirror?.isBlockBasedEvalEnabled) {
+                  evalBlock(strudelMirror, view);
+                  return true;
+                } else {
+                  return onEvaluate?.();
+                }
+              },
             },
-          },
-          {
-            key: 'Ctrl-.',
-            run: () => onStop?.(),
-          },
-          {
-            key: 'Alt-.',
-            preventDefault: true,
-            run: () => onStop?.(),
-          },
-          {
-            key: 'Alt-w',
-            run: (view) => jumpToCharacter(view, '$', 1),
-          },
-          {
-            key: 'Alt-q',
-            run: (view) => jumpToCharacter(view, '$', -1),
-          },
-          /* {
+            {
+              key: 'Ctrl-.',
+              run: () => onStop?.(),
+            },
+            {
+              key: 'Alt-.',
+              preventDefault: true,
+              run: () => onStop?.(),
+            },
+            {
+              key: 'Alt-w',
+              run: (view) => jumpToCharacter(view, '$', 1),
+            },
+            {
+              key: 'Alt-q',
+              run: (view) => jumpToCharacter(view, '$', -1),
+            },
+            {
+              key: 'Alt-Ctrl-g',
+              run: (view) => onMultiview?.(view),
+            },
+            viewType === 'split'
+              ? [
+                  { key: 'Mod-z', run: (view) => undo(view.plugin(multiviewPlugin).getEditor()) },
+                  { key: 'Mod-y', mac: 'Mod-Shift-z', run: (view) => redo(view.plugin(multiviewPlugin).getEditor()) },
+                ]
+              : [],
+
+            /* {
             key: 'Ctrl-Shift-.',
             run: () => (onPanic ? onPanic() : onStop?.()),
           },
@@ -152,7 +194,8 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
             key: 'Ctrl-Shift-Enter',
             run: () => (onReEvaluate ? onReEvaluate() : onEvaluate?.()),
           }, */
-        ]),
+          ].flat(),
+        ),
       ),
     ],
   });
@@ -160,6 +203,7 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
   return new EditorView({
     state,
     parent: root,
+    dispatch: onDispatch,
   });
 }
 
@@ -214,7 +258,7 @@ export class StrudelMirror {
           }
         } else {
           this.drawer.stop();
-          updateMiniLocations(this.editor, []);
+          this.updateMiniLocations([]);
           cleanupDraw(true, id);
         }
       },
@@ -237,9 +281,10 @@ export class StrudelMirror {
         // range-aware update for block-based evaluation
         const range = options.range && options.range.length >= 2 ? options.range : null;
 
-        updateSliderWidgets(this.editor, sliders, range);
-        updateWidgets(this.editor, widgets, range);
-        updateMiniLocations(this.editor, this.miniLocations, range);
+        this.updateWidgets(sliders, updateSliderWidgets, range);
+        this.updateWidgets(widgets, updateWidgets, range);
+        this.updateMiniLocations(this.miniLocations, range);
+
         replOptions?.afterEval?.(options);
         // if no painters are set (.onPaint was not called), then we only need
         // the present moment (for highlighting)
@@ -254,21 +299,32 @@ export class StrudelMirror {
         }
       },
     });
-    this.cleanupDrawContext = () => cleanupDrawContext(id);
-    this.editor = initEditor({
-      root,
-      initialCode,
-      onChange: (v) => {
-        if (v.docChanged) {
-          this.code = v.state.doc.toString();
-          this.repl.setCode?.(this.code);
-        }
-      },
-      onEvaluate: () => this.evaluate(),
-      onStop: () => this.stop(),
-      mondo: replOptions.mondo,
-      strudelMirror: this,
-    });
+
+    this.createEditor = (viewType, doc) => {
+      return initEditor({
+        root,
+        initialCode: doc,
+        onChange: (v) => {
+          if (v.docChanged) {
+            this.code = v.state.doc.toString();
+            this.repl.setCode?.(this.code);
+          }
+        },
+        onEvaluate: () => this.evaluate(),
+        onStop: () => this.stop(),
+        onMultiview: (view) => {
+          const enabled = !!view.plugin(multiviewPlugin);
+          this.setMultiviewEnabled(!enabled);
+        },
+        onDispatch: onDispatch,
+        mondo: replOptions.mondo,
+        strudelMirror: this,
+        viewType,
+      });
+    };
+
+    this.editor = this.createEditor('editor', initialCode);
+    this.editor.strudelMirror = this;
 
     const cmEditor = this.root.querySelector('.cm-editor');
     if (cmEditor) {
@@ -281,6 +337,9 @@ export class StrudelMirror {
     const settings = codemirrorSettings.get();
     this.setFontSize(settings.fontSize);
     this.setFontFamily(settings.fontFamily);
+    if (parseBooleans(settings.isMultiviewEnabled)) {
+      this.setMultiviewSettings(settings);
+    }
 
     // stop this repl when another repl is started
     this.onStartRepl = (e) => {
@@ -316,6 +375,10 @@ export class StrudelMirror {
       }
     };
     document.addEventListener('repl-toggle-comment', this.onToggleComment);
+  }
+  getViews() {
+    const multiview = this.editor.plugin(multiviewPlugin);
+    return multiview ? multiview.getViews() : [this.editor];
   }
   draw(haps, time, painters) {
     painters?.forEach((painter) => painter(this.drawContext, time, haps, this.drawTime));
@@ -360,11 +423,33 @@ export class StrudelMirror {
       this.evaluate();
     }
   }
-  flash(ms, range) {
-    flash(this.editor, ms, range);
+  flash(ms, range, view) {
+    const views = view ? [view] : this.getViews();
+    views.forEach((v) => flash(v, ms, range));
+  }
+  updateWidgets(widgets, callback, block) {
+    this.getViews().forEach((v) => {
+      const range = v.state.facet(multiviewRangeFacet);
+      const filteredWidgets = range
+        ? widgets.filter(({ from, to }) => {
+            from ??= to; // widgets only have to
+            return from <= range.to && to >= range.from;
+          })
+        : widgets;
+      callback(v, filteredWidgets, block);
+    });
+  }
+  updateMiniLocations(locations, block) {
+    this.getViews().forEach((v) => {
+      const range = v.state.facet(multiviewRangeFacet);
+      const filteredLocations = range
+        ? locations.filter(([from, to]) => from <= range.to && to >= range.from)
+        : locations;
+      updateMiniLocations(v, filteredLocations, block);
+    });
   }
   highlight(haps, time) {
-    highlightMiniLocations(this.editor, time, haps);
+    this.getViews().forEach((v) => highlightMiniLocations(v, time, haps));
   }
   setFontSize(size) {
     this.root.style.fontSize = size + 'px';
@@ -376,12 +461,29 @@ export class StrudelMirror {
       scroller.style.fontFamily = family;
     }
   }
+  refreshDecorations() {
+      const curMiniLocations = this.getViews()
+        .flatMap((v) => getMiniLocations(v.state))
+        .map(({ from, to, id }) => [from, to, id]);
+      const curSliders = this.getViews().flatMap((v) => getSliderWidgets(v));
+      const curWidgets = this.getViews().flatMap((v) => getActiveWidgets(v));
+
+      setTimeout(() => {
+        this.updateWidgets(curWidgets, updateWidgets);
+        this.updateWidgets(curSliders, updateSliderWidgets);
+        this.updateMiniLocations(curMiniLocations);
+      }, 100);
+  }
   reconfigureExtension(key, value) {
     if (!extensions[key]) {
       console.warn(`extension ${key} is not known`);
       return;
     }
     value = parseBooleans(value);
+    if (key === 'isMultiviewEnabled') {
+      // collect widget configuration before reconfiguration is requested
+      this.refreshDecorations();
+    }
     const newValue = extensions[key](value, this);
     this.editor.dispatch({
       effects: compartments[key].reconfigure(newValue),
@@ -412,11 +514,24 @@ export class StrudelMirror {
   setAutocompletionEnabled(enabled) {
     this.reconfigureExtension('isAutoCompletionEnabled', enabled);
   }
+  setMultiviewEnabled(enabled) {
+    if (enabled) {
+      const settings = codemirrorSettings.get();
+      this.setMultiviewSettings(settings);
+    }
+    this.reconfigureExtension('isMultiviewEnabled', enabled);
+  }
+  setMultiviewSettings(settings) {
+    setViewFactory(this.createEditor.bind(null, 'split'));
+    setGridStyles(this.editor, JSON.parse(settings.multiviewGridStyles));
+    setViewSplitter(settings.multiviewSeparator);
+    setHideViewSplitterLines(parseBooleans(settings.multiviewHideSeparatorLines));
+  }
   updateSettings(settings) {
     this.setFontSize(settings.fontSize);
     this.setFontFamily(settings.fontFamily);
-    for (let key in extensions) {
-      this.reconfigureExtension(key, settings[key]);
+    if (parseBooleans(settings.isMultiviewEnabled)) {
+      this.setMultiviewSettings(settings);
     }
     // Update block-based eval setting on the instance
     if (settings.isBlockBasedEvalEnabled !== undefined) {
@@ -424,16 +539,22 @@ export class StrudelMirror {
     }
     const updated = { ...codemirrorSettings.get(), ...settings };
     codemirrorSettings.set(updated);
+
+    for (let key in extensions) {
+      this.reconfigureExtension(key, settings[key]);
+    }
   }
   changeSetting(key, value) {
     if (extensions[key]) {
       this.reconfigureExtension(key, value);
-      return;
     } else if (key === 'fontFamily') {
       this.setFontFamily(value);
     } else if (key === 'fontSize') {
       this.setFontSize(value);
     }
+    const settings = { [key]: value };
+    const updated = { ...codemirrorSettings.get(), ...settings };
+    codemirrorSettings.set(updated);
   }
   setCode(code) {
     const changes = {
@@ -443,7 +564,6 @@ export class StrudelMirror {
     };
     this.editor.dispatch({ changes });
   }
-  // used for debugging but could serve other purposes
   getActiveWidgets() {
     return getActiveWidgets(this.editor);
   }
@@ -451,7 +571,7 @@ export class StrudelMirror {
     return getSliderWidgets(this.editor);
   }
   getMiniLocations() {
-    return this.miniLocations;
+    return getMiniLocations(this.editor);
   }
   clear() {
     this.onStartRepl && document.removeEventListener('start-repl', this.onStartRepl);

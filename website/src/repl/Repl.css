@@ -17,6 +17,7 @@
 }
 #code .cm-content {
   padding-bottom: 50vh;
+  padding-top: 0;
 }
 #code .cm-line > * {
   background: var(--lineBackground);
@@ -58,6 +59,9 @@
   text-underline-offset: 0.22rem;
 }
 
+#code .cm-gutterElement.cm-activeLineGutter {
+  margin-top: 0px !important;
+}
 /* Override default styles from the codemirror inline css for autocomplete info tooltip*/
 .cm-tooltip.cm-completionInfo {
   padding: 0 !important;

@@ -34,6 +34,17 @@ export const defaultSettings = {
   isTabIndentationEnabled: false,
   isMultiCursorEnabled: false,
   isBlockBasedEvalEnabled: false,
+  isMultiviewEnabled: false,
+  multiviewSeparator: '//:',
+  multiviewHideSeparatorLines: false,
+  multiviewGridStyles: JSON.stringify(
+    {
+      grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, calc(100%/3))', gridAutoRows: '%LINEHEIGHT%' },
+      items: { gridRowEnd: 'span %LINECOUNT%' },
+    },
+    null,
+    2,
+  ),
   theme: 'strudelTheme',
   fontFamily: 'monospace',
   fontSize: 18,
@@ -91,6 +102,10 @@ export const $settings = computed(settingsMap, (state) => {
     isTabIndentationEnabled: parseBoolean(state.isTabIndentationEnabled),
     isMultiCursorEnabled: parseBoolean(state.isMultiCursorEnabled),
     isBlockBasedEvalEnabled: parseBoolean(state.isBlockBasedEvalEnabled),
+    isMultiviewEnabled: parseBoolean(state.isMultiviewEnabled),
+    multiviewSeparator: state.multiviewSeparator,
+    multiviewHideSeparatorLines: parseBoolean(state.multiviewHideSeparatorLines),
+    multiviewGridStyles: state.multiviewGridStyles,
     fontSize: Number(state.fontSize),
     panelPosition: state.activeFooter !== '' && !isUdels() ? state.panelPosition : 'bottom', // <-- keep this 'bottom' where it is!
     isPanelPinned: parseBoolean(state.isPanelPinned),

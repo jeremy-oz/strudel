@@ -1,5 +1,7 @@
 // Block-based evaluation utilities
 
+import { multiviewRangeFacet } from './multiview.mjs';
+
 export function getBlockRegions(code) {
   const chars = code.split('');
   let i = 0,
@@ -33,17 +35,35 @@ export function getBlockAt(code, cursor) {
   return null;
 }
 
-export const evalBlock = (strudelMirror) => {
-  const { state } = strudelMirror.editor;
-  const code = state.doc.toString();
-  const cursor = state.selection.main.head;
-  const range = getBlockAt(code, cursor);
+export const evalBlock = (strudelMirror, view) => {
+  const { state } = view;
+  const { doc } = state;
+  let offset = 0;
+  let from = 0;
+  let to = doc.length;
+  let cursor = state.selection.main.head;
+  // in multiview mode, you don't want block identification
+  // to spill over between views
+  const rangeView = state.facet(multiviewRangeFacet);
+  if (rangeView) {
+    from = offset = rangeView.from;
+    to = rangeView.to;
+    cursor = cursor - offset;
+  }
+  const code = doc.toString().slice(from, to);
+  let range = getBlockAt(code, cursor);
   if (range) {
-    const [a, b] = range;
+    let [a, b] = range;
     const block = code.slice(a, b);
+
     if (block) {
+      // back to absolute block position
+      a = a + offset;
+      b = b + offset;
+      range = [a, b];
+
       // Flash the block being evaluated
-      strudelMirror.flash(200, { from: a, to: b });
+      strudelMirror.flash(200, { from: a, to: b }, view);
       strudelMirror.repl.evaluateBlock(block, true, { range });
     }
   }
