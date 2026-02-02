@@ -393,7 +393,7 @@ const __pcscale = (edo, scale, pat) => {
  * // changing the order of the mapping.  
  * // This example shows octave displacement and non-monotonic order.
  *  note(sine.range(0,14).round().add("<23 25 26>/2").seg(20)
- *  .pcscale("0:14:5:4:7:21:11")).s("sine")._punchcard()
+ *  .pcscale("0:14:5:4:7:21:11")).s("sine")
  *  @example
  * // because pcscale operates on numbers, not notes, you can use it upstream of .scale()
  * // This example also shows patterning the scale definitions
