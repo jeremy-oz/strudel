@@ -321,7 +321,6 @@ export const scale = register(
   true, // preserve step count
 );
 
-
 /*
  Abstract function for `pcscale` (12-TET), and the more generalized `edopcscale`.
  (Behaves like toScale and toScale' in TidalCycles, respectively.
@@ -350,11 +349,11 @@ const __pcscale = (edo, scale, pat) => {
     }
     // Here we choose the scale degree based on the mod remainder,
     // then transpose it by an octave times the mod quotient.
-    //  Using `_mod` instead of `%` because the default 
-    //  `-5 % 3` in javascript yields 
-    //  -2 instead of 2.  
+    //  Using `_mod` instead of `%` because the default
+    //  `-5 % 3` in javascript yields
+    //  -2 instead of 2.
     //  (We always want a positive int from the operation)
-    note =  scale[_mod(note, scale.length)] + edo * Math.floor(note / scale.length);
+    note = scale[_mod(note, scale.length)] + edo * Math.floor(note / scale.length);
 
     return hap.withValue(() => (isObject ? { ...hap.value, note } : note));
   });
@@ -368,9 +367,9 @@ const __pcscale = (edo, scale, pat) => {
  * Zero will be mapped to the first note in the scale.
  *
  * When the input notes exceed the octave (12 chromatic notes),
- * the next octave will be used.  
+ * the next octave will be used.
  *
- * This function maps integers to different integers, and assumes 
+ * This function maps integers to different integers, and assumes
  * the chromatic parent scale has 12 steps.
  * Because of this, you can use it independently from `.scale()`, `.xen()`,
  * and other functions that operate on notes.
@@ -384,13 +383,13 @@ const __pcscale = (edo, scale, pat) => {
  * // Major scale in the familiar 12-TET, using a sampled mathematical signal
  * note(sine.range(0,12).round().add(20).seg(18).pcscale("0:2:4:5:7:9:11")).s("sine")
  * @example
- * // Pitch class notation is useful for hexatonic scales, which don't have commonly accepted names. 
+ * // Pitch class notation is useful for hexatonic scales, which don't have commonly accepted names.
  * note(sine.range(0,8).round().add(24).seg(18).pcscale("0:2:4:7:9:11")).s("sine")
  * @example
  * // Notes in the scale do not need to be in increasing order,
- * // nor do they need to be less than 12. 
- * // But this does yield a different effect, 
- * // changing the order of the mapping.  
+ * // nor do they need to be less than 12.
+ * // But this does yield a different effect,
+ * // changing the order of the mapping.
  * // This example shows octave displacement and non-monotonic order.
  *  note(sine.range(0,14).round().add("<23 25 26>/2").seg(20)
  *  .pcscale("0:14:5:4:7:21:11")).s("sine")
@@ -418,16 +417,16 @@ export const { pcscale } = register(['pcscale'], (scale, pat) => {
  *
  *  - Using `xen().freq()` for synthesis in strudel,
  *
- *  - or with `midi().midichan()` to send MIDI to external microtuned synths. 
+ *  - or with `midi().midichan()` to send MIDI to external microtuned synths.
  *
- * Alternatively, without xen() or midi(), this function may be used to 
+ * Alternatively, without xen() or midi(), this function may be used to
  * "change the definition of the octave" in 12-TET, leading to
  * interesting chromaticism.
  *
  * This is a port of the function `tScale'` from TidalCycles
  * @example
  * // a basic approach is using `.xen()` with `.freq()`
- * // major scale in 19-EDO.  
+ * // major scale in 19-EDO.
  * // Notice how the major third interval (the longer note here)
  * // is much flatter than a 12-TET major third,
  * // and flatter than a JI major third.
@@ -440,11 +439,11 @@ export const { pcscale } = register(['pcscale'], (scale, pat) => {
  *   .xen("19edo").freq().s("sine").room(2)
  * @example
  * // This function is also useful for sending MIDI to microtuned VSTs
- * // (via MTS-ESP ODDSound and/or .scl and .tun files) particularly 
+ * // (via MTS-ESP ODDSound and/or .scl and .tun files) particularly
  * // for scales with > 12 notes per MIDI octave.
  * // Check out the xen wiki's list of microtunable VSTs
  * // (https://en.xen.wiki/w/List_of_Microtonal_Software_Plugins)
- * // This example shows the major scale in 31-EDO. 
+ * // This example shows the major scale in 31-EDO.
  * // You must be using MIDI for this to work,
  * // and microtuning externally (e.g. .scl as above)
  * // for this to sound right.
@@ -465,5 +464,3 @@ export const { pcscale } = register(['pcscale'], (scale, pat) => {
 export const { edopcscale } = register(['edopcscale'], (edo, scale, pat) => {
   return __pcscale(edo, scale, pat);
 });
-
-

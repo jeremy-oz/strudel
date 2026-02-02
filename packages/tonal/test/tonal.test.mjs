@@ -126,4 +126,26 @@ describe('tonal', () => {
       expect(seq('c', 'c', 'c').transpose('1P', '2M', '3m').firstCycleValues).toEqual(['C', 'D', 'Eb']);
     });
   });
+  describe('pcscale', () => {
+    it('transposes notes by scale degrees, with octave wrapping', () => {
+      expect(
+        seq(0, 2, 3, 4, -2)
+          .pcscale([0, 2, 7])
+          .firstCycle()
+          .sort((a, b) => a.part.begin.sub(b.part.begin))
+          .map((a) => a.showWhole(true)),
+      ).toStrictEqual(['0/1 → 1/5: 0', '1/5 → 2/5: 7', '2/5 → 3/5: 12', '3/5 → 4/5: 14', '4/5 → 1/1: -10']);
+    });
+  });
+  describe('edopcscale', () => {
+    it('transposes notes by scale degrees with wrapping by octave != 12 notes', () => {
+      expect(
+        seq(-2, 0, 1, 2, 4)
+          .edopcscale(19, [0, 6, 11])
+          .firstCycle()
+          .sort((a, b) => a.part.begin.sub(b.part.begin))
+          .map((a) => a.showWhole(true)),
+      ).toStrictEqual(['0/1 → 1/5: -13', '1/5 → 2/5: 0', '2/5 → 3/5: 6', '3/5 → 4/5: 11', '4/5 → 1/1: 25']);
+    });
+  });
 });
