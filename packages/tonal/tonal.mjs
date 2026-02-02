@@ -337,9 +337,7 @@ const __pcscale = (edo, scale, pat) => {
   return pat.withHap((hap) => {
     const isObject = typeof hap.value === 'object';
     let note = isObject ? hap.value.n : hap.value;
-    if (typeof note === 'number') {
-      note = note;
-    }
+
     if (typeof note === 'string') {
       note = noteToMidi(note);
     }
