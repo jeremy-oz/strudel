@@ -322,7 +322,6 @@ export const scale = register(
 );
 
 
-
 /*
  Abstract function for `pcscale` (12-TET), and the more generalized `edopcscale`.
  (Behaves like toScale and toScale' in TidalCycles, respectively.
@@ -349,9 +348,13 @@ const __pcscale = (edo, scale, pat) => {
     if (isObject) {
       delete hap.value.n; // remove n so it won't cause trouble
     }
-    // here we choose the scale degree based on the mod remainder,
+    // Here we choose the scale degree based on the mod remainder,
     // then transpose it by an octave times the mod quotient.
-    note =  scale[note % scale.length] + edo * Math.floor(note / scale.length);
+    //  Using `_mod` instead of `%` because the default 
+    //  `-5 % 3` in javascript yields 
+    //  -2 instead of 2.  
+    //  (We always want a positive int from the operation)
+    note =  scale[_mod(note, scale.length)] + edo * Math.floor(note / scale.length);
 
     return hap.withValue(() => (isObject ? { ...hap.value, note } : note));
   });
