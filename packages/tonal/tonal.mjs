@@ -322,7 +322,7 @@ export const scale = register(
 );
 
 /*
- Abstract function for `pcscale` (12-TET), and the more generalized `edopcscale`.
+ Abstract function for `scalemap` (12-TET), and the more generalized `xenmap`.
  (Behaves like toScale and toScale' in TidalCycles, respectively.
  However, these use array notation and are patternable.)
  They allow creation of custom scales on the fly,
@@ -372,17 +372,17 @@ const __pcscale = (edo, scale, pat) => {
  * Because of this, you can use it independently from `.scale()`, `.xen()`,
  * and other functions that operate on notes.
  *
- *  In these examples, `pcscale` is added to the patterns inside the `note()` function
+ *  In these examples, `scalemap` is added to the patterns inside the `note()` function
  *
  * @example
  * // Major scale in the familiar 12-TET
- * note("0 1 2 3 4 5 6 7 8".add(24).pcscale("0:2:4:5:7:9:11")).s("tri")
+ * note("0 1 2 3 4 5 6 7 8".add(24).scalemap("0:2:4:5:7:9:11")).s("tri")
  * @example
  * // Major scale in the familiar 12-TET, using a sampled mathematical signal
- * note(sine.range(0,12).round().add(20).seg(18).pcscale("0:2:4:5:7:9:11")).s("sine")
+ * note(sine.range(0,12).round().add(20).seg(18).scalemap("0:2:4:5:7:9:11")).s("sine")
  * @example
  * // Pitch class notation is useful for hexatonic scales, which don't have commonly accepted names.
- * note(sine.range(0,8).round().add(24).seg(18).pcscale("0:2:4:7:9:11")).s("sine")
+ * note(sine.range(0,8).round().add(24).seg(18).scalemap("0:2:4:7:9:11")).s("sine")
  * @example
  * // Notes in the scale do not need to be in increasing order,
  * // nor do they need to be less than 12.
@@ -390,18 +390,19 @@ const __pcscale = (edo, scale, pat) => {
  * // changing the order of the mapping.
  * // This example shows octave displacement and non-monotonic order.
  *  note(sine.range(0,14).round().add("<23 25 26>/2").seg(20)
- *  .pcscale("0:14:5:4:7:21:11")).s("sine")
+ *  .scalemap("0:14:5:4:7:21:11")).s("sine")
  *  @example
- * // because pcscale operates on numbers, not notes, you can use it upstream of .scale()
+ * // because scalemap operates on numbers, not notes, you can use it upstream of .scale()
  * // This example also shows patterning the scale definitions
  * note("0 1 2 3 4 5 6 7 8".fast(3)
- *    .pcscale("<[0:4:5:7:9:11] <[0:2:4:5:7:9:11] [-5:2:4:5:7:9:12]>>"))
+ *    .scalemap("<[0:4:5:7:9:11] <[0:2:4:5:7:9:11] [-5:2:4:5:7:9:12]>>"))
  *    .s("tri").scale("C:minor")
- * @name pcscale
+ * @name scalemap
+ * @synonyms smap
  * @tags tonal
  * @param scale { Pattern }
  */
-export const { pcscale } = register(['pcscale'], (scale, pat) => {
+export const { scalemap, smap } = register(['scalemap', 'smap'], (scale, pat) => {
   return __pcscale(12, scale, pat);
 });
 
@@ -428,12 +429,12 @@ export const { pcscale } = register(['pcscale'], (scale, pat) => {
  * // Notice how the major third interval (the longer note here)
  * // is much flatter than a 12-TET major third,
  * // and flatter than a JI major third.
- * "0 1 2@2 7 [6 5] 4 3".edopcscale(19, "0:3:6:8:11:14:17")
+ * "0 1 2@2 7 [6 5] 4 3".xenmap(19, "0:3:6:8:11:14:17")
  *   .xen("19edo").freq()
  * @example
  * // a more advanced example, with voice leading achieved
  * // by patterning the 19-EDO scale.
- * (irand(27)).seg(14).edopcscale(19,"0:<3 4!3>:5:8:<11!2 12!2>:13:<16 15>").sub(19)
+ * (irand(27)).seg(14).xenmap(19,"0:<3 4!3>:5:8:<11!2 12!2>:13:<16 15>").sub(19)
  *   .xen("19edo").freq().s("sine").room(2)
  * @example
  * // This function is also useful for sending MIDI to microtuned VSTs
@@ -446,19 +447,20 @@ export const { pcscale } = register(['pcscale'], (scale, pat) => {
  * // and microtuning externally (e.g. .scl as above)
  * // for this to sound right.
  * note(irand(20).add(30).seg(18)
- *     .pcscale("0:14:4:5:7:21:11"))
+ *     .scalemap("0:14:4:5:7:21:11"))
  * .midi().midichan(1)
  * @example
- * // Without using MIDI or xen().freq(), you can still use edopcscale.
+ * // Without using MIDI or xen().freq(), you can still use xenmap.
  * // You can use it to pattern the definition of an octave,
  * // resulting in a chromatic 12-TET melody.
- * note(irand(13).add(20).seg(16).rib(0,2).edopcscale("<12 13 14 15>", "0:<5 24>:7:9:11")).s("sine")
+ * note(irand(13).add(20).seg(16).rib(0,2).xenmap("<12 13 14 15>", "0:<5 24>:7:9:11")).s("sine")
  *    .room(1).room(3)
- * @name edopcscale
+ * @name xenmap
+ * @synonyms xmap
  * @tags tonal
  * @param {integer | Pattern } edo - the number of Equal Divisions per Octave.
  * @param { Pattern } scale - an array of pitch classes, e.g "0:3:5:8:11:13:16", the minor scale in 19-EDO.
  */
-export const { edopcscale } = register(['edopcscale'], (edo, scale, pat) => {
+export const { xenmap, xmap } = register(['xenmap', 'xmap'], (edo, scale, pat) => {
   return __pcscale(edo, scale, pat);
 });

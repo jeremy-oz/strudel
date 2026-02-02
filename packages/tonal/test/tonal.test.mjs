@@ -130,7 +130,7 @@ describe('tonal', () => {
     it('transposes notes by scale degrees, with octave wrapping', () => {
       expect(
         seq(0, 2, 3, 4, -2)
-          .pcscale([0, 2, 7])
+          .scalemap([0, 2, 7])
           .firstCycle()
           .sort((a, b) => a.part.begin.sub(b.part.begin))
           .map((a) => a.showWhole(true)),
@@ -141,7 +141,7 @@ describe('tonal', () => {
     it('transposes notes by scale degrees with wrapping by octave != 12 notes', () => {
       expect(
         seq(-2, 0, 1, 2, 4)
-          .edopcscale(19, [0, 6, 11])
+          .xenmap(19, [0, 6, 11])
           .firstCycle()
           .sort((a, b) => a.part.begin.sub(b.part.begin))
           .map((a) => a.showWhole(true)),
