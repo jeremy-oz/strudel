@@ -462,17 +462,17 @@ export class StrudelMirror {
     }
   }
   refreshDecorations() {
-      const curMiniLocations = this.getViews()
-        .flatMap((v) => getMiniLocations(v.state))
-        .map(({ from, to, id }) => [from, to, id]);
-      const curSliders = this.getViews().flatMap((v) => getSliderWidgets(v));
-      const curWidgets = this.getViews().flatMap((v) => getActiveWidgets(v));
+    const curMiniLocations = this.getViews()
+      .flatMap((v) => getMiniLocations(v.state))
+      .map(({ from, to, id }) => [from, to, id]);
+    const curSliders = this.getViews().flatMap((v) => getSliderWidgets(v));
+    const curWidgets = this.getViews().flatMap((v) => getActiveWidgets(v));
 
-      setTimeout(() => {
-        this.updateWidgets(curWidgets, updateWidgets);
-        this.updateWidgets(curSliders, updateSliderWidgets);
-        this.updateMiniLocations(curMiniLocations);
-      }, 100);
+    setTimeout(() => {
+      this.updateWidgets(curWidgets, updateWidgets);
+      this.updateWidgets(curSliders, updateSliderWidgets);
+      this.updateMiniLocations(curMiniLocations);
+    }, 100);
   }
   reconfigureExtension(key, value) {
     if (!extensions[key]) {

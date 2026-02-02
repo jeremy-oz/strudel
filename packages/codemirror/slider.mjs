@@ -7,7 +7,7 @@ export let sliderValues = {};
 
 export class SliderWidget extends WidgetType {
   constructor(widgetConfig, view) {
-    const { id, min, max, step, value } = widgetConfig;
+    const { id, from, to, min, max, step, value } = widgetConfig;
     super();
 
     this.id = id || `${from}:${to}`;

@@ -106,7 +106,6 @@ export const setGridStyles = (view, styles) => {
   }
 };
 
-
 // configure the EditorView factory
 let factory;
 export const setViewFactory = (fn) => {
@@ -645,10 +644,12 @@ const getBlockPreambleRange = (doc, block, jsonOnly = false) => {
 // or {} depending on wether the slice is JSON.parsable
 const sliceJSON = (doc, range) => {
   const jsonString = range ? doc.sliceString(range.from, range.to).trim() : '';
-  let json = {};
+  let json;
   try {
     json = JSON.parse(jsonString);
-  } catch (e) {}
+  } catch (e) {
+    json = {};
+  }
   return json;
 };
 
@@ -766,8 +767,8 @@ export const multiviewPlugin = ViewPlugin.fromClass(
 
         const dom = this.view.dom;
         dom.setAttribute('style', 'background: transparent;');
-	
-	//gridStylesDefault = null;
+
+        //gridStylesDefault = null;
         this.editor = null;
 
         const views = this.getViews();
