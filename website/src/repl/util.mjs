@@ -79,6 +79,7 @@ export function loadModules() {
     import('@strudel/serial'),
     import('@strudel/soundfonts'),
     import('@strudel/csound'),
+    import('@strudel/kabelsalat'),
     import('@strudel/tidal'),
     import('@strudel/gamepad'),
     import('@strudel/motion'),

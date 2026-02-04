@@ -7,7 +7,6 @@ import FFT from './fft.js';
 import { getDistortionAlgorithm } from './helpers.mjs';
 import * as ugens from '@kabelsalat/lib/src/ugens.js';
 
-const UGENS = new Map(Object.entries(ugens));
 
 const blockSize = 128;
 const PI = Math.PI;
@@ -1493,16 +1492,39 @@ class TransientProcessor extends AudioWorkletProcessor {
 
 registerProcessor('transient-processor', TransientProcessor);
 
+const deps = {};
 class GenericProcessor extends AudioWorkletProcessor {
-  constructor() {
+  async ensureDeps(spec) {
+    /*
+    const depEntries = Object.entries(spec);
+    await Promise.all(
+      depEntries
+	    .filter(([key]) => !deps[key])
+	    .map(async ([key, path]) => {
+        try {
+          const module = await import(path);
+          deps[key] = module;
+        } catch (error) {
+          console.error(`Failed to load ${key} from ${path}:`, error);
+        }
+      })
+    );
+    */
+    if (!deps.UGENS) {
+      //const ugens = await import('@kabelsalat/lib/src/ugens.js');
+      deps.UGENS ??= new Map(Object.entries(ugens));
+    }
+  }
+  constructor(options) {
     super();
+    this.ready = false;
     this.playPos = 0;
     const channels = 16;
     this.outputs = new Array(channels).fill(0);
     this.sources = new Array(channels).fill(0);
     this.gateEnded = false;
     this.started = false;
-    this.port.onmessage = (event) => {
+    this.port.onmessage = async (event) => {
       let {
         src,
         schema: { ugens, registers },
@@ -1510,15 +1532,17 @@ class GenericProcessor extends AudioWorkletProcessor {
         gateEnd,
         end,
       } = event.data;
+      await this.ensureDeps(deps);
       this.start = start;
       this.gateEnd = gateEnd;
       this.end = end;
       this.registers = new Array(registers).fill(0);
       this.src = `o.fill(0); // reset outputs\n${src}`;
       this.nodes = [];
+
       for (let i = 0; i < ugens.length; i++) {
         const ugen = ugens[i];
-        const nodeClass = UGENS.get(ugen.type);
+        const nodeClass = deps.UGENS.get(ugen.type);
         const node = new nodeClass(i, ugen, sampleRate);
         if (node.type === 'cc' && ugen.inputs?.[0]?.includes('strudel-gate')) {
           node.setValue(1);
@@ -1535,9 +1559,15 @@ class GenericProcessor extends AudioWorkletProcessor {
         's', // sources
         this.src,
       );
+
+      this.ready = true;
     };
   }
   process(inputs, outputs) {
+    // This instance is not ready
+    // it is still waiting on its dependencies
+    if (!this.ready) return true;
+
     const input = inputs[0]?.[0];
     if (currentTime >= this.end) {
       return false;
