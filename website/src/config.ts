@@ -25,6 +25,7 @@ export type Frontmatter = {
 export const KNOWN_LANGUAGES = {
   English: 'en',
   German: 'de',
+  '繁體中文': 'zh-tw',
 } as const;
 export const KNOWN_LANGUAGE_CODES = Object.values(KNOWN_LANGUAGES);
 
@@ -42,6 +43,12 @@ export const ALGOLIA = {
 export type SidebarLang = Record<string, { text: string; link: string }[]>;
 export type Sidebar = Record<(typeof KNOWN_LANGUAGE_CODES)[number], SidebarLang>;
 export const SIDEBAR: Sidebar = {
+  'zh-tw': {
+    工作坊: [
+      { text: '初識音色', link: 'zh-tw/workshop/first-sounds' },
+      { text: '更多頁面（英文）', link: 'workshop/getting-started' },
+    ],
+  },
   de: {
     Workshop: [
       { text: 'Intro', link: 'de/workshop/getting-started' },
@@ -68,6 +75,7 @@ export const SIDEBAR: Sidebar = {
       { text: 'Pattern Effects', link: 'workshop/pattern-effects' },
       { text: 'Recap', link: 'workshop/recap' },
       { text: 'Workshop in German', link: 'de/workshop/getting-started' },
+      { text: '工作坊（繁體中文）', link: 'zh-tw/workshop/first-sounds' },
     ],
     'Making Sound': [
       { text: 'Samples', link: 'learn/samples' },

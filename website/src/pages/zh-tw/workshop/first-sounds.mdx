@@ -1,0 +1,382 @@
+---
+title: 初識音色
+layout: ../../../layouts/MainLayout.astro
+---
+
+{/* source-hash: bed32d79a15516cf10e56aff549440a1b192dd2cc7ea582dc0ec2ad894ac0eb7 */}
+
+import { MiniRepl } from '@src/docs/MiniRepl';
+import Box from '@components/Box.astro';
+import QA from '@components/QA';
+
+# 初識音色
+
+這是 Strudel 工作坊的第一章，歡迎加入！
+
+## 程式碼欄位
+
+工作坊中有許多互動式程式碼欄位。讓我們先學習如何使用它們。這裡是一個範例：
+
+<MiniRepl client:visible tune={`sound("casio")`} dirt />
+
+<Box>
+
+1. ⬆️ 點擊上方的文字欄位 ⬆️
+2. 按下 `ctrl`+`enter` 來播放
+3. 將 `casio` 改成 `metal`
+4. 按下 `ctrl`+`enter` 來更新
+5. 按下 `ctrl`+`.` 來停止
+
+</Box>
+
+恭喜，你現在正在進行即時編碼（live coding）！
+
+## 音色
+
+我們剛才用 `sound` 播放了一個音色，像這樣：
+
+<MiniRepl client:visible tune={`sound("casio")`} />
+
+<Box>
+
+`casio` 是眾多預設音色之一。
+
+試試其他音色：
+
+```
+insect wind jazz metal east crow casio space numbers
+```
+
+載入新音色時，你可能會聽到短暫的停頓
+
+</Box>
+
+**用 : 改變取樣編號**
+
+一個音色可以包含多個取樣（音訊檔案）。
+
+你可以在名稱後面加上 `:` 和一個數字來選擇取樣：
+
+<MiniRepl client:visible tune={`sound("casio:1")`} />
+
+<Box>
+
+試試不同的音色／取樣編號組合。
+
+不加數字等同於 `:0`
+
+</Box>
+
+現在你知道如何使用不同的音色了。
+目前我們先用這些預設音色，之後會學習如何載入自己的音色。
+
+## 鼓組音色
+
+Strudel 預設提供了豐富的鼓組音色：
+
+<MiniRepl client:visible tune={`sound("bd hh sd oh")`} />
+
+<Box>
+
+這些字母組合代表爵士鼓的不同部件：
+
+<img src="/img/drumset.png" />
+
+<a class="text-right text-xs" href="https://de.wikipedia.org/wiki/Schlagzeug#/media/Datei:Drum_set.svg" target="_blank">
+  original image by Pbroks13
+</a>
+
+- `bd` = **b**ass **d**rum（大鼓）
+- `sd` = **s**nare **d**rum（小鼓）
+- `rim` = **rim**shot（鼓邊）
+- `hh` = **h**i**h**at（踩鈸）
+- `oh` = **o**pen **h**ihat（開踩鈸）
+- `lt` = **l**ow tom（低音筒鼓）
+- `mt` = **m**iddle tom（中音筒鼓）
+- `ht` = **h**igh tom（高音筒鼓）
+- `rd` = **r**i**d**e cymbal（疊鈸）
+- `cr` = **cr**ash cymbal（碎音鈸）
+
+試試不同的鼓組音色！
+
+</Box>
+
+要改變鼓組的音色特徵，我們可以用 `bank` 來切換鼓機：
+
+<MiniRepl client:visible tune={`sound("bd hh sd oh").bank("RolandTR909")`} />
+
+在這個範例中，`RolandTR909` 是我們使用的鼓機名稱。
+這是一台在浩室（house）和鐵克諾（techno）節拍中非常著名的鼓機。
+
+<Box>
+
+試著將 `RolandTR909` 改成以下其中一個：
+
+- `AkaiLinn`
+- `RhythmAce`
+- `RolandTR808`
+- `RolandTR707`
+- `ViscoSpaceDrum`
+
+還有更多選擇，但我們先保持簡單
+
+🦥 小技巧：雙擊選取名稱，然後複製貼上即可！
+
+</Box>
+
+## 序列
+
+在上一個範例中，我們已經看到可以用空格分隔來依序播放多個音色：
+
+<MiniRepl client:visible tune={`sound("bd hh sd hh")`} punchcard />
+
+注意目前正在播放的音色會在程式碼中被標示出來，同時也會在下方視覺化顯示。
+
+<Box>
+
+試著在序列中加入更多音色！
+
+</Box>
+
+**序列越長，播放越快**
+
+<MiniRepl client:visible tune={`sound("bd bd hh bd rim bd hh bd")`} punchcard />
+
+序列的內容會被壓縮到一個稱為「循環」（cycle）的單位中。一個循環預設為 2 秒。
+
+**用 `< .. >` 每個循環只播放一個**
+
+以下是相同的序列，但這次用 `< .. >`（角括號）包起來：
+
+<MiniRepl client:visible tune={`sound("<bd bd hh bd rim bd hh bd>")`} punchcard />
+
+這樣每個循環只會播放一個音色。使用這種括號時，增減元素不會改變速度！
+
+因為現在播放得很慢，我們可以像這樣加快：
+
+<MiniRepl client:visible tune={`sound("<bd bd hh bd rim bd hh bd>*8")`} punchcard />
+
+這裡的 `*8` 表示我們將整體加快 8 倍。
+
+<Box>
+
+等一下，這不是跟沒有 `< ... >*8` 一樣嗎？那為什麼需要它呢？
+
+沒錯，這個記法的特別之處在於，當你增減元素時速度不會改變，試試看！
+
+也試著改變末尾的數字來調整速度！
+
+</Box>
+
+**用 setcpm 改變速度**
+
+<MiniRepl
+  client:visible
+  tune={`setcpm(90/4)
+sound("<bd hh rim hh>*8")`}
+  punchcard
+/>
+
+<Box>
+
+cpm = cycles per minute（每分鐘循環數）
+
+預設速度為每分鐘 30 個循環 = 120/4 = 每 2 秒一個循環
+
+以西方音樂術語來說，上面的範例可以說是 4/4 拍、90bpm 的八分音符。
+但如果你不懂這些術語也沒關係，用 Strudel 做音樂並不需要這些知識。
+
+</Box>
+
+**用 '-' 或 '~' 在序列中加入休止符**
+
+<MiniRepl client:visible tune={`sound("bd hh - rim - bd hh rim")`} punchcard />
+
+**用 [括號] 建立子序列**
+
+<MiniRepl client:visible tune={`sound("bd [hh hh] sd [hh bd] bd - [hh sd] cp")`} punchcard />
+
+<Box>
+
+試著在括號裡加入更多音色！
+
+</Box>
+
+與整體序列類似，子序列的內容會被壓縮到它自身的長度中。
+
+**乘法：加速**
+
+<MiniRepl client:visible tune={`sound("bd hh*2 rim hh*3 bd [- hh*2] rim hh*2")`} punchcard />
+
+**乘法：加速子序列**
+
+<MiniRepl client:visible tune={`sound("bd [hh rim]*2 bd [hh rim]*1.5")`} punchcard />
+
+**乘法：超級加速**
+
+<MiniRepl client:visible tune={`sound("bd hh*32 rim hh*16")`} punchcard />
+
+<Box>
+
+音高 = 非常快的節奏
+
+</Box>
+
+**用 [[雙層括號]] 建立子子序列**
+
+<MiniRepl client:visible tune={`sound("bd [[rim rim] hh] bd cp")`} punchcard />
+
+<Box>
+
+你可以嵌套到任意深度！
+
+</Box>
+
+**用逗號並行播放序列**
+
+<MiniRepl client:visible tune={`sound("hh hh hh, bd casio")`} punchcard />
+
+你可以使用任意多個逗號：
+
+<MiniRepl client:visible tune={`sound("hh hh hh, bd bd, - casio")`} punchcard />
+
+逗號也可以用在子序列中：
+
+<MiniRepl client:visible tune={`sound("hh hh hh, bd [bd,casio]")`} punchcard />
+
+<Box>
+
+注意到上面兩個範例的效果是一樣的嗎？
+
+表達同一個想法通常有很多種方式，這是很常見的。
+
+</Box>
+
+**用反引號換行**
+
+<MiniRepl
+  client:visible
+  tune={`sound(\`bd*2, - cp,
+- - - oh, hh*4,
+[- casio]*2\`)`}
+  punchcard
+/>
+
+**分別選擇取樣編號**
+
+不用逐一選擇取樣編號：
+
+<MiniRepl client:visible tune={`sound("jazz:0 jazz:1 [jazz:4 jazz:2] jazz:3*2")`} punchcard />
+
+我們也可以用 `n` 函式讓寫法更簡短、更易讀：
+
+<MiniRepl client:visible tune={`n("0 1 [4 2] 3*2").sound("jazz")`} punchcard />
+
+## 回顧
+
+現在我們已經學會了所謂「迷你記譜法」（Mini-Notation）的基礎，這是 Tidal 的節奏語言。
+以下是我們目前學到的內容：
+
+| 概念 | 語法 | 範例 |
+| --- | --- | --- |
+| 序列 | 空格 | <MiniRepl client:visible tune={`sound("bd bd sd hh")`} /> |
+| 取樣編號 | :x | <MiniRepl client:visible tune={`sound("hh:0 hh:1 hh:2 hh:3")`} /> |
+| 休止符 | - 或 ~ | <MiniRepl client:visible tune={`sound("metal - jazz jazz:1")`} /> |
+| 輪替 | \<\> | <MiniRepl client:visible tune={`sound("<bd hh rim oh bd rim>")`} /> |
+| 子序列 | \[\] | <MiniRepl client:visible tune={`sound("bd wind [metal jazz] hh")`} /> |
+| 子子序列 | \[\[\]\] | <MiniRepl client:visible tune={`sound("bd [metal [jazz [sd cp]]]")`} /> |
+| 加速 | \* | <MiniRepl client:visible tune={`sound("bd sd*2 cp*3")`} /> |
+| 並行 | , | <MiniRepl client:visible tune={`sound("bd*2, hh*2 [hh oh]")`} /> |
+
+迷你記譜法通常用在某個函式內部。以下是我們目前見過的函式：
+
+| 名稱 | 說明 | 範例 |
+| --- | --- | --- |
+| sound | 播放指定名稱的音色 | <MiniRepl client:visible tune={`sound("bd sd [- bd] sd")`} /> |
+| bank | 選擇音色庫 | <MiniRepl client:visible tune={`sound("bd sd [- bd] sd").bank("RolandTR909")`} /> |
+| setcpm | 設定每分鐘循環數 | <MiniRepl client:visible tune={`setcpm(45); sound("bd sd [- bd] sd")`} /> |
+| n | 選擇取樣編號 | <MiniRepl client:visible tune={`n("0 1 4 2 0 6 3 2").sound("jazz")`} /> |
+
+## 範例
+
+**基本搖滾節拍**
+
+<MiniRepl
+  client:visible
+  tune={`setcpm(100/4)
+sound("[bd sd]*2, hh*8").bank("RolandTR505")`}
+  punchcard
+/>
+
+**經典浩室**
+
+<MiniRepl client:visible tune={`sound("bd*4, [- cp]*2, [- hh]*4").bank("RolandTR909")`} punchcard />
+
+<Box>
+
+注意這兩個節奏模式非常相似。
+某些鼓組節奏會在不同曲風中被重複使用。
+
+</Box>
+
+We Will Rock You
+
+<MiniRepl
+  client:visible
+  tune={`setcpm(81/2)
+sound("bd*2 cp").bank("RolandTR707")`}
+  punchcard
+/>
+
+**Yellow Magic Orchestra - Firecracker**
+
+<MiniRepl
+  client:visible
+  tune={`setcpm(120/2)
+sound("bd sd, - - - hh - hh - -, - perc - perc:1*2")
+.bank("RolandCompurhythm1000")`}
+  punchcard
+/>
+
+**模擬 16 步進音序器**
+
+<MiniRepl
+  client:visible
+  tune={`
+setcpm(90/4)
+sound(\`
+[-  -  oh - ] [-  -  -  - ] [-  -  -  - ] [-  -  -  - ],
+[hh hh -  - ] [hh -  hh - ] [hh -  hh - ] [hh -  hh - ],
+[-  -  -  - ] [cp -  -  - ] [-  -  -  - ] [cp -  -  - ],
+[bd -  -  - ] [-  -  -  bd] [-  -  bd - ] [-  -  -  bd]
+\`)`}
+  punchcard
+/>
+
+**再來一個**
+
+<MiniRepl
+  client:visible
+  tune={`setcpm(88/4)
+sound(\`
+[-  -  -  - ] [-  -  -  - ] [-  -  -  - ] [-  -  oh:1 - ],
+[hh hh hh hh] [hh hh hh hh] [hh hh hh hh] [hh hh -  - ],
+[-  -  -  - ] [cp -  -  - ] [-  -  -  - ] [~  cp -  - ],
+[bd bd -  - ] [-  -  bd - ] [bd bd - bd ] [-  -  -  - ]
+\`).bank("RolandTR808")`}
+  punchcard
+/>
+
+**不一樣的鼓組**
+
+<MiniRepl
+  client:visible
+  tune={`setcpm(100/2)
+s(\`jazz*2,
+insect [crow metal] - -,
+- space:4 - space:1,
+- wind\`)`}
+  punchcard
+/>
+
+現在我們已經學會了製作節拍的基礎，接下來讓我們看看如何演奏[音符](/zh-tw/workshop/first-notes)。
