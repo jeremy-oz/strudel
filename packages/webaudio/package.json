@@ -35,6 +35,7 @@
   "dependencies": {
     "@strudel/core": "workspace:*",
     "@strudel/draw": "workspace:*",
+    "@strudel/locale": "workspace:*",
     "superdough": "workspace:*",
     "supradough": "workspace:*"
   },
