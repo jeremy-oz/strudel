@@ -32,7 +32,9 @@
   "homepage": "https://codeberg.org/uzu/strudel#readme",
   "dependencies": {
     "@strudel/transpiler": "workspace:*",
-    "@kabelsalat/lib": "^0.4.1"
+    "@strudel/webaudio": "workspace:*",
+    "@kabelsalat/lib": "^0.4.1",
+    "@kabelsalat/web": "^0.4.1"
   },
   "devDependencies": {
     "vite": "^6.0.11",

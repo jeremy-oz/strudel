@@ -16,9 +16,15 @@ export const transpilerPlugin = {
         optional: false,
       };
     }
+    const language = 'kabelsalat';
     const { template, patternExprs } = extractPatternPlaceholders(expr);
     if (patternExprs.length) {
-      const workletArgs = [{ type: 'Literal', value: template }, ...patternExprs, ...rest];
+      const workletArgs = [
+        { type: 'Literal', value: language },
+        { type: 'Literal', value: template },
+        ...patternExprs,
+        ...rest,
+      ];
       let callee = node.callee;
       if (callee.type === 'ChainExpression') callee = callee.expression;
       if (callee.type === 'MemberExpression') {
@@ -38,7 +44,7 @@ export const transpilerPlugin = {
     }
 
     const kabelSrc = genExprSource(expr);
-    const workletArgs = [{ type: 'Literal', value: kabelSrc }, ...rest];
+    const workletArgs = [{ type: 'Literal', value: language }, { type: 'Literal', value: kabelSrc }, ...rest];
 
     let callee = node.callee;
     if (callee.type === 'ChainExpression') callee = callee.expression;

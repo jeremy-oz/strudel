@@ -77,11 +77,6 @@ export function transpiler(input, options = {}) {
         return plugin.handle.call(this, node, context);
       }
 
-/*
-      if (isBareSamplesCall(node, parent)) {
-        return this.replace(withAwait(node));
-      }
-*/
       if (isLabelStatement(node)) {
         // Collect label info for block-based evaluation
         // Store positions WITHOUT offset so repl can slice the transpiler output correctly
@@ -302,23 +297,9 @@ function cloneNode(node) {
   return JSON.parse(JSON.stringify(node));
 }
 
-/*
-function isBareSamplesCall(node, parent) {
-  return node.type === 'CallExpression' && node.callee.name === 'samples' && parent.type !== 'AwaitExpression';
-}
-*/
 function isAllCall(node) {
   return node.type === 'CallExpression' && node.callee.name === 'all';
 }
-
-/*
-function withAwait(node) {
-  return {
-    type: 'AwaitExpression',
-    argument: node,
-  };
-}
-*/
 
 function isLabelStatement(node) {
   return node.type === 'LabeledStatement';

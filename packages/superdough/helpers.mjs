@@ -611,6 +611,10 @@ export const onceEnded = (node, callback) => {
   };
 };
 
+export const audioConnect = (from, to) => {
+  return [from, from.connect(to)];
+};
+
 export const releaseAudioNode = (node) => {
   if (node == null) return;
 

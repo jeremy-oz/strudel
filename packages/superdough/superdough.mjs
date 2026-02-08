@@ -21,6 +21,7 @@ import {
   getWorklet,
   releaseAudioNode,
   webAudioTimeout,
+  audioConnect,
 } from './helpers.mjs';
 import { map } from 'nanostores';
 import { logger } from './logger.mjs';
@@ -61,6 +62,24 @@ export const soundMap = map();
 export function registerSound(key, onTrigger, data = {}) {
   key = key.toLowerCase().replace(/\s+/g, '_');
   soundMap.setKey(key, { onTrigger, data });
+}
+
+const effects = [];
+let effectsCache;
+export function registerEffect(effect) {
+  effects.push(effect);
+  effectsCache = [...effects]
+    .flat(Infinity)
+    .sort(
+      (a, b) =>
+        (a.priority ?? 0) - (b.priority ?? 0) || ((a.name ?? '') > (b.name ?? '')) - ((a.name ?? '') < (b.name ?? '')),
+    );
+}
+
+// return all registered effects in their
+// priority order
+export function getEffects() {
+  return effectsCache;
 }
 
 let gainCurveFunc = (val) => val;
@@ -260,14 +279,6 @@ export function loadWorklets() {
   return workletsLoading;
 }
 
-let kabel;
-async function initKabelsalat() {
-  const { SalatRepl } = await import('@kabelsalat/web');
-  logger('[kabelsalat] ready');
-  kabel = new SalatRepl({ localScope: true });
-  return kabel;
-}
-
 // this function should be called on first user interaction (to avoid console warning)
 export async function initAudio(options = {}) {
   const {
@@ -314,7 +325,6 @@ export async function initAudio(options = {}) {
   } catch (err) {
     console.warn('could not load AudioWorklet effects', err);
   }
-  await initKabelsalat();
   logger('[superdough] ready');
 }
 let audioReady;
@@ -424,39 +434,62 @@ function mapChannelNumbers(channels) {
 
 class Chain {
   constructor() {
-    this.audioNodes = [];
+    this.cleanup = [];
     this.tails = [];
+    this.edges = [];
+    // when the chain is inactive
+    // - do not accept new connection targets
+    // - release presented connection targes
+    // This can happen in rare cases when the source audioStop
+    // timer triggers while the graph is still building up
+    this.active = true;
   }
   connect(...nodes) {
-    nodes.forEach((node) => {
-      this.tails.forEach((tail) => {
-        tail.connect(node);
+    if (this.active) {
+      nodes.forEach((node) => {
+        this.tails.forEach((tail) => {
+          this.edges.push(audioConnect(tail, node));
+        });
       });
-    });
-    this.tails = nodes;
-    this.audioNodes.push(...nodes);
+      this.tails = nodes;
+    }
+    this.cleanup.push(...nodes);
+    if (!this.active) this.releaseNodes();
     return this;
   }
   connectOne(idx, node) {
-    this.tails[idx].connect(node);
-    this.tails[idx] = node;
-    this.audioNodes.push(node);
+    if (this.active) {
+      this.edges.push(audioConnect(this.tails[idx], node));
+      this.tails[idx] = node;
+    }
+    this.cleanup.push(node);
+    if (!this.active) this.releaseNodes();
+    return this;
+  }
+  connectEffect(effect) {
+    if (this.active) {
+      if (this.tails.length !== effect.heads.length)
+        throw new Error(
+          `mismatch between tail of chain (${this.tails.length})and head of effect (${effect.heads.length})`,
+        );
+      this.tails.forEach((tail, i) => {
+        this.edges.push(audioConnect(tail, effect.heads[i]));
+      });
+      this.edges.push(...effect.edges);
+      this.tails = effect.tails;
+    }
+    this.cleanup.push(...effect.cleanup);
+    if (!this.active) this.releaseNodes();
     return this;
   }
   releaseNodes() {
-    this.audioNodes.forEach((n) => (isPoolable(n) ? releaseNodeToPool(n) : releaseAudioNode(n)));
-    this.audioNodes = [];
+    this.active = false;
+    this.edges.forEach(([from, to]) => from.disconnect(to));
+    this.cleanup.forEach((n) => (isPoolable(n) ? releaseNodeToPool(n) : releaseAudioNode(n)));
+    this.cleanup = [];
     this.tails = [];
   }
 }
-
-const compileKabel = (code) => {
-  if (!kabel) {
-    throw new Error('kabelsalat not loaded');
-  }
-  const node = kabel.evaluate(code);
-  return node.compile({ log: false });
-};
 
 export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) => {
   // mapping from main FX and numbered FX chains to nodes
@@ -589,6 +622,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
       sourceNode = soundHandle.node;
       activeSoundSources.set(chainID, new WeakRef(soundHandle)); // allow GC
       nodes.main = { ...nodes.main, ...soundHandle.nodes };
+      chain.cleanup.push(...(soundHandle.cleanup || []));
     }
   } else {
     throw new Error(`sound ${s} not found! Is it loaded?`);
@@ -633,17 +667,12 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     gain *= velocity; // velocity currently only multiplies with gain. it might do other things in the future
     delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
 
-    // Kabelsalat
-    if (fx.workletSrc !== undefined) {
-      const workletNode = getWorklet(ac, 'generic-processor', {}, { outputChannelCount: [2] });
-      chain.connect(workletNode);
-      const workletSrc = fx.workletSrc
-        .replace(/\bpat\[(\d+)\]/g, (_, i) => fx.workletInputs[i])
-        .replaceAll('sFreq', getFrequencyFromValue(value))
-        .replaceAll('sGate', `cc('strudel-gate-${chainID}')`);
-      /* global compileKabel */
-      const { src, ugens, registers } = compileKabel(workletSrc);
-      workletNode.port.postMessage({ src, schema: { ugens, registers }, start: t, gateEnd: end, end: endWithRelease });
+    const effectContext = { ac, fx, value, chainID, hapStart: t, hapEnd: end, audioStop: endWithRelease };
+    for await (const plugin of getEffects()) {
+      if (plugin.canHandle(effectContext)) {
+        const effect = await plugin.handle(effectContext);
+        chain.connectEffect(effect);
+      }
     }
 
     if (fx.stretch !== undefined) {
@@ -705,13 +734,13 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
       fxNodes['lpf'] = [lpf1];
       fxNodes['lpf_lfo'] = [lfo1];
       chain.connect(lpf1);
-      lfo1 && chain.audioNodes.push(lfo1);
+      lfo1 && chain.cleanup.push(lfo1);
       if (ftype === '24db') {
         const { filter: lpf2, lfo: lfo2 } = filt(lpParams);
         fxNodes['lpf'].push(lpf2);
         fxNodes['lpf_lfo'].push(lfo2);
         chain.connect(lpf2);
-        lfo2 && chain.audioNodes.push(lfo2);
+        lfo2 && chain.cleanup.push(lfo2);
       }
     }
 
@@ -740,14 +769,14 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
       const { filter: hpf1, lfo: lfo1 } = filt(hpParams);
       fxNodes['hpf'] = [hpf1];
       fxNodes['hpf_lfo'] = [lfo1];
-      lfo1 && chain.audioNodes.push(lfo1);
+      lfo1 && chain.cleanup.push(lfo1);
       chain.connect(hpf1);
       if (ftype === '24db') {
         const { filter: hpf2, lfo: lfo2 } = filt(hpParams);
         fxNodes['hpf'].push(hpf2);
         fxNodes['hpf_lfo'].push(lfo2);
         chain.connect(hpf2);
-        lfo2 && chain.audioNodes.push(lfo2);
+        lfo2 && chain.cleanup.push(lfo2);
       }
     }
 
@@ -777,13 +806,13 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
       fxNodes['bpf'] = [bpf1];
       fxNodes['bpf_lfo'] = [lfo1];
       chain.connect(bpf1);
-      lfo1 && chain.audioNodes.push(lfo1);
+      lfo1 && chain.cleanup.push(lfo1);
       if (ftype === '24db') {
         const { filter: bpf2, lfo: lfo2 } = filt(bpParams);
         fxNodes['bpf'].push(bpf2);
         fxNodes['bpf_lfo'].push(lfo2);
         chain.connect(bpf2);
-        lfo2 && chain.audioNodes.push(lfo2);
+        lfo2 && chain.cleanup.push(lfo2);
       }
     }
 
@@ -844,7 +873,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
       fxNodes['tremolo'] = [lfo];
       fxNodes['tremolo_gain'] = [amGain];
       lfo.connect(amGain.gain);
-      chain.audioNodes.push(lfo);
+      chain.cleanup.push(lfo);
       chain.connect(amGain);
     }
 
@@ -881,7 +910,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
       fxNodes['phaser'] = [...filterChain];
       fxNodes['phaser_lfo'] = [lfo];
       filterChain.forEach((f) => chain.connect(f));
-      chain.audioNodes.push(lfo);
+      chain.cleanup.push(lfo);
     }
     // delay
     if (key !== 'main' && delay > 0 && delaytime > 0 && delayfeedback > 0) {
@@ -896,7 +925,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
         .connect(dryDelay, delayNode)
         .connectOne(1, wetDelay) // connect delayNode -> wetDelay
         .connect(sum);
-      chain.audioNodes.push(delayNode.feedbackGain, delayNode.delayGain);
+      chain.cleanup.push(delayNode.feedbackGain, delayNode.delayGain);
       fxNodes['delay'] = [delayNode];
       fxNodes['delay_mix'] = [wetDelay];
     }
@@ -954,7 +983,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     nodes.main['delay'] = [delayNode];
     const delaySend = orbitBus.sendDelay(post, delay);
     nodes.main['delay_mix'] = [delaySend];
-    chain.audioNodes.push(delaySend);
+    chain.cleanup.push(delaySend);
   }
   // reverb
   if (room > 0) {
@@ -973,12 +1002,12 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     nodes.main['room'] = [roomNode];
     const reverbSend = orbitBus.sendReverb(post, room);
     nodes.main['room_mix'] = [reverbSend];
-    chain.audioNodes.push(reverbSend);
+    chain.cleanup.push(reverbSend);
   }
   if (bus != null) {
     const busNode = audioController.getBus(bus);
     const busSend = effectSend(post, busNode, busgain);
-    chain.audioNodes.push(busSend);
+    chain.cleanup.push(busSend);
   }
 
   if (djf != null) {
@@ -990,7 +1019,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   if (analyze && !(ac instanceof OfflineAudioContext)) {
     const analyserNode = getAnalyserById(analyze, 2 ** (fft + 5));
     const analyserSend = effectSend(post, analyserNode, 1);
-    chain.audioNodes.push(analyserSend);
+    chain.cleanup.push(analyserSend);
   }
   if (dry != null) {
     dry = applyGainCurve(dry);
@@ -1019,7 +1048,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
           },
           nodes,
         );
-        lfo && chain.audioNodes.push(lfo);
+        lfo && chain.cleanup.push(lfo);
       }
     }
     if (fx.env) {
@@ -1035,7 +1064,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
           },
           nodes,
         );
-        env && chain.audioNodes.push(env);
+        env && chain.cleanup.push(env);
       }
     }
     if (fx.bmod) {
@@ -1043,7 +1072,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
         const params = fx.bmod[id];
         params.fxi ??= key;
         const { toCleanup } = connectBusModulator({ ...params, begin: t, end: endWithRelease }, nodes, controller);
-        chain.audioNodes.push(...toCleanup);
+        chain.cleanup.push(...toCleanup);
       }
     }
   });

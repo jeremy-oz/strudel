@@ -4026,18 +4026,19 @@ const _asArrayPattern = (pats) => {
  * Kabelsalat code.
  *
  * @name worklet
- * @param {string} src Source code of the worklet update function
+ * @param {string} lang Language corresponding to the content of src
+ * @param {string} src Source code used to build the worklet update function
  * @param {...number | ...Pattern} inputs Worklet inputs
  * @memberof Pattern
  * @returns Pattern
  * @noAutocomplete
  */
-Pattern.prototype.worklet = function (src, ...inputs) {
+Pattern.prototype.worklet = function (lang, src, ...inputs) {
   inputs = inputs.map(reify);
   return this.outerBind((v) => {
     return _asArrayPattern(inputs).withValue((vInput) => {
       const currInputs = v.workletInputs ?? [];
-      return { ...v, workletSrc: src, workletInputs: currInputs.concat(vInput) };
+      return { ...v, workletLang: lang, workletSrc: src, workletInputs: currInputs.concat(vInput) };
     });
   });
 };

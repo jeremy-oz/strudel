@@ -1,4 +1,3 @@
-
 const bareSample = {
   canHandle: (phase, node, context, parent) => {
     if (phase !== 'enter') return false;
@@ -6,8 +5,8 @@ const bareSample = {
   },
   handle: function (node, context) {
     this.replace(withAwait(node));
-  }
-}
+  },
+};
 
 function isBareSamplesCall(node, parent) {
   return node.type === 'CallExpression' && node.callee.name === 'samples' && parent.type !== 'AwaitExpression';

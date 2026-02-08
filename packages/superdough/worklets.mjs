@@ -5,8 +5,6 @@
 import OLAProcessor from './ola-processor';
 import FFT from './fft.js';
 import { getDistortionAlgorithm } from './helpers.mjs';
-import * as ugens from '@kabelsalat/lib/src/ugens.js';
-
 
 const blockSize = 128;
 const PI = Math.PI;
@@ -1492,111 +1490,71 @@ class TransientProcessor extends AudioWorkletProcessor {
 
 registerProcessor('transient-processor', TransientProcessor);
 
-const deps = {};
+let bundles = new Map();
 class GenericProcessor extends AudioWorkletProcessor {
-  async ensureDeps(spec) {
-    /*
-    const depEntries = Object.entries(spec);
-    await Promise.all(
-      depEntries
-	    .filter(([key]) => !deps[key])
-	    .map(async ([key, path]) => {
-        try {
-          const module = await import(path);
-          deps[key] = module;
-        } catch (error) {
-          console.error(`Failed to load ${key} from ${path}:`, error);
-        }
-      })
-    );
-    */
-    if (!deps.UGENS) {
-      //const ugens = await import('@kabelsalat/lib/src/ugens.js');
-      deps.UGENS ??= new Map(Object.entries(ugens));
-    }
-  }
-  constructor(options) {
+  constructor() {
     super();
     this.ready = false;
-    this.playPos = 0;
-    const channels = 16;
-    this.outputs = new Array(channels).fill(0);
-    this.sources = new Array(channels).fill(0);
-    this.gateEnded = false;
-    this.started = false;
+
+    // by default, the instance does nothing
+    // it needs to be initialized by a message in the format
+    // { bundleSig, bundleSrc, ...userData }
+    // When unknown in the cache under the bundleSig key, the bundleSrc
+    // is compiled and stored in the `bundles` Map. It is also available
+    // during execution under `this.bundle`
+    // The bundle is an object that MUST have :
+    // - initialize(userData)
+    // - process(audioCtx, inputs, outputs)
+    // - release()
+    // - ...custom keys
+
     this.port.onmessage = async (event) => {
-      let {
-        src,
-        schema: { ugens, registers },
-        start,
-        gateEnd,
-        end,
-      } = event.data;
-      await this.ensureDeps(deps);
-      this.start = start;
-      this.gateEnd = gateEnd;
-      this.end = end;
-      this.registers = new Array(registers).fill(0);
-      this.src = `o.fill(0); // reset outputs\n${src}`;
-      this.nodes = [];
-
-      for (let i = 0; i < ugens.length; i++) {
-        const ugen = ugens[i];
-        const nodeClass = deps.UGENS.get(ugen.type);
-        const node = new nodeClass(i, ugen, sampleRate);
-        if (node.type === 'cc' && ugen.inputs?.[0]?.includes('strudel-gate')) {
-          node.setValue(1);
-          this.gateNode = node;
-        }
-        this.nodes[i] = node;
+      this.ready = false;
+      if (this.previousBundleSig) {
+        // in the case of instance re-use we need to cleanup previous bundle
+        bundles.get(this.previousBundleSig).release.call(this);
+        this.previousBundleSig = null;
       }
-      this.genSample = new Function(
-        'time',
-        'nodes',
-        'input',
-        'r', // registers
-        'o', // outputs
-        's', // sources
-        this.src,
-      );
 
+      let { bundleSig, bundleSrc, ...userData } = event.data;
+
+      // cache the bundle if not yet
+      this.bundle = bundles.get(bundleSig);
+      if (!this.bundle && bundleSrc) {
+        this.bundle = Function(bundleSrc)();
+        bundles.set(bundleSig, this.bundle);
+      }
+      if (!this.bundle) return;
+
+      this.previousBundleSig = bundleSig;
+      this.bundle.initialize.call(this, userData);
       this.ready = true;
     };
   }
   process(inputs, outputs) {
-    // This instance is not ready
-    // it is still waiting on its dependencies
-    if (!this.ready) return true;
-
-    const input = inputs[0]?.[0];
-    if (currentTime >= this.end) {
+    // ~ generic block for node pooling taken from supersaw
+    // modified for
+    // - this.begin/this.end instead of params
+    // - handling of !ready
+    const begin = this.begin ?? -1;
+    const end = this.end ?? -1;
+    const beginDefined = begin >= 0;
+    const endDefined = end >= 0;
+    // We give a 0.5s grace period (for node pooling) before termination
+    const shouldTerminate = endDefined && currentTime >= end + 0.5;
+    const ended = endDefined && currentTime >= end;
+    const notStarted = currentTime <= begin;
+    if (shouldTerminate) {
       return false;
-    } else if (this.genSample === undefined || currentTime < this.start) {
-      // pending
+    } else if (ended || notStarted || !beginDefined || !this.ready) {
       return true;
     }
-    this.started = true;
-    if (!this.gateEnded && currentTime > this.gateEnd) {
-      this.gateNode?.setValue(0);
-      this.gateEnded = true;
-    }
-    const output = outputs[0];
-    const outL = output[0];
-    const outR = output[1];
-    for (let n = 0; n < blockSize; n++) {
-      this.genSample(this.playPos, this.nodes, input ? input[n] : 0, this.registers, this.outputs, this.sources);
-      const left = this.outputs[0];
-      const right = this.outputs[1];
-      // Spread to stereo if possible; else mixdown to mono
-      if (outR) {
-        outL[n] = left;
-        outR[n] = right;
-      } else {
-        outL[n] = 0.5 * (left + right);
-      }
-      this.playPos += 1 / sampleRate;
-    }
-    return true;
+
+    // pass the AudioWorkletScope instance properties
+    // https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletGlobalScope
+    // blockSize could be determined from input/ouputs length
+    const audioctx = { currentFrame, currentTime, sampleRate, blockSize };
+    return this.bundle.process.call(this, audioctx, inputs, outputs);
   }
 }
 registerProcessor('generic-processor', GenericProcessor);
