@@ -19,7 +19,7 @@ export function pitchwheel({
   ctx,
   id,
   hapcircles = 1,
-  circle = 0, // determines circumference thickness
+  circle = 0,
   edo = 12,
   root = c,
   thickness = 3,
