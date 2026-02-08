@@ -11,6 +11,9 @@ importers:
       '@strudel/core':
         specifier: workspace:*
         version: link:packages/core
+      '@strudel/kabelsalat':
+        specifier: workspace:*
+        version: link:packages/kabelsalat
       '@strudel/mini':
         specifier: workspace:*
         version: link:packages/mini

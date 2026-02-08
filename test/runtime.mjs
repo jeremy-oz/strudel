@@ -3,10 +3,11 @@
 // it might require mocking more stuff when tunes added that use other functions
 
 // import * as tunes from './tunes.mjs';
-import { evaluate } from '@strudel/transpiler';
+import { evaluate, registerTranspilerPlugin } from '@strudel/transpiler';
 import { evalScope } from '@strudel/core';
 import * as strudel from '@strudel/core';
 import * as webaudio from '@strudel/webaudio';
+import { transpilerPlugin } from '@strudel/kabelsalat';
 // import gist from '@strudel/core/gist.js';
 import { mini, m } from '@strudel/mini/mini.mjs';
 // import * as voicingHelpers from '@strudel/tonal/voicings.mjs';
@@ -24,6 +25,8 @@ import '../website/src/repl/piano';
 //import * as motionHelpers from '../packages/motion/index.mjs';
 //import * as geolocationHelpers from '../packages/geolocation/index.mjs';
 import * as gamepadHelpers from '../packages/gamepad/index.mjs';
+
+registerTranspilerPlugin(transpilerPlugin);
 
 class MockedNode {
   chain() {

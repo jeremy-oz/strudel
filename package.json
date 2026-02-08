@@ -52,7 +52,8 @@
     "@strudel/tonal": "workspace:*",
     "@strudel/transpiler": "workspace:*",
     "@strudel/webaudio": "workspace:*",
-    "@strudel/xen": "workspace:*"
+    "@strudel/xen": "workspace:*",
+    "@strudel/kabelsalat": "workspace:*"
   },
   "devDependencies": {
     "@eslint/compat": "^1.2.5",
