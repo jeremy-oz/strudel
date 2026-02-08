@@ -1,5 +1,5 @@
-import { Pattern, midiToFreq, getFrequency } from "@strudel/core";
-import { getTheme, getDrawContext } from "./draw.mjs";
+import { Pattern, midiToFreq, getFrequency } from '@strudel/core';
+import { getTheme, getDrawContext } from './draw.mjs';
 
 const c = midiToFreq(36);
 
