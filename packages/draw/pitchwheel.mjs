@@ -1,5 +1,5 @@
-import { Pattern, midiToFreq, getFrequency } from '@strudel/core';
-import { getTheme, getDrawContext } from './draw.mjs';
+import { Pattern, midiToFreq, getFrequency } from "@strudel/core";
+import { getTheme, getDrawContext } from "./draw.mjs";
 
 const c = midiToFreq(36);
 
@@ -19,17 +19,30 @@ export function pitchwheel({
   ctx,
   id,
   hapcircles = 1,
-  circle = 0,
+  circle = 0, // determines circumference thickness
   edo = 12,
   root = c,
   thickness = 3,
+  lineJoin = 'round',
+  linejoin = '',
   hapRadius = 6,
+  dotsize = 0,
   mode = 'flake',
   margin = 10,
+  padding = 0,
 } = {}) {
   const connectdots = mode === 'polygon';
   const centerlines = mode === 'flake';
   const w = ctx.canvas.width;
+  if (dotsize) {
+    hapRadius = dotsize
+  }
+  if (linejoin) {
+    lineJoin = linejoin
+  }
+  if (padding) {
+    margin = padding
+  }
   const h = ctx.canvas.height;
   ctx.clearRect(0, 0, w, h);
   const color = getTheme().foreground;
@@ -44,10 +57,13 @@ export function pitchwheel({
   }
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
+  ctx.lineJoin = lineJoin;
+  lineJoin === 'round' ? ctx.lineCap = 'round' : ctx.lineCap = 'square' // match line join style
   ctx.globalAlpha = 1;
   ctx.lineWidth = thickness;
 
   if (circle) {
+    ctx.lineWidth = circle;
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
     ctx.stroke();
@@ -134,6 +150,7 @@ export function pitchwheel({
     ctx.moveTo(shape[0][0], shape[0][1]);
     shape.forEach(([x, y, _, color, alpha]) => {
       ctx.strokeStyle = color;
+      ctx.lineWidth = thickness;
       ctx.globalAlpha = alpha;
       ctx.lineTo(x, y);
     });
@@ -148,19 +165,29 @@ export function pitchwheel({
  * Renders a pitch circle to visualize frequencies within one octave
  * @name pitchwheel
  * @tags visualization
- * @param {number} hapcircles
- * @param {number} circle
- * @param {number} edo
- * @param {string} root
- * @param {number} thickness
- * @param {number} hapRadius
- * @param {string} mode
- * @param {number} margin
+ * @param {string} linejoin: `'round'` (line corners and caps are rounded) or 'milter' or 'bevel' (default 'round'; alias linejoin)
+ * @param {number} circle: circumference radius (defaults to 0)
+ * @param {int} edo: dots will be draw at intervals of equal division of octave (defaults to 12)
+ * @param {string} root: frequency of root note, (defaults to 65.4, which is note c)
+ * @param {number} thickness: adjust line stroke width (in px; defaults to 3)
+ * @param {number} dotsize: adjusts the size of dots along the circle (in px, defaults to 6; alias hapRadius)
+ * @param {string} mode: `'polygon'` (lines rendered to join dots) or `'flake'` (lines connected to center)
+ * @param {number} padding: controls the padding surrouding the wheel, larger values -> smaller wheel (alias margin)
+ * @param {number} hapcircles: unknown effect(?)
  * @example
  * n("0 .. 12").scale("C:chromatic")
  * .s("sawtooth")
  * .lpf(500)
- * ._pitchwheel()
+ * .pitchwheel({
+ *   root: 440,     // 0th note starts at A
+ *   edo: 31,       // dots are equally divided into 31 intervals
+ *   circle: true,  // equivalent to 1(px)
+ *   padding: 200,  // shrink wheel to prevent overflow
+ *   linejoin: 'round',
+ *   thickness: 24,
+ *   dotsize: 4,
+ *   mode: 'polygon',
+ * })
  */
 Pattern.prototype.pitchwheel = function (options = {}) {
   let { ctx = getDrawContext(), id = 1 } = options;
