@@ -181,7 +181,7 @@ export function pitchwheel({
  * Renders a pitch circle to visualize frequencies within one octave
  * @name pitchwheel
  * @tags visualization
- * @param {string} linejoin: `'round'` (line corners and caps are rounded) or 'milter' or 'bevel' (default 'round'; alias linejoin)
+ * @param {string} linejoin: `'round'` (line corners and caps are rounded) or 'miter' or 'bevel' (default 'round'; alias lineJoin)
  * @param {number} circle: circumference radius (defaults to 0)
  * @param {int} edo: dots will be draw at intervals of equal division of octave (defaults to 12)
  * @param {string} root: frequency of root note, (defaults to 65.4, which is note c)
@@ -191,7 +191,7 @@ export function pitchwheel({
  * @param {number} padding: controls the padding surrouding the wheel, larger values -> smaller wheel (alias margin)
  * @param {number} exponential: controls whether the next interval angle is based on actual frequency value (defaults to false -> equal division of intervals)
  * @param {number} exponential: if set to true, the major 3rd will be exactly 90 deg and major 5th exactly 180 deg
- * @param {number} hapcircles: unknown effect(?)
+ * @param {bool} hapcircles: when edo is not set, controls whether dots are drawn around the pitchwhell (default = true)
  * @example
  * n("0 .. 12").scale("C:chromatic")
  * .s("sawtooth")
