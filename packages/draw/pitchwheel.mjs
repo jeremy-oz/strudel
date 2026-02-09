@@ -10,8 +10,25 @@ const circlePos = (cx, cy, radius, angle) => {
   return [x, y];
 };
 
-const freq2angle = (freq, root) => {
-  return 0.5 - (Math.log2(freq / root) % 1);
+const freq2angle = (freq, root, equalDivisionOfAngle = true) => {
+  if (equalDivisionOfAngle) {
+    return 0.5 - (Math.log2(freq / root) % 1);
+  } else {
+    let mul = 1;
+    if (freq / root > 2) {
+      mul = 1 / 2;
+    }
+    if (freq / root > 4) {
+      mul = 1 / 4;
+    }
+    if (freq / root > 8) {
+      mul = 1 / 8;
+    }
+    if (freq / root > 16) {
+      mul = 1 / 16;
+    }
+    return 0.5 - mul * ((freq / root) % 1);
+  }
 };
 
 export function pitchwheel({
@@ -30,18 +47,19 @@ export function pitchwheel({
   mode = 'flake',
   margin = 10,
   padding = 0,
+  exponential = false,
 } = {}) {
   const connectdots = mode === 'polygon';
   const centerlines = mode === 'flake';
   const w = ctx.canvas.width;
   if (dotsize) {
-    hapRadius = dotsize
+    hapRadius = dotsize;
   }
   if (linejoin) {
-    lineJoin = linejoin
+    lineJoin = linejoin;
   }
   if (padding) {
-    margin = padding
+    margin = padding;
   }
   const h = ctx.canvas.height;
   ctx.clearRect(0, 0, w, h);
@@ -58,7 +76,7 @@ export function pitchwheel({
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineJoin = lineJoin;
-  lineJoin === 'round' ? ctx.lineCap = 'round' : ctx.lineCap = 'square' // match line join style
+  lineJoin === 'round' ? (ctx.lineCap = 'round') : (ctx.lineCap = 'square'); // match line join style
   ctx.globalAlpha = 1;
   ctx.lineWidth = thickness;
 
@@ -80,8 +98,7 @@ export function pitchwheel({
     // Draw EDO label:
     ctx.fillText(label, centerX + radius - ctx.measureText(label).width + 15, centerY + radius);
     Array.from({ length: edo }, (_, i) => {
-      const angle = freq2angle(root * Math.pow(2, i / edo), root);
-
+      const angle = freq2angle(root * Math.pow(2, i / edo), root, !exponential);
       const [x, y] = circlePos(centerX, centerY, radius, angle);
       ctx.beginPath();
       // Draw interval label for degree i when it exists:
@@ -120,7 +137,7 @@ export function pitchwheel({
     } catch (err) {
       return;
     }
-    const angle = freq2angle(freq, root);
+    const angle = freq2angle(freq, root, !exponential);
     const [x, y] = circlePos(centerX, centerY, radius, angle);
     const hapColor = hap.value.color || color;
     ctx.strokeStyle = hapColor;
@@ -157,7 +174,6 @@ export function pitchwheel({
     ctx.lineTo(shape[0][0], shape[0][1]);
     ctx.stroke();
   }
-
   return;
 }
 
@@ -173,16 +189,19 @@ export function pitchwheel({
  * @param {number} dotsize: adjusts the size of dots along the circle (in px, defaults to 6; alias hapRadius)
  * @param {string} mode: `'polygon'` (lines rendered to join dots) or `'flake'` (lines connected to center)
  * @param {number} padding: controls the padding surrouding the wheel, larger values -> smaller wheel (alias margin)
+ * @param {number} exponential: controls whether the next interval angle is based on actual frequency value (defaults to false -> equal division of intervals)
+ * @param {number} exponential: if set to true, the major 3rd will be exactly 90 deg and major 5th exactly 180 deg
  * @param {number} hapcircles: unknown effect(?)
  * @example
  * n("0 .. 12").scale("C:chromatic")
  * .s("sawtooth")
  * .lpf(500)
  * .pitchwheel({
- *   root: 440,     // 0th note starts at A
- *   edo: 31,       // dots are equally divided into 31 intervals
- *   circle: true,  // equivalent to 1(px)
- *   padding: 200,  // shrink wheel to prevent overflow
+ *   root: 440,        // 0th note starts at A
+ *   edo: 31,          // dots are equally divided into 31 intervals
+ *   circle: true,     // equivalent to 1(px)
+ *   padding: 200,     // shrink wheel to prevent overflow
+ *   exponential: true,// intervals are rendered in natual exponential scale
  *   linejoin: 'round',
  *   thickness: 24,
  *   dotsize: 4,
