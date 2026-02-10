@@ -14,20 +14,28 @@ const freq2angle = (freq, root, equalDivisionOfAngle = true) => {
   if (equalDivisionOfAngle) {
     return 0.5 - (Math.log2(freq / root) % 1);
   } else {
-    let mul = 1;
-    if (freq / root > 2) {
-      mul = 1 / 2;
+    if (freq < root) {
+      freq = freq * 2;
     }
-    if (freq / root > 4) {
-      mul = 1 / 4;
+    if (freq > root * 2) {
+      freq = freq / 2;
     }
-    if (freq / root > 8) {
-      mul = 1 / 8;
+    if (freq > root * 4) {
+      freq = freq / 4;
     }
-    if (freq / root > 16) {
-      mul = 1 / 16;
+    if (freq > root * 8) {
+      freq = freq / 8;
     }
-    return 0.5 - mul * ((freq / root) % 1);
+    if (freq > root * 16) {
+      freq = freq / 16;
+    }
+    if (freq > root * 32) {
+      freq = freq / 32;
+    }
+    if (freq > root * 64) {
+      freq = freq / 64;
+    }
+    return 0.5 - ((freq / root) % 1);
   }
 };
 
@@ -41,13 +49,13 @@ export function pitchwheel({
   root = c,
   thickness = 3,
   lineJoin = 'round',
-  linejoin = '',
   hapRadius = 6,
   dotsize = 0,
   mode = 'flake',
   margin = 10,
   padding = 0,
   exponential = false,
+  glow = 0,
 } = {}) {
   const connectdots = mode === 'polygon';
   const centerlines = mode === 'flake';
@@ -153,6 +161,11 @@ export function pitchwheel({
       ctx.fill();
     }
     if (centerlines) {
+      if (glow) {
+        ctx.shadowColor = hapColor;
+        ctx.shadowBlur = glow;
+      }
+      ctx.lineWidth = thickness;
       ctx.moveTo(centerX, centerY);
       ctx.lineTo(x, y);
     }
@@ -166,6 +179,10 @@ export function pitchwheel({
     ctx.beginPath();
     ctx.moveTo(shape[0][0], shape[0][1]);
     shape.forEach(([x, y, _, color, alpha]) => {
+      if (glow) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = glow;
+      }
       ctx.strokeStyle = color;
       ctx.lineWidth = thickness;
       ctx.globalAlpha = alpha;
@@ -192,9 +209,11 @@ export function pitchwheel({
  * @param {number} exponential: controls whether the next interval angle is based on actual frequency value (defaults to false -> equal division of intervals)
  * @param {number} exponential: if set to true, the major 3rd will be exactly 90 deg and major 5th exactly 180 deg
  * @param {bool} hapcircles: when edo is not set, controls whether dots are drawn around the pitchwhell (default = true)
+ * @param {number} glow: line shadow blur amount, default 0
+ *
  * @example
  * n("0 .. 12").scale("C:chromatic")
- * .s("sawtooth")
+ * .s('sawtooth')
  * .lpf(500)
  * .pitchwheel({
  *   root: 440,        // 0th note starts at A
