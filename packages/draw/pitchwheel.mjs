@@ -14,27 +14,23 @@ const freq2angle = (freq, root, equalDivisionOfAngle = true) => {
   if (equalDivisionOfAngle) {
     return 0.5 - (Math.log2(freq / root) % 1);
   } else {
+    let normalizer = 1;
     if (freq < root) {
-      freq = freq * 2;
+      normalizer = 0.5;
+    } else if (freq > root * 2) {
+      normalizer = 2;
+    } else if (freq > root * 4) {
+      normalizer = 4;
+    } else if (freq > root * 8) {
+      normalizer = 8;
+    } else if (freq > root * 16) {
+      normalizer = 16;
+    } else if (freq > root * 32) {
+      normalizer = 32;
+    } else if (freq > root * 64) {
+      normalizer = 64;
     }
-    if (freq > root * 2) {
-      freq = freq / 2;
-    }
-    if (freq > root * 4) {
-      freq = freq / 4;
-    }
-    if (freq > root * 8) {
-      freq = freq / 8;
-    }
-    if (freq > root * 16) {
-      freq = freq / 16;
-    }
-    if (freq > root * 32) {
-      freq = freq / 32;
-    }
-    if (freq > root * 64) {
-      freq = freq / 64;
-    }
+    freq = freq / normalizer;
     return 0.5 - ((freq / root) % 1);
   }
 };
@@ -46,6 +42,7 @@ export function pitchwheel({
   hapcircles = 1,
   circle = 0,
   edo = 12,
+  labels = 0,
   root = c,
   thickness = 3,
   lineJoin = 'round',
@@ -109,6 +106,12 @@ export function pitchwheel({
     Array.from({ length: edo }, (_, i) => {
       const angle = freq2angle(root * Math.pow(2, i / edo), root, !exponential);
       const [x, y] = circlePos(centerX, centerY, radius, angle);
+      if (labels) {
+        const [xl, yl] = circlePos(centerX, centerY, radius * labels, angle);
+        const textSize = String(radius ** 0.6);
+        ctx.font = textSize + 'px monospace';
+        ctx.fillText(i, xl - textSize / 1.7, yl + textSize / 3);
+      }
       ctx.beginPath();
       // Draw interval label for degree i when it exists:
       if (degreeIndexes === null || degreeIndexes.includes(i)) {
@@ -154,7 +157,7 @@ export function pitchwheel({
     const { velocity = 1, gain = 1 } = hap.value || {};
     const alpha = velocity * gain;
     ctx.globalAlpha = alpha;
-    shape.push([x, y, angle, hapColor, alpha]);
+    shape.push([x, y, angle, hapColor, alpha, freq]);
     ctx.beginPath();
     if (hapcircles) {
       ctx.moveTo(x + hapRadius, y);
@@ -194,7 +197,6 @@ export function pitchwheel({
   }
   return;
 }
-
 /**
  * Renders a pitch circle to visualize frequencies within one octave
  * @name pitchwheel
@@ -211,6 +213,7 @@ export function pitchwheel({
  * @param {number} exponential: if set to true, the major 3rd will be exactly 90 deg and major 5th exactly 180 deg
  * @param {bool} hapcircles: when edo is not set, controls whether dots are drawn around the pitchwhell (default = true)
  * @param {number} glow: line shadow blur amount, default 0
+ * @param {number} labels: if non-zero, controls how far number labels are from the center (>1 => away from circle, default to 0)
  *
  * @example
  * n("0 .. 12").scale("C:chromatic")
