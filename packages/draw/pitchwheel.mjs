@@ -109,7 +109,7 @@ export function pitchwheel({
       if (labels) {
         const [xl, yl] = circlePos(centerX, centerY, radius * labels, angle);
         const textSize = String(radius ** 0.6);
-        ctx.font = textSize + 'px monospace';
+        ctx.font = textSize + 'px monocraft';
         ctx.fillText(i, xl - textSize / 1.7, yl + textSize / 3);
       }
       ctx.beginPath();
@@ -182,10 +182,17 @@ export function pitchwheel({
     shape = shape.sort((a, b) => a[2] - b[2]);
     ctx.beginPath();
     ctx.moveTo(shape[0][0], shape[0][1]);
-    shape.forEach(([x, y, _, color, alpha]) => {
+    shape.forEach(([x, y, angle, color, alpha, freq]) => {
       if (glow) {
         ctx.shadowColor = color;
         ctx.shadowBlur = glow;
+      }
+      if (labels) {
+        const [xl, yl] = circlePos(centerX, centerY, radius * labels, angle);
+        const textSize = String(radius ** 0.6);
+        ctx.fillStyle = color;
+        ctx.font = textSize + 'px monocraft';
+        ctx.fillText(freq.toFixed(0), xl - textSize / 1.7, yl + textSize / 3);
       }
       ctx.strokeStyle = color;
       ctx.lineWidth = thickness;
@@ -197,6 +204,7 @@ export function pitchwheel({
   }
   return;
 }
+
 /**
  * Renders a pitch circle to visualize frequencies within one octave
  * @name pitchwheel
