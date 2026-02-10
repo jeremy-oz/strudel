@@ -49,6 +49,7 @@ export function pitchwheel({
   root = c,
   thickness = 3,
   lineJoin = 'round',
+  linejoin = '',
   hapRadius = 6,
   dotsize = 0,
   mode = 'flake',
