@@ -154,7 +154,36 @@ export function useReplContext() {
       } else {
         /* const { code: randomTune, name } = await getRandomTune();
         code = randomTune; */
-        code = '$: s("[bd <hh oh>]*2").bank("tr909").dec(.4)';
+        code = `/*{ "grid-column": "span 3"}*/
+// go to settings and activate Multiview or block based eval (or both)
+
+//:
+b1: s("[bd <hh oh>]*2")
+     .bank("tr909")
+     .dec(.4)
+
+//:
+b1: s("[bd <hh oh>]*2")
+     .bank("hr16")
+     .dec(.4)
+
+//:
+b1: s("[bd <hh oh>]*2")
+     .bank("9000")
+     .dec(.4)
+
+//:
+b2: n(run(8))
+     .scale("D:pentatonic")
+     .s("triangle")
+     .release(0.5)
+     .phaser("<1 2 4 8>")
+
+//:
+/*{ "border": "1px solid red" }*/
+b3: note("<[c2 c3]*4 [bb1 bb2]*4>")
+     .sound("sawtooth")
+     .lpf(800)`;
         msg = `Default code has been loaded`;
       }
       editor.setCode(code);
