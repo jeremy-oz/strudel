@@ -17,59 +17,47 @@ const miniLocations = StateField.define({
   },
   update(locations, tr) {
     if (tr.docChanged) {
+      // codemirror must remap the marks when the document is editrd
       locations = locations.map(tr.changes);
     }
 
     for (let e of tr.effects) {
       if (e.is(setMiniLocations)) {
-        //block-based eval case
-        if (e.value.range) {
-          const stateMiniLocations = getMiniLocationsFromDecorations(locations);
+        // locations in `setMiniLocations` can come in 2 flavors
+        // - [from, to] afterEval with locations obtained from the transpiler.
+        // - [from, to, id] in conjunction with `getMiniLocationsFromDecorations`
+        //   (id need to be stable for correct haps matching)
 
-          const normalized = e.value.locations
-            .filter(([from]) => from < tr.newDoc.length)
-            .map(([from, to]) => [from, Math.min(to, tr.newDoc.length)]);
-
-          const newIds = new Set(normalized.map((r) => r.join(':')));
-
-          const marks = normalized.map((range) => {
-            const id = range.join(':');
+        // what is the block of code impacted by the change
+        const [blockFrom, blockTo] = e.value.range || [0, tr.newDoc.length];
+        const marks = e.value.locations
+          // filter out locations that are after the doc
+          .filter(([from]) => from < tr.newDoc.length)
+          // locations should not overflow the document boundary
+          .map(([from, to, id]) => [from, Math.min(to, tr.newDoc.length), id])
+          // keep only the targeted range
+          .filter(([from, to]) => blockFrom <= from && to <= blockTo)
+          // build new marks
+          .map((range) => {
+            const id = range[2] || range.slice(0, 2).join(':');
             return Decoration.mark({
               id,
               // this green is only to verify that the decoration moves when the document is edited
               // it will be removed later, so the mark is not visible by default
               attributes: { style: `background-color: #00CA2880` },
-            }).range(...range); // -> Decoration
+            }).range(...range.slice(0, 2));
           });
 
-          const previousMarks = stateMiniLocations
-            .filter(({ id }) => !newIds.has(id))
-            .map(({ from, to, id }) =>
-              Decoration.mark({
-                id,
-                attributes: { style: `background-color: #00CA2880` },
-              }).range(from, to),
-            );
-
-          locations = Decoration.set(previousMarks.concat(marks), true); // -> DecorationSet === RangeSet<Decoration>
-        } else {
-          // this is called on eval, with the mini locations obtained from the transpiler
-          // codemirror will automatically remap the marks when the document is edited
-          // create a mark for each mini location, adding the range to the spec to find it later
-          const marks = e.value.locations
-            .filter(([from]) => from < tr.newDoc.length)
-            .map(([from, to]) => [from, Math.min(to, tr.newDoc.length)])
-            .map(
-              (range) =>
-                Decoration.mark({
-                  id: range.join(':'),
-                  // this green is only to verify that the decoration moves when the document is edited
-                  // it will be removed later, so the mark is not visible by default
-                  attributes: { style: `background-color: #00CA2880` },
-                }).range(...range), // -> Decoration
-            );
-          locations = Decoration.set(marks, true); // -> DecorationSet === RangeSet<Decoration>
-        }
+        // ask codemirror to update the decorations :
+        // - discard all existing marks, but only those within the block
+        // - add the new computed marks for block
+        locations = locations.update({
+          add: marks,
+          sort: true,
+          filter: () => false,
+          filterFrom: blockFrom,
+          filterTo: blockTo,
+        });
       }
     }
 

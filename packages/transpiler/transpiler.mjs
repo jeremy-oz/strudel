@@ -162,8 +162,8 @@ export function transpiler(input, options = {}) {
           labels.push({
             name: node.label.name,
             index: node.start - nodeOffset,
-            end: node.label.end - nodeOffset,
-            fullMatch: input.slice(node.start - nodeOffset, node.label.end - nodeOffset),
+            end: node.label.end,
+            fullMatch: input.slice(node.start - nodeOffset, node.label.end),
             activeVisualizer: findVisualizerInSubtree(node.body),
           });
         }
