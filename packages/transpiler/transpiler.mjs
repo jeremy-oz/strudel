@@ -123,11 +123,11 @@ export function transpiler(input, options = {}) {
       if (isSliderFunction(node)) {
         const from = node.arguments[0].start + nodeOffset;
         const to = node.arguments[0].end + nodeOffset;
-        const id = `${from}:${to}`; // value argument range-based ID for stability
+        const id = `${from}:${to}`; // Range-based ID for stability
 
         const sliderConfig = {
           from,
-          to: from, // slider widget is 1-positional
+          to,
           id,
           value: node.arguments[0].raw, // don't use value!
           min: node.arguments[1]?.value ?? 0,
@@ -162,8 +162,8 @@ export function transpiler(input, options = {}) {
           labels.push({
             name: node.label.name,
             index: node.start - nodeOffset,
-            end: node.label.end,
-            fullMatch: input.slice(node.start - nodeOffset, node.label.end),
+            end: node.label.end - nodeOffset,
+            fullMatch: input.slice(node.start - nodeOffset, node.label.end - nodeOffset),
             activeVisualizer: findVisualizerInSubtree(node.body),
           });
         }

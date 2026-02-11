@@ -1,20 +1,36 @@
 import { ref, pure } from '@strudel/core';
-import { EditorView, WidgetType, ViewPlugin, Decoration } from '@codemirror/view';
+import { WidgetType, ViewPlugin, Decoration } from '@codemirror/view';
 import { StateEffect } from '@codemirror/state';
 
 // Global state storage for all widget types
 export let sliderValues = {};
 
 export class SliderWidget extends WidgetType {
-  constructor(widgetConfig, view) {
-    const { id, from, to, min, max, step, value } = widgetConfig;
+  constructor(value, min, max, from, to, step, view, id) {
     super();
-
-    this.id = id || `${from}:${to}`;
+    this.value = value;
     this.min = min;
     this.max = max;
+    this.from = from;
+    this.originalFrom = from;
+    this.to = to;
     this.step = step;
-    this.value = value;
+    this.view = view;
+    this.id = id || `${from}:${to}`; // Range-based ID for stability
+  }
+
+  eq(other) {
+    if (!(other instanceof SliderWidget)) {
+      return false;
+    }
+    return (
+      this.id === other.id &&
+      this.from === other.from &&
+      this.to === other.to &&
+      this.value === other.value &&
+      this.min === other.min &&
+      this.max === other.max
+    );
   }
 
   toDOM() {
@@ -26,39 +42,29 @@ export class SliderWidget extends WidgetType {
     slider.min = this.min;
     slider.max = this.max;
     slider.step = this.step ?? (this.max - this.min) / 1000;
-    // the constructor value may be clamped
-    // we need to store the display value to know its length
-    slider.value = this.value;
-    slider.displayValue = this.value;
-
+    slider.originalValue = this.value;
+    // to make sure the code stays in sync, let's save the original value
+    // becuase .value automatically clamps values so it'll desync with the code
+    slider.value = slider.originalValue;
+    slider.from = this.from;
+    slider.originalFrom = this.originalFrom;
+    slider.to = this.to;
     slider.id = this.id; // Store range-based ID in DOM element
     slider.style = 'width:64px;margin-right:4px;transform:translateY(4px)';
-    slider.addEventListener('input', this.inputHandler);
-
-    return wrap;
-  }
-
-  inputHandler(e) {
-    const slider = e.target;
-    const dom = e.target.parentElement;
-
-    const newValue = slider.value;
-
-    const view = EditorView.findFromDOM(dom);
-    const from = view.posAtDOM(dom);
-    const to = from + slider.displayValue.length;
-    const change = { from, to, insert: newValue };
-
-    view.plugin(sliderPlugin).decorations.between(from, from, (from, to, decoration) => {
-      if (decoration.widget instanceof SliderWidget) {
-        decoration.widget.value = newValue;
-      }
+    this.slider = slider;
+    slider.addEventListener('input', (e) => {
+      const next = e.target.value;
+      let insert = next;
+      //let insert = next.toFixed(2);
+      const to = slider.from + slider.originalValue.length;
+      let change = { from: slider.from, to, insert };
+      slider.originalValue = insert;
+      slider.value = insert;
+      this.view.dispatch({ changes: change });
+      const id = slider.id; // Use range-based ID
+      window.postMessage({ type: 'cm-slider', value: Number(next), id });
     });
-    slider.displayValue = newValue;
-    view.dispatch({ changes: change });
-
-    const id = slider.id;
-    window.postMessage({ type: 'cm-slider', value: Number(newValue), id });
+    return wrap;
   }
 
   ignoreEvent(e) {
@@ -86,10 +92,9 @@ function getSliders(widgetConfigs, view) {
       // Deduplicate sliders that might appear multiple times (e.g., during paste operations)
       .filter((slider, index, self) => index === self.findIndex((s) => s.from === slider.from && s.to === slider.to))
       .sort((a, b) => a.from - b.from)
-      .map((config) => {
-        const { from } = config;
+      .map(({ from, to, value, min, max, step, id }) => {
         return Decoration.widget({
-          widget: new SliderWidget(config, view),
+          widget: new SliderWidget(value, min, max, from, to, step, view, id),
           side: 0,
         }).range(from /* , to */);
       })
@@ -112,13 +117,12 @@ export function getSliderWidgets(view) {
     if (decoration.widget instanceof SliderWidget) {
       sliderWidgets.push({
         type: 'slider',
-        from,
-        to,
+        from: decoration.widget.from,
+        to: decoration.widget.to,
         value: decoration.widget.value,
         min: decoration.widget.min,
         max: decoration.widget.max,
         step: decoration.widget.step,
-        id: decoration.widget.id,
       });
     }
   });
@@ -138,26 +142,53 @@ export const sliderPlugin = ViewPlugin.fromClass(
       update.transactions.forEach((tr) => {
         if (tr.docChanged) {
           this.decorations = this.decorations.map(tr.changes);
+          const iterator = this.decorations.iter();
+          while (iterator.value) {
+            // when the widgets are moved, we need to tell the dom node the current position
+            // this is important because the updateSliderValue function has to work with the dom node
+            if (iterator.value?.widget?.slider) {
+              iterator.value.widget.slider.from = iterator.from;
+              iterator.value.widget.slider.to = iterator.to;
+            }
+            iterator.next();
+          }
         }
         for (let e of tr.effects) {
           if (e.is(setSliderWidgetsInRange)) {
             // Block-aware slider update logic
-
             const { widgets, range } = e.value;
-            const [blockFrom, blockTo] = range;
+            const [rangeStart, rangeEnd] = range;
 
-            const newWidgets = getSliders(
-              widgets.filter(({ from, to }) => blockFrom <= from && to <= blockTo),
-              update.view,
-            );
-
-            this.decorations = this.decorations.update({
-              add: newWidgets,
-              sort: true,
-              filter: () => false,
-              filterFrom: blockFrom,
-              filterTo: blockTo,
+            // Get existing slider widgets that should be preserved
+            const existingSliders = [];
+            this.decorations.between(0, update.view.state.doc.length, (from, to, decoration) => {
+              if (decoration.widget instanceof SliderWidget) {
+                // Preserve sliders outside the evaluation range
+                // Use strict > for rangeEnd because when code is deleted, slider positions
+                // map to the deletion boundary (rangeEnd), and those should be removed, not preserved
+                if (from < rangeStart || from > rangeEnd) {
+                  existingSliders.push({
+                    from,
+                    to,
+                    value: decoration.widget.value,
+                    min: decoration.widget.min,
+                    max: decoration.widget.max,
+                    step: decoration.widget.step,
+                    id: decoration.widget.id || `${from}:${to}`,
+                    type: 'slider',
+                  });
+                }
+              }
             });
+
+            // Merge preserved sliders with new widgets
+            const mergedWidgets = [...existingSliders, ...widgets]
+              .filter(
+                (slider, index, self) => index === self.findIndex((s) => s.type === 'slider' && s.id === slider.id),
+              )
+              .sort((a, b) => a.from - b.from);
+
+            this.decorations = Decoration.set(getSliders(mergedWidgets, update.view));
           } else if (e.is(setSliderWidgets)) {
             this.decorations = Decoration.set(getSliders(e.value, update.view));
           }
