@@ -10,6 +10,42 @@ const circlePos = (cx, cy, radius, angle) => {
   return [x, y];
 };
 
+// centsToNote is based on 31edo, which contains all 12edo notes
+// as this is an approximation, please only use this for visualization/closest match only
+// ◃ = half-flat; ‡ = half-sharp
+const centsToNote = {
+  0: 'A',
+  39: 'A‡',
+  77: 'A♯',
+  116: 'B♭',
+  155: 'B◃',
+  194: 'B',
+  232: 'B‡',
+  271: 'B♯',
+  310: 'C',
+  348: 'C‡',
+  387: 'C♯',
+  426: 'D♭',
+  465: 'D◃',
+  503: 'D',
+  542: 'D‡',
+  581: 'D♯',
+  619: 'E♭',
+  // 658:
+  // 697:
+  // 735:
+  // 774:
+  // 813:
+  // 852:
+  // 890:
+  // 929:
+  // 968:
+  // 1006:
+  // 1045:
+  // 1084:
+  // 1123:
+  // 1162:
+};
 const freq2angle = (freq, root, equalDivisionOfAngle = true) => {
   if (equalDivisionOfAngle) {
     return 0.5 - (Math.log2(freq / root) % 1);
@@ -50,7 +86,7 @@ export function pitchwheel({
   hapRadius = 6,
   dotsize = 0,
   mode = 'flake',
-  margin = 10,
+  margin = 'auto',
   padding = 0,
   exponential = false,
   glow = 0,
@@ -66,6 +102,9 @@ export function pitchwheel({
   }
   if (padding) {
     margin = padding;
+  }
+  if (margin === 'auto') {
+    margin = ctx.canvas.width / 10;
   }
   const h = ctx.canvas.height;
   ctx.clearRect(0, 0, w, h);
@@ -99,7 +138,8 @@ export function pitchwheel({
     const degreeIndexes =
       haps.length >= 1 && haps[0].value && haps[0].value.degreeIndexes ? haps[0].value.degreeIndexes : null;
     const intLabels = haps.length >= 1 && haps[0].value && haps[0].value.intLabels ? haps[0].value.intLabels : null;
-    ctx.font = '20px sans-serif';
+    const size = String(radius ** (textsize * 0.6));
+    ctx.font = size + 'px ' + font;
     const label = `${edo} EDO`;
     // Draw EDO label:
     ctx.fillText(label, centerX + radius - ctx.measureText(label).width + 15, centerY + radius);
@@ -132,7 +172,7 @@ export function pitchwheel({
           }
         }
       } else {
-        ctx.globalAlpha = 0.15;
+        ctx.globalAlpha = edolabels;
         ctx.arc(x, y, hapRadius, 0, 2 * Math.PI);
       }
       ctx.fill();
@@ -178,6 +218,7 @@ export function pitchwheel({
 
   ctx.strokeStyle = color;
   ctx.globalAlpha = 1;
+
   if (connectdots && shape.length) {
     shape = shape.sort((a, b) => a[2] - b[2]);
     ctx.beginPath();
@@ -188,11 +229,19 @@ export function pitchwheel({
         ctx.shadowBlur = glow;
       }
       if (labels) {
-        const [xl, yl] = circlePos(centerX, centerY, radius * labels, angle);
+        let roffset = 1;
+        if (freq > root * 2) {
+          roffset = 1.1;
+        }
+        if (freq > root * 4) {
+          roffset = 1.2;
+        }
+        const [xl, yl] = circlePos(centerX, centerY, radius * labels * roffset, angle);
         const textSize = String(radius ** 0.6);
         ctx.fillStyle = color;
         ctx.font = textSize + 'px monocraft';
-        ctx.fillText(freq.toFixed(0), xl - textSize / 1.7, yl + textSize / 3);
+        const i = Math.log2(freq / root) * edo;
+        ctx.fillText(i.toFixed(0), xl - textSize / 1.7, yl + textSize / 3 - roffset ** 10);
       }
       ctx.strokeStyle = color;
       ctx.lineWidth = thickness;
