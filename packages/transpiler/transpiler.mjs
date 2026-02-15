@@ -53,7 +53,7 @@ export function transpiler(input, options = {}) {
   const context = { options, input, nodeOffset, miniDisableRanges, labels };
 
   walk(ast, {
-    enter(node, parent /* , prop, index */) {
+    enter(node, parent, prop, index) {
       // Apply position offset for block-based evaluation
       if (blockBased && node.start !== undefined) {
         node.start = node.start + nodeOffset;
@@ -72,9 +72,10 @@ export function transpiler(input, options = {}) {
         }
       }
 
-      const plugin = getPlugins().find((plugin) => plugin.canHandle('enter', node, context, parent));
-      if (plugin) {
-        return plugin.handle.call(this, node, context);
+      const plugins = getPlugins().filter((plugin) => plugin.enter);
+      for (const plugin of plugins) {
+        const result = plugin.enter.call(this, node, parent, prop, index, context);
+        if (result) return result;
       }
 
       if (isLabelStatement(node)) {
@@ -105,9 +106,10 @@ export function transpiler(input, options = {}) {
     },
 
     leave(node, parent, prop, index) {
-      const plugin = getPlugins().find((plugin) => plugin.canHandle('leave', node, context, parent));
-      if (plugin) {
-        return plugin.handle.call(this, node, context);
+      const plugins = getPlugins().filter((plugin) => plugin.leave);
+      for (const plugin of plugins) {
+        const result = plugin.leave.call(this, node, parent, prop, index, context);
+        if (result) return result;
       }
     },
   });

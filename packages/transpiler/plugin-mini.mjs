@@ -13,11 +13,8 @@ export function getLanguages() {
   return languages;
 }
 const languageLiteral = {
-  canHandle: (phase, node, context) => {
-    if (phase !== 'enter') return false;
-    return isLanguageLiteral(node);
-  },
-  handle: function (node, context) {
+  enter: function (node, parent, prop, index, context) {
+    if (!isLanguageLiteral(node)) return;
     context.miniLocations ??= [];
     const { options, miniLocations } = context;
     const { emitMiniLocations } = options;
@@ -35,11 +32,8 @@ const languageLiteral = {
 };
 
 const tidal = {
-  canHandle: (phase, node, context) => {
-    if (phase !== 'enter') return false;
-    return isTemplateLiteral(node, 'tidal');
-  },
-  handle: function (node, context) {
+  enter: function (node, parent, prop, index, context) {
+    if (!isTemplateLiteral(node, 'tidal')) return;
     context.miniLocations ??= [];
     const { options, miniLocations } = context;
     const { emitMiniLocations } = options;
@@ -55,11 +49,8 @@ const tidal = {
 };
 
 const backtick = {
-  canHandle: (phase, node, context, parent) => {
-    if (phase !== 'enter') return false;
-    return isBackTickString(node, parent);
-  },
-  handle: function (node, context) {
+  enter: function (node, parent, prop, index, context) {
+    if (!isBackTickString(node, parent)) return;
     context.miniLocations ??= [];
     const { options, input, miniDisableRanges, miniLocations } = context;
     const { emitMiniLocations } = options;
@@ -75,11 +66,8 @@ const backtick = {
 };
 
 const doublequotes = {
-  canHandle: (phase, node, context) => {
-    if (phase !== 'enter') return false;
-    return isStringWithDoubleQuotes(node);
-  },
-  handle: function (node, context) {
+  enter: function (node, parent, prop, index, context) {
+    if (!isStringWithDoubleQuotes(node)) return;
     context.miniLocations ??= [];
     const { options, input, miniDisableRanges, miniLocations } = context;
     const { emitMiniLocations } = options;
@@ -90,18 +78,6 @@ const doublequotes = {
     this.skip();
     emitMiniLocations && collectMiniLocations(value, node, miniLocations, input);
     return this.replace(miniWithLocation(value, node));
-  },
-};
-
-const model = {
-  canHandle: (phase, node, context) => {
-    if (phase !== 'enter') return false;
-    return isLanguageLiteral(node);
-  },
-  handle: function (node, context) {
-    context.miniLocations ??= [];
-    const { options, miniLocations } = context;
-    const { emitMiniLocations } = options;
   },
 };
 

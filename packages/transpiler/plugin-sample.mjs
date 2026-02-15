@@ -1,9 +1,6 @@
 const bareSample = {
-  canHandle: (phase, node, context, parent) => {
-    if (phase !== 'enter') return false;
-    return isBareSamplesCall(node, parent);
-  },
-  handle: function (node, context) {
+  enter: function (node, parent, prop, index, context) {
+    if (!isBareSamplesCall(node, parent)) return;
     this.replace(withAwait(node));
   },
 };
