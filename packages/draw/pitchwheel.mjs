@@ -8,7 +8,7 @@ const circlePos = (cx, cy, radius, angle) => {
   return [x, y];
 };
 
-// centsToNote is based on 31edo, which contains all 12edo notes
+// centsToANoteMap is based on 31edo, which also contains all 12edo notes
 // as this is an approximation, please only use this for visualization/closest match only
 // ⦉ = half-flat; ‡ = half-sharp
 const centsToANoteMap = {
@@ -98,7 +98,11 @@ const freq2Note = {
 };
 
 const findRootCents = (root = 'C') => {
-  const rootFreq = Math.round(midiNoteToFreq(root));
+  let rootFreq = root; // if root is a lettered string, lookup its freq
+  if (Number(root) != root) {
+    rootFreq = midiNoteToFreq[root];
+  }
+  rootFreq = Math.round(rootFreq);
   const nt = freq2Note[rootFreq];
   return Number(noteToCentsMap[nt]);
 };
@@ -106,7 +110,11 @@ const findRootCents = (root = 'C') => {
 // centsToNote copies the centsToANoteMap, and offsets its cents based on root cents
 // then seek note based on nearest cetns
 function centsToNote(cents = 0, root = 'C') {
-  const rootFreq = midiNoteToFreq(root);
+  let rootFreq = root; // if root is a lettered string, lookup its freq
+  if (Number(root) != root) {
+    rootFreq = midiNoteToFreq[root];
+  }
+  rootFreq = Math.round(rootFreq);
   cents = Math.round(cents + findRootCents(rootFreq));
   // if rootNote='C', rootCents=310, cents=400,then (+310) = 710 => 'E'
   while (cents > 1200) {
@@ -237,6 +245,10 @@ export function pitchwheel({
 
   edo = haps.length >= 1 && haps[0].value && haps[0].value.edo ? haps[0].value.edo : edo;
   root = haps.length >= 1 && haps[0].value && haps[0].value.root ? haps[0].value.root : root;
+  // if root is a lettered string, lookup its freq value
+  if (Number(root) != root) {
+    root = midiNoteToFreq[root];
+  }
   const degreeIndexes =
     haps.length >= 1 && haps[0].value && haps[0].value.degreeIndexes ? haps[0].value.degreeIndexes : null;
   const intLabels = haps.length >= 1 && haps[0].value && haps[0].value.intLabels ? haps[0].value.intLabels : null;
