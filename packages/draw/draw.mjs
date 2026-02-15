@@ -7,7 +7,7 @@ This program is free software: you can redistribute it and/or modify it under th
 import { Pattern, getTime, State, TimeSpan } from '@strudel/core';
 
 export const getDrawContext = (id = 'test-canvas', options) => {
-  let { contextType = '2d', pixelated = false, pixelRatio = window.devicePixelRatio } = options || {};
+  let { contextType = '2d', pixelated = false, pixelRatio = devicePixelRatio } = options || {};
   let canvas = document.querySelector('#' + id);
   if (!canvas) {
     canvas = document.createElement('canvas');
