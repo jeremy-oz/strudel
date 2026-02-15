@@ -204,7 +204,7 @@ export function pitchwheel({
     const intLabels = haps.length >= 1 && haps[0].value && haps[0].value.intLabels ? haps[0].value.intLabels : null;
     const size = String(radius ** (textsize * 0.6));
     ctx.font = size + 'px ' + font;
-    const label = `${edo} EDO`;
+    const label = edo + ' EDO';
 
     // Draw EDO label:
     ctx.fillText(label, xl - textsize / 1.7, yl + textsize / 3);
