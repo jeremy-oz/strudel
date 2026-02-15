@@ -240,7 +240,6 @@ export function pitchwheel({
   const intLabels = haps.length >= 1 && haps[0].value && haps[0].value.intLabels ? haps[0].value.intLabels : null;
   const fontsize = String(radius ** (textsize * 0.6));
 
-  let [xl, yl] = circlePos(centerX, centerY, radius * distance, angle);
   ctx.font = fontsize + 'px ' + font;
   const edoname = edo + ' EDO';
   ctx.globalAlpha = edolabel;
@@ -249,7 +248,7 @@ export function pitchwheel({
   Array.from({ length: edo }, (_, i) => {
     const angle = freq2angle(root * Math.pow(2, i / edo), root, !exponential);
     const [x, y] = circlePos(centerX, centerY, radius, angle);
-    [xl, yl] = circlePos(centerX, centerY, radius * distance, angle);
+    let [xl, yl] = circlePos(centerX, centerY, radius * distance, angle);
     if (labels) {
       ctx.globalAlpha = edolabel;
       ctx.font = fontsize + 'px ' + font;
