@@ -49,28 +49,29 @@ const reverseNoteArray = Object.keys(centsToANoteMap).map((key) => [centsToANote
 const noteToCentsMap = Object.fromEntries(reverseNoteArray);
 
 // make these global variables so they can be easily referenced
-// make these global variables so they can be easily referenced
-window.C2 = midiToFreq(36);
-window.D2 = midiToFreq(38);
-window.E2 = midiToFreq(40);
-window.F2 = midiToFreq(41);
-window.G2 = midiToFreq(43);
-window.A2 = midiToFreq(45);
-window.B2 = midiToFreq(47);
-window.C = midiToFreq(36 + 12);
-window.D = midiToFreq(38 + 12);
-window.E = midiToFreq(40 + 12);
-window.F = midiToFreq(41 + 12);
-window.G = midiToFreq(43 + 12);
-window.A = midiToFreq(45 + 12);
-window.B = midiToFreq(47 + 12);
-window.C3 = midiToFreq(36 + 24);
-window.D3 = midiToFreq(38 + 24);
-window.E3 = midiToFreq(40 + 24);
-window.F3 = midiToFreq(41 + 24);
-window.G3 = midiToFreq(43 + 24);
-window.A3 = midiToFreq(45 + 24);
-window.B3 = midiToFreq(47 + 24);
+const midiNoteToFreq = {
+  C2: midiToFreq(36),
+  D2: midiToFreq(38),
+  E2: midiToFreq(40),
+  F2: midiToFreq(41),
+  G2: midiToFreq(43),
+  A2: midiToFreq(45),
+  B2: midiToFreq(47),
+  C: midiToFreq(36 + 12),
+  D: midiToFreq(38 + 12),
+  E: midiToFreq(40 + 12),
+  F: midiToFreq(41 + 12),
+  G: midiToFreq(43 + 12),
+  A: midiToFreq(45 + 12),
+  B: midiToFreq(47 + 12),
+  C3: midiToFreq(36 + 24),
+  D3: midiToFreq(38 + 24),
+  E3: midiToFreq(40 + 24),
+  F3: midiToFreq(41 + 24),
+  G3: midiToFreq(43 + 24),
+  A3: midiToFreq(45 + 24),
+  B3: midiToFreq(47 + 24),
+};
 
 const freq2Note = {
   [Math.round(midiToFreq(36))]: 'C',
@@ -96,16 +97,17 @@ const freq2Note = {
   [Math.round(midiToFreq(47 + 24))]: 'B',
 };
 
-const findRootCents = (rootFreq = window.C) => {
-  rootFreq = Math.round(rootFreq);
+const findRootCents = (root = 'C') => {
+  const rootFreq = Math.round(midiNoteToFreq(root));
   const nt = freq2Note[rootFreq];
   return Number(noteToCentsMap[nt]);
 };
 
 // centsToNote copies the centsToANoteMap, and offsets its cents based on root cents
 // then seek note based on nearest cetns
-function centsToNote(cents = 0, root = window.C) {
-  cents = Math.round(cents + findRootCents(root));
+function centsToNote(cents = 0, root = 'C') {
+  const rootFreq = midiNoteToFreq(root);
+  cents = Math.round(cents + findRootCents(rootFreq));
   // if rootNote='C', rootCents=310, cents=400,then (+310) = 710 => 'E'
   while (cents > 1200) {
     cents -= 1200;
@@ -164,7 +166,7 @@ export function pitchwheel({
   id,
   hapcircles = 1,
   circle = 3,
-  root = window.C,
+  root = 'C',
   edo = 12,
   divisions = false, // alias to edo
   div = false, // alias to edo
