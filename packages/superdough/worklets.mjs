@@ -1550,11 +1550,7 @@ class GenericProcessor extends AudioWorkletProcessor {
       return true;
     }
 
-    // pass the AudioWorkletScope instance properties
-    // https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletGlobalScope
-    // blockSize could be determined from input/ouputs length
-    const audioctx = { currentFrame, currentTime, sampleRate, blockSize };
-    return this.bundle.process.call(this, audioctx, inputs, outputs);
+    return this.bundle.process.call(this, inputs, outputs);
   }
 }
 registerProcessor('generic-processor', GenericProcessor);

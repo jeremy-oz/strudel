@@ -91,9 +91,9 @@ const initialize = function (payload) {
 
   this.playPos = 0;
 };
-const process = function (audioctx, inputs, outputs) {
-  const { currentTime, sampleRate, blockSize } = audioctx;
+const process = function (inputs, outputs) {
   const input = inputs[0]?.[0];
+  const blockSize = 128;
   if (!this.gateEnded && currentTime > this.gateEnd) {
     this.gateNode?.setValue(0);
     this.gateEnded = true;
