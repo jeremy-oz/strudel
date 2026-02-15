@@ -377,6 +377,7 @@ export function pitchwheel({
  * @param {number} circle: circumference radius (defaults to 0)
  * @param {int} edo: dots will be draw at intervals of equal division of octave (defaults to 12)
  * @param {number/bool} edolabels: alpha (transparency) of edo labels from 0~1, default=0, if true, sets this to 1
+ * @param {number} degreelabel: alpha (transparency) of edo scale degree labels (see edoScale() for more information)
  * @param {string} root: frequency of root note, (defaults to 65.4, which is note c)
  * @param {number} textsize: controls the size factor of the text, in em (default 1.07)
  * @param {number} thickness/lineweight: adjust line stroke width (in px; defaults to 3)
@@ -393,10 +394,12 @@ export function pitchwheel({
  * n("0 .. 12").scale("C:chromatic")
  * .s('sawtooth')
  * .lpf(500)
- * .pitchwheel({
+ * ._pitchwheel({
  *   root: 440,        // 0th note starts at A
  *   edo: 31,          // dots are equally divided into 31 intervals
- *   circle: true,     // equivalent to 1(px)
+ *   edolabels: 1/2,
+ *   degreelabel: 2/3,
+ *   circle: true,     // render circle to 1px
  *   padding: 200,     // shrink wheel to prevent overflow
  *   exponential: true,// intervals are rendered in natual exponential scale
  *   linejoin: 'round',
