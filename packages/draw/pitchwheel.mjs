@@ -1,8 +1,6 @@
 import { Pattern, midiToFreq, getFrequency } from '@strudel/core';
 import { getTheme, getDrawContext } from './draw.mjs';
 
-const c = midiToFreq(36);
-
 const circlePos = (cx, cy, radius, angle) => {
   angle = angle * Math.PI * 2;
   const x = Math.sin(angle) * radius + cx;
@@ -13,39 +11,93 @@ const circlePos = (cx, cy, radius, angle) => {
 // centsToNote is based on 31edo, which contains all 12edo notes
 // as this is an approximation, please only use this for visualization/closest match only
 // ◃ = half-flat; ‡ = half-sharp
-const centsToNote = {
+const centsToANoteMap = {
   0: 'A',
-  39: 'A‡',
+  39: 'A‡', // or Bbb
   77: 'A♯',
   116: 'B♭',
-  155: 'B◃',
+  155: 'B◃', // or A##
   194: 'B',
-  232: 'B‡',
-  271: 'B♯',
+  232: 'B‡', // or Cb
+  271: 'B♯', // or C<
   310: 'C',
-  348: 'C‡',
+  348: 'C‡', // or B## or Dbb
   387: 'C♯',
   426: 'D♭',
-  465: 'D◃',
+  465: 'D◃', // or C##
   503: 'D',
-  542: 'D‡',
+  542: 'D‡', // or Ebb
   581: 'D♯',
   619: 'E♭',
-  // 658:
-  // 697:
-  // 735:
-  // 774:
-  // 813:
-  // 852:
-  // 890:
-  // 929:
-  // 968:
-  // 1006:
-  // 1045:
-  // 1084:
-  // 1123:
-  // 1162:
+  658: 'E◃', // or D## or Fbb
+  697: 'E',
+  735: 'E‡', // or Fb
+  774: 'F◃', // or E#
+  813: 'F',
+  852: 'F‡', // or E## or Gbb
+  890: 'F♯',
+  929: 'G♭',
+  968: 'G◃', // or F##
+  1006: 'G',
+  1045: 'G‡', // or Abb
+  1084: 'G♯',
+  1123: 'A♭',
+  1162: 'A⦉', // or G##
 };
+// construct reversed {note: cents} object from above
+const reverseNoteArray = Object.keys(centsToANoteMap).map((key) => [centsToANoteMap[key], key]);
+const noteToCentsMap = Object.fromEntries(reverseNoteArray);
+
+// make these global variables so they can be easily referenced
+window.C = midiToFreq(36 + 12);
+window.D = midiToFreq(38 + 12);
+window.E = midiToFreq(40 + 12);
+window.F = midiToFreq(41 + 12);
+window.G = midiToFreq(43 + 12);
+window.A = midiToFreq(45 + 12);
+window.B = midiToFreq(47 + 12);
+
+const freq2Note = {
+  [Math.round(midiToFreq(36 + 12))]: 'C',
+  [Math.round(midiToFreq(38 + 12))]: 'D',
+  [Math.round(midiToFreq(40 + 12))]: 'E',
+  [Math.round(midiToFreq(41 + 12))]: 'F',
+  [Math.round(midiToFreq(43 + 12))]: 'G',
+  [Math.round(midiToFreq(45 + 12))]: 'A',
+  [Math.round(midiToFreq(47 + 12))]: 'B',
+};
+
+const findRootCents = (rootFreq = A) => {
+  rootFreq = Math.round(rootFreq);
+  const nt = freq2Note[rootFreq];
+  return Number(noteToCentsMap[nt]);
+};
+
+// centsToNote copies the centsToANoteMap, and offsets its cents based on root cents
+// then seek note based on nearest cetns
+function centsToNote(cents = 0, root = window.C) {
+  cents = Math.round(cents + findRootCents(root));
+  // if rootNote='C', rootCents=310, cents=400,then (+310) = 710 => 'E'
+  while (cents > 1200) {
+    cents -= 1200;
+  }
+  // round cents to nearest integer,
+  // then seek 0, +1, seek -1
+  // if not found, then seek 0, +2, -2... continue until found
+  for (let seek = 0; seek < 100; seek++) {
+    if (centsToANoteMap[cents]) {
+      return centsToANoteMap[cents];
+    }
+    if (centsToANoteMap[cents + seek]) {
+      return centsToANoteMap[cents + seek];
+    }
+    if (centsToANoteMap[cents - seek]) {
+      return centsToANoteMap[cents - seek];
+    }
+  }
+  return 'noteNotFoundError';
+}
+
 const freq2angle = (freq, root, equalDivisionOfAngle = true) => {
   if (equalDivisionOfAngle) {
     return 0.5 - (Math.log2(freq / root) % 1);
@@ -76,16 +128,23 @@ export function pitchwheel({
   ctx,
   id,
   hapcircles = 1,
-  circle = 0,
+  circle = 3,
+  root = A,
   edo = 12,
-  labels = 0,
-  root = c,
-  thickness = 3,
+  divisions = false, // alias to edo
+  div = false, // alias to edo
+  mode = 'polygon', // polygon or flake
+  labels = 'letters', // numbers or letters
+  edolabels = false, // alias of alpha
+  distance = 1.1,
+  font = 'monocraft',
+  textsize = 1.07,
+  thickness = 20,
+  lineweight = false, // alias to thickness
   lineJoin = 'round',
-  linejoin = '',
-  hapRadius = 6,
-  dotsize = 0,
-  mode = 'flake',
+  linejoin = '', // alias to lineJoin
+  hapRadius = 0,
+  dotsize = 0, // alias to hapRadius
   margin = 'auto',
   padding = 0,
   exponential = false,
@@ -93,8 +152,10 @@ export function pitchwheel({
 } = {}) {
   const connectdots = mode === 'polygon';
   const centerlines = mode === 'flake';
+  const labelnumbers = labels === 'numbers';
+  const labelletters = labels === 'letters';
   const w = ctx.canvas.width;
-  if (dotsize) {
+  if (dotsize || dotsize === 0) {
     hapRadius = dotsize;
   }
   if (linejoin) {
@@ -104,7 +165,10 @@ export function pitchwheel({
     margin = padding;
   }
   if (margin === 'auto') {
-    margin = ctx.canvas.width / 10;
+    margin = ctx.canvas.width / 12;
+  }
+  if (divisions || div) {
+    edo = divisions || div;
   }
   const h = ctx.canvas.height;
   ctx.clearRect(0, 0, w, h);
@@ -121,14 +185,14 @@ export function pitchwheel({
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineJoin = lineJoin;
-  lineJoin === 'round' ? (ctx.lineCap = 'round') : (ctx.lineCap = 'square'); // match line join style
+  lineJoin === 'round' ? (ctx.lineCap = 'round') : (ctx.lineCap = 'butt'); // shrink caps
   ctx.globalAlpha = 1;
   ctx.lineWidth = thickness;
 
   if (circle) {
     ctx.lineWidth = circle;
     ctx.beginPath();
-    ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+    ctx.arc(centerX, centerY, radius + thickness / 2, 0, 2 * Math.PI);
     ctx.stroke();
   }
 
@@ -228,20 +292,25 @@ export function pitchwheel({
         ctx.shadowColor = color;
         ctx.shadowBlur = glow;
       }
+
       if (labels) {
-        let roffset = 1;
-        if (freq > root * 2) {
-          roffset = 1.1;
-        }
-        if (freq > root * 4) {
-          roffset = 1.2;
-        }
-        const [xl, yl] = circlePos(centerX, centerY, radius * labels * roffset, angle);
-        const textSize = String(radius ** 0.6);
+        const [xl, yl] = circlePos(centerX, centerY, radius * distance + thickness / 3, angle);
+        const size = String(radius ** (textsize * 0.6));
         ctx.fillStyle = color;
-        ctx.font = textSize + 'px monocraft';
-        const i = Math.log2(freq / root) * edo;
-        ctx.fillText(i.toFixed(0), xl - textSize / 1.7, yl + textSize / 3 - roffset ** 10);
+        ctx.font = size + 'px ' + font;
+        ctx.globalAlpha = 1;
+        const i = (Math.log2(freq / root) * edo) % edo;
+        if (labelnumbers) {
+          ctx.fillText(i.toFixed(0), xl - size / 2, yl + size / 3);
+        }
+        if (labelletters) {
+          let cents = Math.round((i * 1200) / edo);
+          while (cents < 0) {
+            cents = cents + 1200;
+          }
+          ctx.clearRect(xl - size / 2 - 4, yl - size / 3 - 3, (size * 4) / 3, (size * 3) / 4);
+          ctx.fillText(centsToNote(cents, root), xl - size / 2, yl + size / 3);
+        }
       }
       ctx.strokeStyle = color;
       ctx.lineWidth = thickness;
@@ -261,9 +330,11 @@ export function pitchwheel({
  * @param {string} linejoin: `'round'` (line corners and caps are rounded) or 'miter' or 'bevel' (default 'round'; alias lineJoin)
  * @param {number} circle: circumference radius (defaults to 0)
  * @param {int} edo: dots will be draw at intervals of equal division of octave (defaults to 12)
+ * @param {number/bool} edolabels: alpha (transparency) of edo labels from 0~1, default=0, if true, sets this to 1
  * @param {string} root: frequency of root note, (defaults to 65.4, which is note c)
- * @param {number} thickness: adjust line stroke width (in px; defaults to 3)
- * @param {number} dotsize: adjusts the size of dots along the circle (in px, defaults to 6; alias hapRadius)
+ * @param {number} textsize: controls the size factor of the text, in em (default 1.07)
+ * @param {number} thickness/lineweight: adjust line stroke width (in px; defaults to 3)
+ * @param {number} dotsize/hapRadius: adjusts the size of dots along the circle (in px, defaults to 6; alias hapRadius)
  * @param {string} mode: `'polygon'` (lines rendered to join dots) or `'flake'` (lines connected to center)
  * @param {number} padding: controls the padding surrouding the wheel, larger values -> smaller wheel (alias margin)
  * @param {number} exponential: controls whether the next interval angle is based on actual frequency value (defaults to false -> equal division of intervals)
