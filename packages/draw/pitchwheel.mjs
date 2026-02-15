@@ -205,16 +205,18 @@ export function pitchwheel({
     const size = String(radius ** (textsize * 0.6));
     ctx.font = size + 'px ' + font;
     const label = `${edo} EDO`;
+
     // Draw EDO label:
-    ctx.fillText(label, centerX + radius - ctx.measureText(label).width + 15, centerY + radius);
+    ctx.fillText(label, xl - textsize / 1.7, yl + textsize / 3);
     Array.from({ length: edo }, (_, i) => {
       const angle = freq2angle(root * Math.pow(2, i / edo), root, !exponential);
       const [x, y] = circlePos(centerX, centerY, radius, angle);
+
       if (labels) {
         const [xl, yl] = circlePos(centerX, centerY, radius * labels, angle);
-        const textSize = String(radius ** 0.6);
-        ctx.font = textSize + 'px monocraft';
-        ctx.fillText(i, xl - textSize / 1.7, yl + textSize / 3);
+        const textsize = String(radius ** 0.6);
+        ctx.font = textsize + 'px ' + font;
+        ctx.fillText(i, xl - textsize / 1.7, yl + textsize / 3);
       }
       ctx.beginPath();
       // Draw interval label for degree i when it exists:
