@@ -5,7 +5,7 @@ let lastAudioContext = null;
 export const kabelsalatEffect = {
   name: 'kabelsalat',
   priority: 1,
-  canHandle: ({ fx }) => fx.workletSrc !== undefined && fx.workletLang === 'kabelsalat',
+  canHandle: ({ fx }) => fx.workletSrc !== undefined && fx.workletBackend === 'kabelsalat',
   handle: async (context) => {
     const { ac, fx, value, chainID, hapStart, hapEnd, audioStop } = context;
 

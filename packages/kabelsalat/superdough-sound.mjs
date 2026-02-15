@@ -25,7 +25,7 @@ export const kabelsalatSound = (name, ksSrc) => {
     const cleanup = [];
 
     // we use the kabelsalat superdough Effect with a custom context
-    const fx = { workletLang: 'kabelsalat', workletSrc: ksSrc, workletInputs: [] };
+    const fx = { workletBackend: 'kabelsalat', workletSrc: ksSrc, workletInputs: [] };
     const kabelEffect = await kabelsalatEffect.handle({ ac, fx, value, hapStart, hapEnd, audioStop });
     edges.push(...kabelEffect.edges);
     cleanup.push(...kabelEffect.cleanup);
