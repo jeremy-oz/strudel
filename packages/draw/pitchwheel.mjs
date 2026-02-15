@@ -64,6 +64,13 @@ window.F = midiToFreq(41 + 12);
 window.G = midiToFreq(43 + 12);
 window.A = midiToFreq(45 + 12);
 window.B = midiToFreq(47 + 12);
+window.C3 = midiToFreq(36 + 24);
+window.D3 = midiToFreq(38 + 24);
+window.E3 = midiToFreq(40 + 24);
+window.F3 = midiToFreq(41 + 24);
+window.G3 = midiToFreq(43 + 24);
+window.A3 = midiToFreq(45 + 24);
+window.B3 = midiToFreq(47 + 24);
 
 const freq2Note = {
   [Math.round(midiToFreq(36))]: 'C',
@@ -80,9 +87,16 @@ const freq2Note = {
   [Math.round(midiToFreq(43 + 12))]: 'G',
   [Math.round(midiToFreq(45 + 12))]: 'A',
   [Math.round(midiToFreq(47 + 12))]: 'B',
+  [Math.round(midiToFreq(36 + 24))]: 'C',
+  [Math.round(midiToFreq(38 + 24))]: 'D',
+  [Math.round(midiToFreq(40 + 24))]: 'E',
+  [Math.round(midiToFreq(41 + 24))]: 'F',
+  [Math.round(midiToFreq(43 + 24))]: 'G',
+  [Math.round(midiToFreq(45 + 24))]: 'A',
+  [Math.round(midiToFreq(47 + 24))]: 'B',
 };
 
-const findRootCents = (rootFreq = A) => {
+const findRootCents = (rootFreq = window.C) => {
   rootFreq = Math.round(rootFreq);
   const nt = freq2Note[rootFreq];
   return Number(noteToCentsMap[nt]);
@@ -150,7 +164,7 @@ export function pitchwheel({
   id,
   hapcircles = 1,
   circle = 3,
-  root = A,
+  root = window.C,
   edo = 12,
   divisions = false, // alias to edo
   div = false, // alias to edo
