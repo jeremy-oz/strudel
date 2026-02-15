@@ -484,7 +484,9 @@ class Chain {
   }
   releaseNodes() {
     this.active = false;
-    this.edges.forEach(([from, to]) => from.disconnect(to));
+    // the objective is to release AudioNode connections once at the edge level
+    // this needs some checks & removal of internal disconnections
+    // this.edges.forEach(([from, to]) => from.disconnect(to));
     this.cleanup.forEach((n) => (isPoolable(n) ? releaseNodeToPool(n) : releaseAudioNode(n)));
     this.cleanup = [];
     this.tails = [];
