@@ -193,9 +193,9 @@ export function pitchwheel({
   divisions = false, // alias to edo
   div = false, // alias to edo
   mode = 'flake', // polygon or flake
-  labels = 'letters', // numbers or letters
+  labels = false, // numbers or letters
   label = false, // alias of labels
-  edolabel = 1 / 4, // controls the alpha of the edo index label
+  edolabel = 0, // controls the alpha of the edo index label
   edolabels = false, // alias to edolabel
   degreelabel = true, // controls the alpha of the degree index label
   distance = 1.14,
@@ -267,11 +267,7 @@ export function pitchwheel({
     haps.length >= 1 && haps[0].value && haps[0].value.degreeIndexes ? haps[0].value.degreeIndexes : null;
   const intLabels = haps.length >= 1 && haps[0].value && haps[0].value.intLabels ? haps[0].value.intLabels : null;
   const fontsize = String(radius ** (textsize * 0.6));
-
   ctx.font = fontsize + 'px ' + font;
-  const edoname = edo + ' EDO';
-  ctx.globalAlpha = edolabel;
-  fillText(ctx, edoname, ctx.canvas.width / 2, ctx.canvas.height / 2.25);
 
   Array.from({ length: edo }, (_, i) => {
     const angle = freq2angle(root * Math.pow(2, i / edo), root, !exponential);
