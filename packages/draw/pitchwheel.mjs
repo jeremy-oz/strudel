@@ -214,6 +214,9 @@ export function pitchwheel({
   if (dotsize || dotsize === 0) {
     hapRadius = dotsize;
   }
+  if (lineweight) {
+    thickness = lineweight;
+  }
   if (linejoin) {
     lineJoin = linejoin;
   }
