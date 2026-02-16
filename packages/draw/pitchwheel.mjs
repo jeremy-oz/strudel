@@ -188,7 +188,7 @@ export function pitchwheel({
   mode = 'flake', // polygon or flake
   labels = 'letters', // numbers or letters
   label = false, // alias of labels
-  edolabel = false, // controls the alpha of the edo index label
+  edolabel = 1 / 4, // controls the alpha of the edo index label
   edolabels = false, // alias to edolabel
   degreelabel = true, // controls the alpha of the degree index label
   distance = 1.14,
@@ -198,8 +198,8 @@ export function pitchwheel({
   lineweight = false, // alias to thickness
   lineJoin = 'round',
   linejoin = '', // alias to lineJoin
-  hapRadius = 0,
-  dotsize = 0, // alias to hapRadius
+  hapRadius = 7,
+  dotsize = 7, // alias to hapRadius
   margin = 'auto',
   padding = 0,
   exponential = false,
