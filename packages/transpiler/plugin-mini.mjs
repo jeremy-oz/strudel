@@ -13,10 +13,10 @@ export function getLanguages() {
   return languages;
 }
 const languageLiteral = {
-  enter: function (node, parent, prop, index, context) {
+  enter: function (node, parent, prop, index) {
     if (!isLanguageLiteral(node)) return;
-    context.miniLocations ??= [];
-    const { options, miniLocations } = context;
+    this.state.miniLocations ??= [];
+    const { options, miniLocations } = this.state;
     const { emitMiniLocations } = options;
     const { name } = node.tag;
     const language = languages.get(name);
@@ -32,10 +32,10 @@ const languageLiteral = {
 };
 
 const tidal = {
-  enter: function (node, parent, prop, index, context) {
+  enter: function (node, parent, prop, index) {
     if (!isTemplateLiteral(node, 'tidal')) return;
-    context.miniLocations ??= [];
-    const { options, miniLocations } = context;
+    this.state.miniLocations ??= [];
+    const { options, miniLocations } = this.state;
     const { emitMiniLocations } = options;
     const raw = node.quasi.quasis[0].value.raw;
     const offset = node.quasi.start + 1;
@@ -49,10 +49,10 @@ const tidal = {
 };
 
 const backtick = {
-  enter: function (node, parent, prop, index, context) {
+  enter: function (node, parent, prop, index) {
     if (!isBackTickString(node, parent)) return;
-    context.miniLocations ??= [];
-    const { options, input, miniDisableRanges, miniLocations } = context;
+    this.state.miniLocations ??= [];
+    const { options, input, miniDisableRanges, miniLocations } = this.state;
     const { emitMiniLocations } = options;
     if (isMiniDisabled(node.start, miniDisableRanges)) {
       return;
@@ -66,10 +66,10 @@ const backtick = {
 };
 
 const doublequotes = {
-  enter: function (node, parent, prop, index, context) {
+  enter: function (node, parent, prop, index) {
     if (!isStringWithDoubleQuotes(node)) return;
-    context.miniLocations ??= [];
-    const { options, input, miniDisableRanges, miniLocations } = context;
+    this.state.miniLocations ??= [];
+    const { options, input, miniDisableRanges, miniLocations } = this.state;
     const { emitMiniLocations } = options;
     if (isMiniDisabled(node.start, miniDisableRanges)) {
       return;

@@ -1,5 +1,5 @@
 const bareSample = {
-  enter: function (node, parent, prop, index, context) {
+  enter: function (node, parent, prop, index) {
     if (!isBareSamplesCall(node, parent)) return;
     this.replace(withAwait(node));
   },

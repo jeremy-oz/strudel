@@ -52,8 +52,12 @@ export function transpiler(input, options = {}) {
 
   const context = { options, input, nodeOffset, miniDisableRanges, labels };
 
+  let walkThis;
   walk(ast, {
     enter(node, parent, prop, index) {
+      walkThis = this;
+      this.state ??= context;
+
       // Apply position offset for block-based evaluation
       if (blockBased && node.start !== undefined) {
         node.start = node.start + nodeOffset;
@@ -74,7 +78,7 @@ export function transpiler(input, options = {}) {
 
       const plugins = getPlugins().filter((plugin) => plugin.enter);
       for (const plugin of plugins) {
-        const result = plugin.enter.call(this, node, parent, prop, index, context);
+        const result = plugin.enter.call(this, node, parent, prop, index);
         if (result) return result;
       }
 
@@ -108,11 +112,13 @@ export function transpiler(input, options = {}) {
     leave(node, parent, prop, index) {
       const plugins = getPlugins().filter((plugin) => plugin.leave);
       for (const plugin of plugins) {
-        const result = plugin.leave.call(this, node, parent, prop, index, context);
+        const result = plugin.leave.call(this, node, parent, prop, index);
         if (result) return result;
       }
     },
   });
+  delete walkThis.state;
+  walkThis = null;
 
   let { body } = ast;
 

@@ -4,10 +4,10 @@ export function registerWidgetType(type) {
 }
 
 const widgetTranspilerPlugin = {
-  enter: function (node, parent, prop, index, context) {
+  enter: function (node, parent, prop, index) {
     if (!isWidgetMethod(node)) return;
-    context.widgets ??= [];
-    const { widgets, options } = context;
+    this.state.widgets ??= [];
+    const { widgets, options } = this.state;
     const { emitWidgets } = options;
     const type = node.callee.property.name;
     const idx = widgets.filter((w) => w.type === type).length;
@@ -24,11 +24,11 @@ const widgetTranspilerPlugin = {
 };
 
 const sliderTranspilerPlugin = {
-  enter: function (node, parent, prop, index, context) {
+  enter: function (node, parent, prop, index) {
     if (!isSliderFunction(node)) return;
-    context.widgets ??= [];
-    context.sliders ??= [];
-    const { options, widgets, sliders, nodeOffset } = context;
+    this.state.widgets ??= [];
+    this.state.sliders ??= [];
+    const { options, widgets, sliders, nodeOffset } = this.state;
     const { emitWidgets } = options;
     const from = node.arguments[0].start + nodeOffset;
     const to = node.arguments[0].end + nodeOffset;

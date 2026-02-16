@@ -1,7 +1,7 @@
 import { genExprSource, extractPatternPlaceholders } from '@strudel/transpiler';
 
 export const transpilerPlugin = {
-  leave: function (node, parent, prop, index, context) {
+  leave: function (node, parent, prop, index) {
     if (!isKabelCall(node)) return;
     let [expr, ...rest] = node.arguments;
     if (!expr) throw new Error('K(...) requires an expression');
