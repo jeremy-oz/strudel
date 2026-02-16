@@ -78,8 +78,8 @@ export function transpiler(input, options = {}) {
 
       const plugins = getPlugins().filter((plugin) => plugin.enter);
       for (const plugin of plugins) {
-        const result = plugin.enter.call(this, node, parent, prop, index);
-        if (result) return result;
+        if (!plugin.enter.call(this, node, parent, prop, index)) continue;
+        return;
       }
 
       if (isLabelStatement(node)) {
@@ -112,8 +112,8 @@ export function transpiler(input, options = {}) {
     leave(node, parent, prop, index) {
       const plugins = getPlugins().filter((plugin) => plugin.leave);
       for (const plugin of plugins) {
-        const result = plugin.leave.call(this, node, parent, prop, index);
-        if (result) return result;
+        if (!plugin.leave.call(this, node, parent, prop, index)) continue;
+        return;
       }
     },
   });
