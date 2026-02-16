@@ -178,10 +178,11 @@ export function pitchwheel({
   edo = 12,
   divisions = false, // alias to edo
   div = false, // alias to edo
-  mode = 'polygon', // polygon or flake
+  mode = 'flake', // polygon or flake
   labels = 'letters', // numbers or letters
   label = false, // alias of labels
   edolabel = false, // controls the alpha of the edo index label
+  edolabels = false, // alias to edolabel
   degreelabel = true, // controls the alpha of the degree index label
   distance = 1.1,
   font = 'monocraft',
@@ -217,6 +218,9 @@ export function pitchwheel({
   }
   if (divisions || div) {
     edo = divisions || div;
+  }
+  if (edolabels) {
+    edolabel = edolabels;
   }
   const h = ctx.canvas.height;
   ctx.clearRect(0, 0, w, h);
@@ -373,29 +377,33 @@ export function pitchwheel({
  * Renders a pitch circle to visualize frequencies within one octave
  * @name pitchwheel
  * @tags visualization
- * @param {string} linejoin: `'round'` (line corners and caps are rounded) or 'miter' or 'bevel' (default 'round'; alias lineJoin)
- * @param {number} circle: circumference radius (defaults to 0)
+ *
+ * @param {number} root: frequency (in Hz) of root note (if edoScale() is set, this is automatically set to the root note)
+ * @param {string} root: string value of root note (e.g 'C2'/'G'/'F4', defaults to 'C')
  * @param {int} edo: dots will be draw at intervals of equal division of octave (defaults to 12)
- * @param {number/bool} edolabels: alpha (transparency) of edo labels from 0~1, default=0, if true, sets this to 1
- * @param {number} degreelabel: alpha (transparency) of edo scale degree labels (see edoScale() for more information)
- * @param {string} root: frequency of root note, (defaults to 65.4, which is note c)
+ * @param {number/bool} label/labels: `'letters'` (show note letter) or `'numbers'` (show n or i value of hap)
+ * @param {number/bool} edolabel/edolabels: alpha (transparency) of edo labels from 0~1, default=0, if true, sets this to 1
+ * @param {number/bool} degreelabel: alpha (transparency) of edo scale degree labels (see edoScale() for more information)
+ * @param {number} distance: if non-zero, controls how far number labels are from the center (>1 => away from circle, default to 0)
+ * @param {string} font: set font family of the labels (defaults to 'monocraft')
  * @param {number} textsize: controls the size factor of the text, in em (default 1.07)
+ * @param {number/bool} circle: circumference radius (defaults to 0 or false)
+ * @param {string} linejoin: `'round'` (line corners and caps are rounded) or 'miter' or 'bevel' (default 'round'; alias lineJoin)
+ * @param {string} mode: `'polygon'` (lines rendered to join dots) or defaults to `'flake'` (lines connected from center origin)
  * @param {number} thickness/lineweight: adjust line stroke width (in px; defaults to 3)
  * @param {number} dotsize/hapRadius: adjusts the size of dots along the circle (in px, defaults to 6; alias hapRadius)
- * @param {string} mode: `'polygon'` (lines rendered to join dots) or `'flake'` (lines connected to center)
- * @param {number} padding: controls the padding surrouding the wheel, larger values -> smaller wheel (alias margin)
- * @param {number} exponential: controls whether the next interval angle is based on actual frequency value (defaults to false -> equal division of intervals)
- * @param {number} exponential: if set to true, the major 3rd will be exactly 90 deg and major 5th exactly 180 deg
+ * @param {number} padding/margin: controls the padding surrouding the wheel, larger values -> smaller wheel (default: 'auto')
+ * @param {bool} exponential: controls whether the next interval angle is based on actual frequency value (defaults to false -> equal division of intervals)
+ * if set to true, the major 3rd will be exactly 90 deg and major 5th exactly 180 deg
+ * @param {number/bool} glow: line shadow blur amount, default: 0
  * @param {bool} hapcircles: when edo is not set, controls whether dots are drawn around the pitchwhell (default = true)
- * @param {number} glow: line shadow blur amount, default 0
- * @param {number} labels: if non-zero, controls how far number labels are from the center (>1 => away from circle, default to 0)
  *
  * @example
  * n("0 .. 12").scale("C:chromatic")
  * .s('sawtooth')
  * .lpf(500)
  * ._pitchwheel({
- *   root: 440,        // 0th note starts at A
+ *   root: 'A',        // 0th note starts at A
  *   edo: 31,          // dots are equally divided into 31 intervals
  *   edolabels: 1/2,
  *   degreelabel: 2/3,
