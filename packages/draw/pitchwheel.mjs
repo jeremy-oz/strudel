@@ -163,8 +163,15 @@ const freq2angle = (freq, root, equalDivisionOfAngle = true) => {
 };
 
 const offText = (ctx, text = '0') => ctx.measureText(text).width;
-const fillText = (ctx, text = '0', x, y) => {
-  ctx.clearRect(x - offText(ctx, text) / 2, y - offText(ctx, text) / 2.5, offText(ctx, text) / 1.1, offText(ctx, text));
+const fillText = (ctx, text = '0', x, y, clear = true) => {
+  clear
+    ? ctx.clearRect(
+        x - offText(ctx, text) / 1.5,
+        y - offText(ctx, text) / 2.5,
+        offText(ctx, text) * 1.25,
+        offText(ctx, text),
+      )
+    : null;
   ctx.fillText(text, x - offText(ctx, text) / 2, y + offText(ctx, text) / 2);
 };
 
@@ -184,7 +191,7 @@ export function pitchwheel({
   edolabel = false, // controls the alpha of the edo index label
   edolabels = false, // alias to edolabel
   degreelabel = true, // controls the alpha of the degree index label
-  distance = 1.1,
+  distance = 1.14,
   font = 'monocraft',
   textsize = 1.07,
   thickness = 20,
@@ -238,14 +245,7 @@ export function pitchwheel({
   ctx.fillStyle = color;
   ctx.lineJoin = lineJoin;
   lineJoin === 'round' ? (ctx.lineCap = 'round') : (ctx.lineCap = 'butt'); // shrink caps
-  ctx.lineWidth = thickness;
-
-  if (circle) {
-    ctx.lineWidth = circle;
-    ctx.beginPath();
-    ctx.arc(centerX, centerY, radius + thickness / 2, 0, 2 * Math.PI);
-    ctx.stroke();
-  }
+  ctx.lineWidth = 1;
 
   edo = haps.length >= 1 && haps[0].value && haps[0].value.edo ? haps[0].value.edo : edo;
   root = haps.length >= 1 && haps[0].value && haps[0].value.root ? haps[0].value.root : root;
@@ -267,21 +267,23 @@ export function pitchwheel({
     const angle = freq2angle(root * Math.pow(2, i / edo), root, !exponential);
     const [x, y] = circlePos(centerX, centerY, radius, angle);
     let [xl, yl] = circlePos(centerX, centerY, radius * distance, angle);
-    if (labels) {
+    if (edolabel) {
       ctx.globalAlpha = edolabel;
-      ctx.font = fontsize + 'px ' + font;
-      fillText(ctx, i, xl, yl);
+      ctx.font = fontsize * 0.85 + 'px ' + font;
+      fillText(ctx, i, xl, yl, false);
     }
     ctx.beginPath();
 
     // Draw interval label for degree i when it exists:
     if (degreeIndexes === null || degreeIndexes.includes(i)) {
-      ctx.arc(x, y, hapRadius, 0, 2 * Math.PI);
+      ctx.globalAlpha = edolabel;
+      hapRadius ? ctx.arc(x, y, hapRadius, 0, 2 * Math.PI) : null;
       if (intLabels !== null) {
         const degree = degreeIndexes.indexOf(i);
         let intDegLabel = intLabels[degree];
-        if (intDegLabel) {
+        if (intDegLabel && degreelabel) {
           ctx.globalAlpha = degreelabel;
+          ctx.font = fontsize * 0.8 + 'px ' + font;
           fillText(ctx, intDegLabel, xl, yl);
         }
       }
@@ -294,7 +296,7 @@ export function pitchwheel({
   ctx.stroke();
 
   let shape = [];
-  ctx.lineWidth = hapRadius;
+  ctx.lineWidth = thickness;
   haps.forEach((hap) => {
     let freq;
     try {
@@ -312,9 +314,9 @@ export function pitchwheel({
     ctx.globalAlpha = alpha;
     shape.push([x, y, angle, hapColor, alpha, freq]);
     ctx.beginPath();
-    if (hapcircles) {
+    if (hapcircles && hapRadius) {
       ctx.moveTo(x + hapRadius, y);
-      ctx.arc(x, y, hapRadius, 0, 2 * Math.PI);
+      // ctx.arc(x, y, hapRadius, 0, 2 * Math.PI);
       ctx.fill();
     }
     if (centerlines) {
@@ -342,8 +344,8 @@ export function pitchwheel({
       }
 
       if (labels) {
-        const [xl, yl] = circlePos(centerX, centerY, radius * distance + thickness / 3, angle);
-        const size = String(radius ** (textsize * 0.63));
+        const [xl, yl] = circlePos(centerX, centerY, radius * distance + thickness / 4, angle);
+        const size = String(radius ** ((textsize * 2) / 3));
         ctx.fillStyle = color;
         ctx.font = size + 'px ' + font;
         const i = (Math.log2(freq / root) * edo) % edo;
@@ -368,6 +370,12 @@ export function pitchwheel({
       }
     });
     ctx.lineTo(shape[0][0], shape[0][1]);
+    ctx.stroke();
+  }
+  if (circle) {
+    ctx.lineWidth = circle;
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius + thickness / 2, 0, 2 * Math.PI);
     ctx.stroke();
   }
   return;
