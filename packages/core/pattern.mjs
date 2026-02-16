@@ -1055,7 +1055,7 @@ function _composeOp(a, b, func) {
 }
 
 // pattern composers
-const COMPOSERS = {
+export const COMPOSERS = {
   /**
    * When called on a pattern `a`, with a input pattern `b` (`a.set(b)`),
    * combines `a` and `b` such that anything defined in `b`
@@ -1232,16 +1232,16 @@ const _setupAlignments = () => {
 
 let DEFAULT_ALIGNMENT = 'in';
 const ALIGNMENTS = ['In', 'Out', 'Mix', 'Squeeze', 'SqueezeOut', 'Reset', 'Restart', 'Poly'];
-const ALIGNMENT_KEYS = ALIGNMENTS.map((how) => how.toLowerCase());
+export const ALIGNMENT_KEYS = ALIGNMENTS.map((how) => how.toLowerCase());
 
 // Make composers
 (function () {
   _setupAlignments();
 
   // Default op to 'set', e.g. pat.squeeze(pat2) = pat.set.squeeze(pat2)
-  for (const how of ALIGNMENTS) {
-    Pattern.prototype[how.toLowerCase()] = function (...args) {
-      return this.set[how.toLowerCase()](args);
+  for (const how of ALIGNMENT_KEYS) {
+    Pattern.prototype[how] = function (...args) {
+      return this.set[how](args);
     };
   }
   // binary composers

@@ -5,7 +5,8 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import { logger } from './logger.mjs';
-import { Pattern, pure, register, reify } from './pattern.mjs';
+import { ALIGNMENT_KEYS, Pattern, pure, register, reify } from './pattern.mjs';
+import { COMPOSERS } from './pattern.mjs';
 
 export function createParam(names) {
   let isMulti = Array.isArray(names);
@@ -50,6 +51,16 @@ export function createParam(names) {
   Pattern.prototype[name] = function (value) {
     return func(value, this);
   };
+  // $: s("saw").note.mix("c e g") could be short for $: s("saw").set.mix(note("c e g"))
+  const func2 = (val, alignment, pat) => {
+    if (!pat) {
+      return reify(val).withValue(withVal);
+    }
+    return pat.set[alignment](reify(val).withValue(withVal));
+  };
+  for (let alignment of ALIGNMENT_KEYS) {
+    Pattern.prototype[name][alignment] = (val) => func2(val, alignment, this);
+  }
   return func;
 }
 
