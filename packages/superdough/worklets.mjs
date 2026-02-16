@@ -1516,7 +1516,7 @@ class GenericProcessor extends AudioWorkletProcessor {
         this.previousBundleSig = null;
       }
 
-      let { bundleSig, bundleSrc, ...userData } = event.data;
+      let { begin, end, bundleSig, bundleSrc, payload } = event.data;
 
       // cache the bundle if not yet
       this.bundle = bundles.get(bundleSig);
@@ -1527,7 +1527,9 @@ class GenericProcessor extends AudioWorkletProcessor {
       if (!this.bundle) return;
 
       this.previousBundleSig = bundleSig;
-      this.bundle.initialize.call(this, userData);
+      this.bundle.initialize.call(this, payload);
+      this.begin = begin;
+      this.end = end;
       this.ready = true;
     };
   }

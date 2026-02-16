@@ -28,13 +28,15 @@ export const kabelsalatEffect = {
     const bundleSrc = await bundleDeferred;
     const bundleSig = 'kabelsalat';
     workletNode.port.postMessage({
+      begin: hapStart,
+      end: audioStop,
       bundleSig,
       bundleSrc,
-      src,
-      schema: { ugens, registers },
-      begin: hapStart,
-      gateEnd: hapEnd,
-      end: audioStop,
+      payload: {
+        src,
+        schema: { ugens, registers },
+        gateEnd: hapEnd,
+      },
     });
     return {
       heads: [workletNode],
@@ -53,18 +55,14 @@ const initialize = function (payload) {
   let {
     src,
     schema: { ugens, registers },
-    begin,
     gateEnd,
-    end,
   } = payload;
 
   const channels = 16;
   this.outputs = new Array(channels).fill(0);
   this.sources = new Array(channels).fill(0);
-  this.begin = begin;
   this.gateEnd = gateEnd;
   this.gateEnded = false;
-  this.end = end;
   this.registers = new Array(registers).fill(0);
   this.src = `o.fill(0); // reset outputs\n${src}`;
   this.nodes = [];
