@@ -1,8 +1,10 @@
 const bareSample = {
-  enter: function (node, parent, prop, index) {
-    if (!isBareSamplesCall(node, parent)) return;
-    this.replace(withAwait(node));
-  },
+  walk: (context) => ({
+    enter: function (node, parent, prop, index) {
+      if (!isBareSamplesCall(node, parent)) return;
+      this.replace(withAwait(node));
+    },
+  }),
 };
 
 function isBareSamplesCall(node, parent) {

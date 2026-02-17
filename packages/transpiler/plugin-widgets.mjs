@@ -4,49 +4,53 @@ export function registerWidgetType(type) {
 }
 
 const widgetTranspilerPlugin = {
-  enter: function (node, parent, prop, index) {
-    if (!isWidgetMethod(node)) return;
-    this.state.widgets ??= [];
-    const { widgets, options } = this.state;
-    const { emitWidgets } = options;
-    const type = node.callee.property.name;
-    const idx = widgets.filter((w) => w.type === type).length;
-    const widgetConfig = {
-      from: node.start,
-      to: node.end,
-      index: idx,
-      type,
-      id: options.id,
-    };
-    emitWidgets && widgets.push(widgetConfig);
-    return this.replace(widgetWithLocation(node, widgetConfig));
-  },
+  walk: (context) => ({
+    enter: function (node, parent, prop, index) {
+      if (!isWidgetMethod(node)) return;
+      context.widgets ??= [];
+      const { widgets, options } = context;
+      const { emitWidgets } = options;
+      const type = node.callee.property.name;
+      const idx = widgets.filter((w) => w.type === type).length;
+      const widgetConfig = {
+        from: node.start,
+        to: node.end,
+        index: idx,
+        type,
+        id: options.id,
+      };
+      emitWidgets && widgets.push(widgetConfig);
+      return this.replace(widgetWithLocation(node, widgetConfig));
+    },
+  }),
 };
 
 const sliderTranspilerPlugin = {
-  enter: function (node, parent, prop, index) {
-    if (!isSliderFunction(node)) return;
-    this.state.widgets ??= [];
-    this.state.sliders ??= [];
-    const { options, widgets, sliders, nodeOffset } = this.state;
-    const { emitWidgets } = options;
-    const from = node.arguments[0].start + nodeOffset;
-    const to = node.arguments[0].end + nodeOffset;
-    const id = `${from}:${to}`; // Range-based ID for stability
-    const sliderConfig = {
-      from,
-      to,
-      id,
-      value: node.arguments[0].raw, // don't use value!
-      min: node.arguments[1]?.value ?? 0,
-      max: node.arguments[2]?.value ?? 1,
-      step: node.arguments[3]?.value,
-      type: 'slider',
-    };
-    emitWidgets && widgets.push(sliderConfig);
-    sliders.push(sliderConfig);
-    return this.replace(sliderWithLocation(node, nodeOffset));
-  },
+  walk: (context) => ({
+    enter: function (node, parent, prop, index) {
+      if (!isSliderFunction(node)) return;
+      context.widgets ??= [];
+      context.sliders ??= [];
+      const { options, widgets, sliders, nodeOffset } = context;
+      const { emitWidgets } = options;
+      const from = node.arguments[0].start + nodeOffset;
+      const to = node.arguments[0].end + nodeOffset;
+      const id = `${from}:${to}`; // Range-based ID for stability
+      const sliderConfig = {
+        from,
+        to,
+        id,
+        value: node.arguments[0].raw, // don't use value!
+        min: node.arguments[1]?.value ?? 0,
+        max: node.arguments[2]?.value ?? 1,
+        step: node.arguments[3]?.value,
+        type: 'slider',
+      };
+      emitWidgets && widgets.push(sliderConfig);
+      sliders.push(sliderConfig);
+      return this.replace(sliderWithLocation(node, nodeOffset));
+    },
+  }),
 };
 
 export const widgetTranspilerPlugins = [sliderTranspilerPlugin, widgetTranspilerPlugin];

@@ -51,11 +51,10 @@ export function transpiler(input, options = {}) {
   let labels = [];
 
   const context = { options, input, nodeOffset, miniDisableRanges, labels };
+  const plugins = getPlugins().map((plugin) => plugin.walk?.(context));
 
   walk(ast, {
     enter(node, parent, prop, index) {
-      if (!parent) this.state = context;
-
       // Apply position offset for block-based evaluation
       if (blockBased && node.start !== undefined) {
         node.start = node.start + nodeOffset;
@@ -74,9 +73,8 @@ export function transpiler(input, options = {}) {
         }
       }
 
-      const plugins = getPlugins().filter((plugin) => plugin.enter);
       for (const plugin of plugins) {
-        if (!plugin.enter.call(this, node, parent, prop, index)) continue;
+        if (!plugin?.enter?.call(this, node, parent, prop, index)) continue;
         return;
       }
 
@@ -108,12 +106,10 @@ export function transpiler(input, options = {}) {
     },
 
     leave(node, parent, prop, index) {
-      const plugins = getPlugins().filter((plugin) => plugin.leave);
       for (const plugin of plugins) {
-        if (!plugin.leave.call(this, node, parent, prop, index)) continue;
-        break;
+        if (!plugin?.leave?.call(this, node, parent, prop, index)) continue;
+        return;
       }
-      if (!parent) delete this.state;
     },
   });
 

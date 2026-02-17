@@ -13,72 +13,80 @@ export function getLanguages() {
   return languages;
 }
 const languageLiteral = {
-  enter: function (node, parent, prop, index) {
-    if (!isLanguageLiteral(node)) return;
-    this.state.miniLocations ??= [];
-    const { options, miniLocations } = this.state;
-    const { emitMiniLocations } = options;
-    const { name } = node.tag;
-    const language = languages.get(name);
-    const code = node.quasi.quasis[0].value.raw;
-    const offset = node.quasi.start + 1;
-    if (emitMiniLocations) {
-      const locs = language.getLocations(code, offset);
-      miniLocations.push(...locs);
-    }
-    this.skip();
-    return this.replace(languageWithLocation(name, code, offset));
-  },
+  walk: (context) => ({
+    enter: function (node, parent, prop, index) {
+      if (!isLanguageLiteral(node)) return;
+      context.miniLocations ??= [];
+      const { options, miniLocations } = context;
+      const { emitMiniLocations } = options;
+      const { name } = node.tag;
+      const language = languages.get(name);
+      const code = node.quasi.quasis[0].value.raw;
+      const offset = node.quasi.start + 1;
+      if (emitMiniLocations) {
+        const locs = language.getLocations(code, offset);
+        miniLocations.push(...locs);
+      }
+      this.skip();
+      return this.replace(languageWithLocation(name, code, offset));
+    },
+  }),
 };
 
 const tidal = {
-  enter: function (node, parent, prop, index) {
-    if (!isTemplateLiteral(node, 'tidal')) return;
-    this.state.miniLocations ??= [];
-    const { options, miniLocations } = this.state;
-    const { emitMiniLocations } = options;
-    const raw = node.quasi.quasis[0].value.raw;
-    const offset = node.quasi.start + 1;
-    if (emitMiniLocations) {
-      const stringLocs = collectHaskellMiniLocations(raw, offset);
-      miniLocations.push(...stringLocs);
-    }
-    this.skip();
-    return this.replace(tidalWithLocation(raw, offset));
-  },
+  walk: (context) => ({
+    enter: function (node, parent, prop, index) {
+      if (!isTemplateLiteral(node, 'tidal')) return;
+      context.miniLocations ??= [];
+      const { options, miniLocations } = context;
+      const { emitMiniLocations } = options;
+      const raw = node.quasi.quasis[0].value.raw;
+      const offset = node.quasi.start + 1;
+      if (emitMiniLocations) {
+        const stringLocs = collectHaskellMiniLocations(raw, offset);
+        miniLocations.push(...stringLocs);
+      }
+      this.skip();
+      return this.replace(tidalWithLocation(raw, offset));
+    },
+  }),
 };
 
 const backtick = {
-  enter: function (node, parent, prop, index) {
-    if (!isBackTickString(node, parent)) return;
-    this.state.miniLocations ??= [];
-    const { options, input, miniDisableRanges, miniLocations } = this.state;
-    const { emitMiniLocations } = options;
-    if (isMiniDisabled(node.start, miniDisableRanges)) {
-      return;
-    }
-    const { quasis } = node;
-    const { raw } = quasis[0].value;
-    this.skip();
-    emitMiniLocations && collectMiniLocations(raw, node, miniLocations, input);
-    return this.replace(miniWithLocation(raw, node));
-  },
+  walk: (context) => ({
+    enter: function (node, parent, prop, index) {
+      if (!isBackTickString(node, parent)) return;
+      context.miniLocations ??= [];
+      const { options, input, miniDisableRanges, miniLocations } = context;
+      const { emitMiniLocations } = options;
+      if (isMiniDisabled(node.start, miniDisableRanges)) {
+        return;
+      }
+      const { quasis } = node;
+      const { raw } = quasis[0].value;
+      this.skip();
+      emitMiniLocations && collectMiniLocations(raw, node, miniLocations, input);
+      return this.replace(miniWithLocation(raw, node));
+    },
+  }),
 };
 
 const doublequotes = {
-  enter: function (node, parent, prop, index) {
-    if (!isStringWithDoubleQuotes(node)) return;
-    this.state.miniLocations ??= [];
-    const { options, input, miniDisableRanges, miniLocations } = this.state;
-    const { emitMiniLocations } = options;
-    if (isMiniDisabled(node.start, miniDisableRanges)) {
-      return;
-    }
-    const { value } = node;
-    this.skip();
-    emitMiniLocations && collectMiniLocations(value, node, miniLocations, input);
-    return this.replace(miniWithLocation(value, node));
-  },
+  walk: (context) => ({
+    enter: function (node, parent, prop, index) {
+      if (!isStringWithDoubleQuotes(node)) return;
+      context.miniLocations ??= [];
+      const { options, input, miniDisableRanges, miniLocations } = context;
+      const { emitMiniLocations } = options;
+      if (isMiniDisabled(node.start, miniDisableRanges)) {
+        return;
+      }
+      const { value } = node;
+      this.skip();
+      emitMiniLocations && collectMiniLocations(value, node, miniLocations, input);
+      return this.replace(miniWithLocation(value, node));
+    },
+  }),
 };
 
 function isLanguageLiteral(node) {
