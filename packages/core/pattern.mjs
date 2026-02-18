@@ -249,6 +249,8 @@ export class Pattern {
     const pat_val = this;
     const query = function (state) {
       const withWhole = function (a, b) {
+        console.log(a)
+        console.log(b)
         return new Hap(
           choose_whole(a.whole, b.whole),
           b.part,
@@ -265,7 +267,9 @@ export class Pattern {
       };
       return flatten(pat_val.query(state).map((a) => match(a)));
     };
-    return new Pattern(query);
+    const result = new Pattern(query);
+    // result._steps = pat_val._steps;
+    return result;
   }
 
   bind(func) {

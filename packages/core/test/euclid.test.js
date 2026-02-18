@@ -1,6 +1,8 @@
 import { bjorklund } from '../euclid.mjs';
 import { describe, expect, it } from 'vitest';
-import { fastcat } from '../pattern.mjs';
+import { fastcat, pure, reify } from '../pattern.mjs';
+import { note } from '../controls.mjs';
+import { mini } from '@strudel/mini';
 
 describe('bjorklund', () => {
   it('should apply bjorklundlund to ons and steps', () => {
@@ -28,6 +30,13 @@ describe('euclid', () => {
         .sort((a, b) => a.part.begin.sub(b.part.begin))
         .map((a) => a.showWhole(true)),
     ).toStrictEqual(['0/1 → 1/8: a', '1/4 → 3/8: a', '3/8 → 1/2: a', '5/8 → 3/4: a', '3/4 → 7/8: a']);
+  });
+  // failing
+  // Due to the euclid call 
+  it('works with pattern inputs', () => {
+    expect(note('g1').euclid(3, 9)._steps).toStrictEqual(
+      note('g1').euclid(mini(3), 9)._steps,
+    );
   });
 });
 

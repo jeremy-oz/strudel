@@ -138,7 +138,10 @@ const _euclidRot = function (pulses, steps, rotation) {
 };
 
 export const euclid = register('euclid', function (pulses, steps, pat) {
-  return pat.struct(_euclidRot(pulses, steps, 0));
+  let res = pat.struct(_euclidRot(pulses, steps, 0));
+  return res
+}, true, false, x=>{
+  return x.stepJoin()
 });
 
 export const bjork = register('bjork', function (euc, pat) {
