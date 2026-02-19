@@ -150,6 +150,7 @@ export const withBase = register('withBase', (b, pat) => {
       const isObject = typeof hVal === 'object';
       let freq = isObject ? hVal.freq : hVal;
       freq = (freq * base) / originalBase;
+      hap.context ? (hap.context.baseFreq = b) : null;
       hap.value = isObject ? { ...hap.value, freq } : { freq };
       return hap;
     });

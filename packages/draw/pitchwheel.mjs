@@ -1,6 +1,5 @@
 import { Pattern, midiToFreq, getFrequency } from '@strudel/core';
 import { getTheme, getDrawContext } from './draw.mjs';
-
 const circlePos = (cx, cy, radius, angle) => {
   angle = angle * Math.PI * 2;
   const x = Math.sin(angle) * radius + cx;
@@ -35,6 +34,10 @@ const centsTo12Note = {
 const revCentsTo12Note = Object.keys(centsTo12Note).map((key) => [centsTo12Note[key], key]);
 const twelveNoteToCents = Object.fromEntries(revCentsTo12Note);
 
+const noteSymbolMap = {
+  b: '♭',
+  '#': '♯',
+};
 // centsToANoteMap is based on 31edo, which also contains all 12edo notes
 // as this is an approximation, please only use this for visualization/closest match only
 // ⦉ = half-flat; ‡ = half-sharp
@@ -92,12 +95,25 @@ const midiNoteToFreq = {
   a: midiToFreq(45 + 12),
   b: midiToFreq(47 + 12),
   C: midiToFreq(36 + 12),
+  'C#': midiToFreq(37 + 12),
+  Db: midiToFreq(37 + 12),
   D: midiToFreq(38 + 12),
+  'D#': midiToFreq(39 + 12),
+  Eb: midiToFreq(39 + 12),
   E: midiToFreq(40 + 12),
+  Fb: midiToFreq(40 + 12),
+  'E#': midiToFreq(41 + 12),
   F: midiToFreq(41 + 12),
+  'F#': midiToFreq(42 + 12),
+  Gb: midiToFreq(42 + 12),
   G: midiToFreq(43 + 12),
+  'G#': midiToFreq(44 + 12),
+  Ab: midiToFreq(44 + 12),
   A: midiToFreq(45 + 12),
+  'A#': midiToFreq(46 + 12),
+  Bb: midiToFreq(46 + 12),
   B: midiToFreq(47 + 12),
+  Cb: midiToFreq(47 + 12),
   C3: midiToFreq(36 + 24),
   D3: midiToFreq(38 + 24),
   E3: midiToFreq(40 + 24),
@@ -203,12 +219,12 @@ const fillText = (ctx, text = '0', x, y, clear = true) => {
   clear
     ? ctx.clearRect(
         x - offText(ctx, text) / 1.5,
-        y - offText(ctx, text) / 2.5,
+        y - offText(ctx, text) / 4,
         offText(ctx, text) * 1.25,
-        offText(ctx, text),
+        offText(ctx, text) * 0.75,
       )
     : null;
-  ctx.fillText(text, x - offText(ctx, text) / 2, y + offText(ctx, text) / 2);
+  ctx.fillText(text, x - offText(ctx, text) / 2, y + offText(ctx, text) / 3);
 };
 
 export function pitchwheel({
@@ -217,7 +233,7 @@ export function pitchwheel({
   id,
   hapcircles = 1,
   circle = 3,
-  root = 'C',
+  root = 'auto',
   edo = 12,
   divisions = false, // alias to edo
   div = false, // alias to edo
@@ -240,6 +256,7 @@ export function pitchwheel({
   padding = 0,
   exponential = false,
   glow = 0,
+  autonote = true,
 } = {}) {
   const connectdots = mode === 'polygon';
   const centerlines = mode === 'flake';
@@ -288,6 +305,11 @@ export function pitchwheel({
 
   edo = haps.length >= 1 && haps[0].value && haps[0].value.edo ? haps[0].value.edo : edo;
   root = haps.length >= 1 && haps[0].value && haps[0].value.root ? haps[0].value.root : root;
+  // if root is auto look up root from scale
+  if (root === 'auto') {
+    root = haps.length >= 1 && haps[0].context && haps[0].context.scale ? haps[0].context.scale.split(' ')[0] : root;
+    root = haps.length >= 1 && haps[0].context && haps[0].context.baseFreq ? haps[0].context.baseFreq : root;
+  }
   // if root is a lettered string, lookup its freq value
   if (Number(root) != root) {
     root = midiNoteToFreq[root];
@@ -337,7 +359,17 @@ export function pitchwheel({
     try {
       freq = getFrequency(hap);
     } catch (err) {
+      console.warn(err);
       return;
+    }
+    let noteName;
+    if (edo === 12 && autonote) {
+      try {
+        noteName = getPlayableNoteValue(hap);
+      } catch (err) {
+        console.warn(err);
+        return;
+      }
     }
     const angle = freq2angle(freq, root, !exponential);
     const [x, y] = circlePos(centerX, centerY, radius, angle);
@@ -347,7 +379,7 @@ export function pitchwheel({
     const { velocity = 1, gain = 1 } = hap.value || {};
     const alpha = velocity * gain;
     ctx.globalAlpha = alpha;
-    shape.push([x, y, angle, hapColor, alpha, freq]);
+    shape.push([x, y, angle, hapColor, alpha, freq, noteName]);
     ctx.beginPath();
     if (hapcircles && hapRadius) {
       ctx.moveTo(x + hapRadius, y);
@@ -372,7 +404,7 @@ export function pitchwheel({
     shape = shape.sort((a, b) => a[2] - b[2]);
     ctx.beginPath();
     ctx.moveTo(shape[0][0], shape[0][1]);
-    shape.forEach(([x, y, angle, color, alpha, freq]) => {
+    shape.forEach(([x, y, angle, color, alpha, freq, noteName]) => {
       if (glow) {
         ctx.shadowColor = color;
         ctx.shadowBlur = glow;
@@ -393,8 +425,16 @@ export function pitchwheel({
           while (cents < 0) {
             cents = cents + 1200;
           }
-          const nte = centsToNote(cents, root, edo === 12);
-          fillText(ctx, nte, xl, yl);
+          if (noteName) {
+            ctx.font = (size * 3) / 4 + 'px ' + font;
+            for (s in noteSymbolMap) {
+              noteName = noteName.replaceAll(s, noteSymbolMap[s]);
+            }
+            fillText(ctx, noteName, xl, yl);
+          } else {
+            const nte = centsToNote(cents, root, edo === 12);
+            fillText(ctx, nte, xl, yl);
+          }
         }
       }
       if (connectdots) {
