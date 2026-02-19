@@ -5,13 +5,14 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import { logger } from './logger.mjs';
-import { ALIGNMENT_KEYS, Pattern, pure, register, reify } from './pattern.mjs';
+import { ALIGNMENT_KEYS, Pattern, pure, register, reify, sequence } from './pattern.mjs';
 import { COMPOSERS } from './pattern.mjs';
 
 export function createParam(names) {
   let isMulti = Array.isArray(names);
   names = !isMulti ? [names] : names;
   const name = names[0];
+
 
   // todo: make this less confusing
   const withVal = (xs) => {
@@ -48,6 +49,9 @@ export function createParam(names) {
     }
     return pat.set(reify(value).withValue(withVal));
   };
+
+  if (Pattern.prototype[name]) return func
+
   Pattern.prototype[name] = function (value) {
     return func(value, this);
   };
@@ -55,7 +59,7 @@ export function createParam(names) {
   return func;
 }
 
-const createAlignmentShortcuts = (names, alignment) => {
+const createAlignmentShortcuts = (bag, names, alignment) => {
   let isMulti = Array.isArray(names);
   names = !isMulti ? [names] : names;
   const name = names[0];
@@ -92,9 +96,27 @@ const createAlignmentShortcuts = (names, alignment) => {
     return pat.set[alignment](reify(val).withValue(withVal));
   };
 
-  Pattern.prototype[name][alignment] = function (...value) {
-    return func2(value, this);
-  };
+  Object.defineProperty(Pattern.prototype, name, {
+    // Set to configurable so we can update if the default alignment changes
+    configurable: true,
+    // a getter that returns a function, so 'pat' can be
+    // accessed by closures that are methods of that function..
+    get: function () {
+      const pat = this;
+
+      // wrap the 'in' function as default behaviour
+      const wrapper = bag[name];
+
+      // // add methods to that function for each behaviour
+      // for (const how of ALIGNMENT_KEYS) {
+      //   wrapper[how.toLowerCase()] = function (...other) {
+      //     return func2(other, pat)
+      //   };
+      // }
+
+      return wrapper;
+    },
+  });
 
   return func2;
 };
@@ -113,14 +135,14 @@ export function registerControl(names, ...aliases) {
   bag[name] = createParam(names);
   controlAlias.set(name, name);
 
-  for (let alignment of ALIGNMENT_KEYS) {
-    bag[name][alignment] = createAlignmentShortcuts(names, alignment);
-  }
   aliases.forEach((alias) => {
     bag[alias] = bag[name];
     controlAlias.set(alias, name);
     Pattern.prototype[alias] = Pattern.prototype[name];
   });
+  for (let alignment of ALIGNMENT_KEYS) {
+    createAlignmentShortcuts(bag, names, alignment);
+  }
   return bag;
 }
 
