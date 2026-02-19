@@ -1,17 +1,11 @@
+/*
+plugin-mini.mjs - <short description TODO>
+Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/superdough/superdough.mjs>
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
 import { getLeafLocations } from '@strudel/mini';
+import { getLanguages, registerTranspilerPlugin } from './transpiler.mjs';
 
-let languages = new Map();
-// config = { getLocations: (code: string, offset?: number) => number[][] }
-// see mondough.mjs for example use
-// the language will kick in when the code contains a template literal of type
-// example: mondo`...` will use language of type "mondo"
-// TODO: refactor tidal.mjs to use this
-export function registerLanguage(type, config) {
-  languages.set(type, config);
-}
-export function getLanguages() {
-  return languages;
-}
 const languageLiteral = {
   walk: (context) => ({
     enter: function (node, parent, prop, index) {
@@ -20,7 +14,7 @@ const languageLiteral = {
       const { options, miniLocations } = context;
       const { emitMiniLocations } = options;
       const { name } = node.tag;
-      const language = languages.get(name);
+      const language = getLanguages().get(name);
       const code = node.quasi.quasis[0].value.raw;
       const offset = node.quasi.start + 1;
       if (emitMiniLocations) {
@@ -90,7 +84,7 @@ const doublequotes = {
 };
 
 function isLanguageLiteral(node) {
-  return node.type === 'TaggedTemplateExpression' && languages.has(node.tag.name);
+  return node.type === 'TaggedTemplateExpression' && getLanguages().has(node.tag.name);
 }
 
 function languageWithLocation(name, value, offset) {
@@ -164,7 +158,7 @@ function isMiniDisabled(offset, miniDisableRanges) {
 function miniWithLocation(value, node) {
   const { start: fromOffset } = node;
 
-  const minilang = languages.get('minilang');
+  const minilang = getLanguages().get('minilang');
   let name = 'm';
   if (minilang && minilang.name) {
     name = minilang.name; // name is expected to be exported from the package of the minilang
@@ -185,7 +179,7 @@ function miniWithLocation(value, node) {
 }
 
 const collectMiniLocations = (value, node, miniLocations, input) => {
-  const minilang = languages.get('minilang');
+  const minilang = getLanguages().get('minilang');
   if (minilang) {
     const code = `[${value}]`;
     const locs = minilang.getLocations(code, node.start);
@@ -203,4 +197,4 @@ function isStringWithDoubleQuotes(node, locations, code) {
   return node.raw[0] === '"';
 }
 
-export const miniTranspilerPlugins = [languageLiteral, tidal, backtick, doublequotes];
+registerTranspilerPlugin([languageLiteral, tidal, backtick, doublequotes]);
