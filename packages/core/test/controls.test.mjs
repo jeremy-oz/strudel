@@ -4,10 +4,11 @@ Copyright (C) 2023 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { s, pan, getControlName } from '../controls.mjs';
-import { mini } from '../../mini/mini.mjs';
+import { s, pan, getControlName, note } from '../controls.mjs';
+import { mini, minify } from '../../mini/mini.mjs';
 import { describe, it, expect } from 'vitest';
 import Fraction from '../fraction.mjs';
+import { ALIGNMENT_KEYS } from '../pattern.mjs';
 
 describe('controls', () => {
   it('should support controls', () => {
@@ -43,4 +44,39 @@ describe('controls', () => {
     expect(getControlName('lpf')).toEqual('cutoff');
     expect(getControlName('cutoff')).toEqual('cutoff');
   });
+});
+describe('control alignments', () => {
+  it('works the same with note.in and .set.in(note', () => {
+    expect(
+      minify(note('0 1 2'))
+        .set.in(note(minify('10 20')))
+        .add(note(30))
+        .firstCycle(),
+    ).toEqual(minify(note('0 1 2')).note.in(minify('10 20')).add(note(30)).firstCycle());
+  });
+  // it('works the same with note.out and .set.out(note', () => {
+  //   expect()
+  // })
+  // it('works the same with note.mix and .set.mix(note', () => {
+  //   expect()
+  // })
+  // it('works the same with note.reset and .set.reset(note', () => {
+  //   expect()
+  // })
+  // it('works the same with note.restart and .set.restart(note', () => {
+  //   expect()
+  // })
+  // it('works the same with note.squeeze and .set.squeeze(note', () => {
+  //   expect()
+  // })
+  // it('works the same with note.squeezeout and .set.squeezeout(note', () => {
+  //   expect()
+  // })
+  // $: "0 1 2".set.in(note("10 20")).add(note(30));
+  // $: "0 1 2".set.out(note("10 20")).add(note(30));
+  // $: "0 1 2".set.mix(note("10 20")).add(note(30));
+  // $: "<0 [1 1]>".set.reset(note("5")).add(note(30));
+  // $: "<0 [1 1]>".set.restart(note("5")).add(note(30));
+  // $: "0 1 2".set.squeeze(note("10 20")).add(note(30));
+  // $: "0 1 2".set.squeezeout(note("10 20")).add(note(30));
 });

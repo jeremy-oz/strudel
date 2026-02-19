@@ -52,17 +52,52 @@ export function createParam(names) {
     return func(value, this);
   };
   // $: s("saw").note.mix("c e g") could be short for $: s("saw").set.mix(note("c e g"))
-  const func2 = (val, alignment, pat) => {
+  return func;
+}
+
+const createAlignmentShortcuts = (names, alignment) => {
+  let isMulti = Array.isArray(names);
+  names = !isMulti ? [names] : names;
+  const name = names[0];
+
+  const withVal = (xs) => {
+    let bag;
+    // check if we have an object with an unnamed control (.value)
+    if (typeof xs === 'object' && xs.value !== undefined) {
+      bag = { ...xs }; // grab props that are already there
+      xs = xs.value; // grab the unnamed control for this one
+      delete bag.value;
+    }
+    if (isMulti && Array.isArray(xs)) {
+      const result = bag || {};
+      xs.forEach((x, i) => {
+        if (i < names.length) {
+          result[names[i]] = x;
+        }
+      });
+      return result;
+    } else if (bag) {
+      bag[name] = xs;
+      return bag;
+    } else {
+      return { [name]: xs };
+    }
+  };
+
+  const func2 = (val, pat) => {
     if (!pat) {
       return reify(val).withValue(withVal);
     }
+    // ex. pat.set.squeeze(func(val))
     return pat.set[alignment](reify(val).withValue(withVal));
   };
-  for (let alignment of ALIGNMENT_KEYS) {
-    Pattern.prototype[name][alignment] = (val) => func2(val, alignment, this);
-  }
-  return func;
-}
+
+  Pattern.prototype[name][alignment] = function (...value) {
+    return func2(value, this);
+  };
+
+  return func2;
+};
 
 // maps control alias names to the "main" control name
 const controlAlias = new Map();
@@ -71,11 +106,16 @@ export function isControlName(name) {
   return controlAlias.has(name);
 }
 
+// need to add a new createParam type thing here for the alignment things
 export function registerControl(names, ...aliases) {
   const name = Array.isArray(names) ? names[0] : names;
   let bag = {};
   bag[name] = createParam(names);
   controlAlias.set(name, name);
+
+  for (let alignment of ALIGNMENT_KEYS) {
+    bag[name][alignment] = createAlignmentShortcuts(names, alignment);
+  }
   aliases.forEach((alias) => {
     bag[alias] = bag[name];
     controlAlias.set(alias, name);
