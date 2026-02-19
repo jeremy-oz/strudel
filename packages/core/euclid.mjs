@@ -137,12 +137,18 @@ const _euclidRot = function (pulses, steps, rotation) {
   return b;
 };
 
-export const euclid = register('euclid', function (pulses, steps, pat) {
-  let res = pat.struct(_euclidRot(pulses, steps, 0));
-  return res
-}, true, false, x=>{
-  return x.stepJoin()
-});
+export const euclid = register(
+  'euclid',
+  function (pulses, steps, pat) {
+    let res = pat.struct(_euclidRot(pulses, steps, 0));
+    return res;
+  },
+  true,
+  false,
+  (x) => {
+    return x.stepJoin();
+  },
+);
 
 export const bjork = register('bjork', function (euc, pat) {
   if (!Array.isArray(euc)) {
