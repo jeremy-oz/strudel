@@ -1,10 +1,7 @@
-import { transpilerPlugin } from './transpiler-plugin.mjs';
 import { kabelsalatEffect } from './superdough-effect.mjs';
 import { kabelsalatSound } from './superdough-sound.mjs';
-import { registerTranspilerPlugin } from '@strudel/transpiler';
 import { registerSound, registerEffect } from '@strudel/webaudio';
 
-registerTranspilerPlugin(transpilerPlugin);
 registerEffect(kabelsalatEffect);
 
 export const registerKabelsalatSounds = registerSound(

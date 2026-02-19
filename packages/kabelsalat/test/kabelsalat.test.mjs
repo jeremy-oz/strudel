@@ -6,9 +6,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { describe, it, expect } from 'vitest';
 import { transpiler, registerTranspilerPlugin } from '@strudel/transpiler';
-import { transpilerPlugin } from '../transpiler-plugin.mjs';
-
-registerTranspilerPlugin(transpilerPlugin);
+import { transpilerPlugin } from '../index.mjs';
 
 const simple = { wrapAsync: false, addReturn: false, simpleLocs: true };
 

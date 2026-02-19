@@ -8,7 +8,6 @@ import { transpiler } from './transpiler.mjs';
 
 export * from './transpiler.mjs';
 
-import './plugin-kabelsalat.mjs';
 import './plugin-mini.mjs';
 import './plugin-sample.mjs';
 import './plugin-widgets.mjs';

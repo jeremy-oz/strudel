@@ -34,7 +34,9 @@
     "@strudel/transpiler": "workspace:*",
     "@strudel/webaudio": "workspace:*",
     "@kabelsalat/lib": "^0.4.1",
-    "@kabelsalat/web": "^0.4.1"
+    "@kabelsalat/web": "^0.4.1",
+    "escodegen": "^2.1.0",
+    "estree-walker": "^3.0.3"
   },
   "devDependencies": {
     "vite": "^6.0.11",
