@@ -13,7 +13,6 @@ export function createParam(names) {
   names = !isMulti ? [names] : names;
   const name = names[0];
 
-
   // todo: make this less confusing
   const withVal = (xs) => {
     let bag;
@@ -50,16 +49,16 @@ export function createParam(names) {
     return pat.set(reify(value).withValue(withVal));
   };
 
-  if (Pattern.prototype[name]) return func
+  if (Pattern.prototype[`_${name}`]) return func;
 
-  Pattern.prototype[name] = function (value) {
+  Pattern.prototype[`_${name}`] = function (value) {
     return func(value, this);
   };
   // $: s("saw").note.mix("c e g") could be short for $: s("saw").set.mix(note("c e g"))
   return func;
 }
 
-const createAlignmentShortcuts = (bag, names, alignment) => {
+const createAlignmentShortcuts = (func, names) => {
   let isMulti = Array.isArray(names);
   names = !isMulti ? [names] : names;
   const name = names[0];
@@ -88,13 +87,13 @@ const createAlignmentShortcuts = (bag, names, alignment) => {
     }
   };
 
-  const func2 = (val, pat) => {
-    if (!pat) {
-      return reify(val).withValue(withVal);
-    }
-    // ex. pat.set.squeeze(func(val))
-    return pat.set[alignment](reify(val).withValue(withVal));
-  };
+  // const func2 = (val, pat) => {
+  //   if (!pat) {
+  //     return reify(val).withValue(withVal);
+  //   }
+  //   // ex. pat.set.squeeze(func(val))
+  //   return pat.set[alignment](reify(val).withValue(withVal));
+  // };
 
   Object.defineProperty(Pattern.prototype, name, {
     // Set to configurable so we can update if the default alignment changes
@@ -102,23 +101,18 @@ const createAlignmentShortcuts = (bag, names, alignment) => {
     // a getter that returns a function, so 'pat' can be
     // accessed by closures that are methods of that function..
     get: function () {
-      const pat = this;
-
-      // wrap the 'in' function as default behaviour
-      const wrapper = bag[name];
-
-      // // add methods to that function for each behaviour
-      // for (const how of ALIGNMENT_KEYS) {
-      //   wrapper[how.toLowerCase()] = function (...other) {
-      //     return func2(other, pat)
-      //   };
-      // }
-
+      let pat = this;
+      const wrapper = (...other) => pat[`_${name}`](...other);
+      for (let al of ALIGNMENT_KEYS) {
+        wrapper[al] = function (...other) {
+          return pat.set[al](reify(other).withValue(withVal));
+        };
+      }
       return wrapper;
     },
   });
 
-  return func2;
+  // return func2;
 };
 
 // maps control alias names to the "main" control name
@@ -140,9 +134,7 @@ export function registerControl(names, ...aliases) {
     controlAlias.set(alias, name);
     Pattern.prototype[alias] = Pattern.prototype[name];
   });
-  for (let alignment of ALIGNMENT_KEYS) {
-    createAlignmentShortcuts(bag, names, alignment);
-  }
+  createAlignmentShortcuts(bag[name], name);
   return bag;
 }
 
