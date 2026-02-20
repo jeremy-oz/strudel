@@ -94,6 +94,7 @@ const midiNoteToFreq = {
   g: midiToFreq(43 + 12),
   a: midiToFreq(45 + 12),
   b: midiToFreq(47 + 12),
+  auto: midiToFreq(36 + 12), // default auto to C if not found in scale or xen baseFreq
   C: midiToFreq(36 + 12),
   'C#': midiToFreq(37 + 12),
   Db: midiToFreq(37 + 12),
