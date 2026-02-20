@@ -31,6 +31,7 @@
   },
   "homepage": "https://codeberg.org/uzu/strudel#readme",
   "dependencies": {
+    "@strudel/core": "workspace:*",
     "@strudel/transpiler": "workspace:*",
     "@strudel/webaudio": "workspace:*",
     "@kabelsalat/lib": "^0.4.1",

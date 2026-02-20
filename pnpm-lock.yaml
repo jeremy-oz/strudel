@@ -390,6 +390,9 @@ importers:
       '@kabelsalat/web':
         specifier: ^0.4.1
         version: 0.4.1
+      '@strudel/core':
+        specifier: workspace:*
+        version: link:../core
       '@strudel/transpiler':
         specifier: workspace:*
         version: link:../transpiler
