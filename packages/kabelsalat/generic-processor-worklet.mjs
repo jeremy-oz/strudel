@@ -1,4 +1,4 @@
-let bundles = new Map();
+let backends = new Map();
 
 class GenericProcessor extends AudioWorkletProcessor {
   constructor() {
@@ -7,36 +7,38 @@ class GenericProcessor extends AudioWorkletProcessor {
 
     // by default, the instance does nothing
     // it needs to be initialized by a message in the format
-    // { bundleSig, bundleSrc, ...userData }
-    // When unknown in the cache under the bundleSig key, the bundleSrc
-    // is compiled and stored in the `bundles` Map. It is also available
-    // during execution under `this.bundle`
-    // The bundle is an object that MUST have :
-    // - initialize(userData)
-    // - process(audioCtx, inputs, outputs)
+    // { backendSig, backendSrc, payload }
+    // When unknown in the cache under the backendSig key, the backendSrc
+    // is compiled and stored in the `backends` Map. It is also available
+    // during execution under `this.backend`
+    // The backend is an object that MUST have :
+    // - initialize(payload)
+    // - process(inputs, outputs)
     // - release()
     // - ...custom keys
 
     this.port.onmessage = async (event) => {
       this.ready = false;
-      if (this.previousBundleSig) {
-        // in the case of instance re-use we need to cleanup previous bundle
-        bundles.get(this.previousBundleSig).release.call(this);
-        this.previousBundleSig = null;
+      if (this.previousBackendSig) {
+        // in the case of instance re-use we need to cleanup previous backend
+        backends.get(this.previousBackendSig).release.call(this);
+        this.previousBackendSig = null;
+        this.begin = null;
+        this.end = null;
       }
 
-      let { begin, end, bundleSig, bundleSrc, payload } = event.data;
+      let { begin, end, backendSig, backendSrc, payload } = event.data;
 
-      // cache the bundle if not yet
-      this.bundle = bundles.get(bundleSig);
-      if (!this.bundle && bundleSrc) {
-        this.bundle = Function(bundleSrc)();
-        bundles.set(bundleSig, this.bundle);
+      // cache the backend if not yet
+      this.backend = backends.get(backendSig);
+      if (!this.backend && backendSrc) {
+        this.backend = Function(backendSrc)();
+        backends.set(backendSig, this.backend);
       }
-      if (!this.bundle) return;
+      if (!this.backend) return;
 
-      this.previousBundleSig = bundleSig;
-      this.bundle.initialize.call(this, payload);
+      this.previousBackendSig = backendSig;
+      this.backend.initialize.call(this, payload);
       this.begin = begin;
       this.end = end;
       this.ready = true;
@@ -61,7 +63,7 @@ class GenericProcessor extends AudioWorkletProcessor {
       return true;
     }
 
-    return this.bundle.process.call(this, inputs, outputs);
+    return this.backend.process.call(this, inputs, outputs);
   }
 }
 registerProcessor('generic-processor', GenericProcessor);

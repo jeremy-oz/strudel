@@ -1,6 +1,6 @@
 import { getWorklet, getFrequencyFromValue } from '@strudel/webaudio';
 import { ensureKabelsalat, compileKabel } from './helpers.mjs';
-import { getKabelsalatBundle } from './backend.mjs';
+import { getKabelsalatBackend } from './backend.mjs';
 
 let lastAudioContext = null;
 export const kabelsalatEffect = {
@@ -10,14 +10,14 @@ export const kabelsalatEffect = {
   handle: async (context) => {
     const { ac, fx, value, chainID, hapStart, hapEnd, audioStop } = context;
 
-    // start preparing the static code bundle
+    // start preparing the static code backend
     // we only need to send it when the AudioContext
     // changes (there is a cache, but it needs to be
     // filled for each AudioWorkletGlobalScope)
-    let bundleDeferred = Promise.resolve();
+    let backendDeferred = Promise.resolve();
     if (ac !== lastAudioContext) {
       lastAudioContext = ac;
-      bundleDeferred = getKabelsalatBundle();
+      backendDeferred = getKabelsalatBackend();
     }
     ensureKabelsalat();
     const workletNode = getWorklet(ac, 'generic-processor', {}, { outputChannelCount: [2] });
@@ -26,13 +26,13 @@ export const kabelsalatEffect = {
       .replaceAll('sFreq', getFrequencyFromValue(value))
       .replaceAll('sGate', `cc('strudel-gate-${chainID}')`);
     const { src, ugens, registers } = await compileKabel(workletSrc);
-    const bundleSrc = await bundleDeferred;
-    const bundleSig = 'kabelsalat';
+    const backendSrc = await backendDeferred;
+    const backendSig = 'kabelsalat';
     workletNode.port.postMessage({
       begin: hapStart,
       end: audioStop,
-      bundleSig,
-      bundleSrc,
+      backendSig,
+      backendSrc,
       payload: {
         src,
         schema: { ugens, registers },

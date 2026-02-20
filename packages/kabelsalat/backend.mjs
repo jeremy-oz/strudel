@@ -19,7 +19,7 @@ const initialize = function (payload) {
 
   for (let i = 0; i < ugens.length; i++) {
     const ugen = ugens[i];
-    const nodeClass = this.bundle.UGENS.get(ugen.type);
+    const nodeClass = this.backend.UGENS.get(ugen.type);
     const node = new nodeClass(i, ugen, sampleRate);
     if (node.type === 'cc' && ugen.inputs?.[0]?.includes('strudel-gate')) {
       node.setValue(1);
@@ -67,8 +67,6 @@ const process = function (inputs, outputs) {
 };
 
 const release = function () {
-  this.begin = null;
-  this.end = null;
   this.gateEnd = null;
   this.gateEnded = null;
   this.outputs = null;
@@ -76,18 +74,18 @@ const release = function () {
   this.registers = null;
   this.src = null;
   this.nodes = null;
-  this.bundle = null;
+  this.backend = null;
   this.genSample = null;
   this.playPos = null;
 };
 
-export const getKabelsalatBundle = async () => {
+export const getKabelsalatBackend = async () => {
   // the `?audioworklet` suffix will bundle ugens.js as a standalone, resolved, js module
   // in a dataUrl. cf packages/vite-plugin-bundle-audioworklet
   const ugensDataUrl = (await import('@kabelsalat/lib/src/ugens.js?audioworklet')).default;
 
-  // This function body will be executed in the `generic-processor` worklet context to
-  // build the backend bundle
+  // This function body will be passed to the `generic-processor` worklet
+  // and will be parsed there to prepare the backend
   return `
   ${atob(ugensDataUrl.split(',')[1])}
   return {
