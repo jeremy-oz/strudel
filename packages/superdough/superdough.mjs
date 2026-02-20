@@ -327,17 +327,17 @@ export async function initAudio(options = {}) {
   }
   logger('[superdough] ready');
 }
-let audioReady;
+
+let audioReadyResolve;
+export const audioReady = new Promise((resolve) => {
+  audioReadyResolve = resolve;
+});
 export async function initAudioOnFirstClick(options) {
-  if (!audioReady) {
-    audioReady = new Promise((resolve) => {
-      document.addEventListener('mousedown', async function listener() {
-        document.removeEventListener('mousedown', listener);
-        await initAudio(options);
-        resolve();
-      });
-    });
-  }
+  document.addEventListener('mousedown', async function listener() {
+    document.removeEventListener('mousedown', listener);
+    await initAudio(options);
+    audioReadyResolve();
+  });
   return audioReady;
 }
 

@@ -1,6 +1,6 @@
 import useEvent from '@src/useEvent.mjs';
 import { useStore } from '@nanostores/react';
-import { getAudioContext, soundMap, connectToDestination } from '@strudel/webaudio';
+import { getAudioContext, soundMap, connectToDestination, audioReady } from '@strudel/webaudio';
 import { useMemo, useRef, useState } from 'react';
 import { settingsMap, soundFilterType, useSettings } from '../../../settings.mjs';
 import { ButtonGroup } from './Forms.jsx';
@@ -122,6 +122,8 @@ export function SoundsTab() {
               key={name}
               className="cursor-pointer hover:opacity-50"
               onMouseDown={async () => {
+                // make sure registered worklets are loaded
+                await audioReady;
                 const ctx = getAudioContext();
                 const params = {
                   note: ['synth', 'soundfont'].includes(data.type) ? 'a3' : undefined,

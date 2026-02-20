@@ -12,7 +12,7 @@ import {
 } from '@strudel/webaudio';
 import { kabelsalatEffect } from './superdough-effect.mjs';
 
-export const kabelsalatSound = (name, ksSrc) => {
+export const onTriggerKabelsalat = (ksSrc) => {
   return async (hapStart, value, onended) => {
     const ac = getAudioContext();
     let { duration } = value;
