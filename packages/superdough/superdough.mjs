@@ -64,6 +64,8 @@ export function registerSound(key, onTrigger, data = {}) {
   soundMap.setKey(key, { onTrigger, data });
 }
 
+// The Effect API is still EXPERIMENTAL
+// Please do not build upon it until it is ready
 const effects = [];
 let effectsCache;
 export function registerEffect(effect) {
