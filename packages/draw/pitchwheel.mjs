@@ -1,4 +1,4 @@
-import { Pattern, midiToFreq, getFrequency } from '@strudel/core';
+import { Pattern, midiToFreq, getFrequency, getPlayableNoteValue } from '@strudel/core';
 import { getTheme, getDrawContext } from './draw.mjs';
 const circlePos = (cx, cy, radius, angle) => {
   angle = angle * Math.PI * 2;
@@ -232,7 +232,7 @@ export function pitchwheel({
   ctx,
   id,
   hapcircles = 1,
-  circle = 3,
+  circle = 0,
   root = 'auto',
   edo = 12,
   divisions = false, // alias to edo
@@ -427,7 +427,7 @@ export function pitchwheel({
           }
           if (noteName) {
             ctx.font = (size * 3) / 4 + 'px ' + font;
-            for (s in noteSymbolMap) {
+            for (let s in noteSymbolMap) {
               noteName = noteName.replaceAll(s, noteSymbolMap[s]);
             }
             fillText(ctx, noteName, xl, yl);
