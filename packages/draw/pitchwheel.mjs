@@ -251,13 +251,16 @@ export function pitchwheel({
   lineweight = false, // alias to thickness
   lineJoin = 'round',
   linejoin = '', // alias to lineJoin
-  hapRadius = 7,
-  dotsize = 7, // alias to hapRadius
+  hapradius = 7,
+  dotsize = 7, // alias to hapradius
   margin = 'auto',
   padding = 0,
   exponential = false,
   glow = 0,
   autonote = true,
+  dotalpha = 1,
+  hapradiusx = 1,
+  activedotrx = 1,
 } = {}) {
   const connectdots = mode === 'polygon';
   const centerlines = mode === 'flake';
@@ -266,7 +269,7 @@ export function pitchwheel({
   edolabel = Number(edolabel);
   const w = ctx.canvas.width;
   if (dotsize || dotsize === 0) {
-    hapRadius = dotsize;
+    hapradius = dotsize;
   }
   if (lineweight) {
     thickness = lineweight;
@@ -286,12 +289,15 @@ export function pitchwheel({
   if (edolabels) {
     edolabel = edolabels;
   }
+  if (activedotrx !== 1) {
+    hapradiusx = activedotrx;
+  }
   const h = ctx.canvas.height;
   ctx.clearRect(0, 0, w, h);
   const color = getTheme().foreground;
 
   const size = Math.min(w, h);
-  const radius = size / 2 - thickness / 2 - hapRadius - margin;
+  const radius = size / 2 - thickness / 2 - hapradius - margin;
   const centerX = w / 2;
   const centerY = h / 2;
 
@@ -329,25 +335,28 @@ export function pitchwheel({
       ctx.globalAlpha = edolabel;
       ctx.font = fontsize * 0.85 + 'px ' + font;
       fillText(ctx, i, xl, yl, false);
+    } else {
+      ctx.globalAlpha = dotalpha;
+      hapradius ? ctx.arc(x, y, hapradius, 0, 2 * Math.PI) : null;
     }
     ctx.beginPath();
 
     // Draw interval label for degree i when it exists:
     if (degreeIndexes === null || degreeIndexes.includes(i)) {
-      ctx.globalAlpha = edolabel;
-      hapRadius ? ctx.arc(x, y, hapRadius, 0, 2 * Math.PI) : null;
+      ctx.globalAlpha = dotalpha;
+      hapradius ? ctx.arc(x, y, hapradius, 0, 2 * Math.PI) : null;
       if (intLabels !== null) {
         const degree = degreeIndexes.indexOf(i);
         let intDegLabel = intLabels[degree];
         if (intDegLabel && degreelabel) {
-          ctx.globalAlpha = degreelabel;
+          ctx.globalAlpha = dotalpha;
           ctx.font = fontsize * 0.8 + 'px ' + font;
           fillText(ctx, intDegLabel, xl, yl);
         }
       }
     } else {
-      ctx.globalAlpha = edolabel;
-      ctx.arc(x, y, hapRadius, 0, 2 * Math.PI);
+      ctx.globalAlpha = dotalpha;
+      ctx.arc(x, y, hapradius, 0, 2 * Math.PI);
     }
     ctx.fill();
   });
@@ -382,10 +391,14 @@ export function pitchwheel({
     ctx.globalAlpha = alpha;
     shape.push([x, y, angle, hapColor, alpha, freq, noteName]);
     ctx.beginPath();
-    if (hapcircles && hapRadius) {
-      ctx.moveTo(x + hapRadius, y);
-      // ctx.arc(x, y, hapRadius, 0, 2 * Math.PI);
+    console.log;
+    if (dotsize > 0) {
+      ctx.globalAlpha = dotalpha;
+      ctx.moveTo(x + hapradius, y);
+      ctx.color = hapColor;
+      ctx.arc(x, y, hapradius * hapradiusx, 0, 2 * Math.PI);
       ctx.fill();
+      ctx.globalAlpha = alpha;
     }
     if (centerlines) {
       if (glow) {
@@ -480,7 +493,6 @@ export function pitchwheel({
  * @param {bool} exponential: controls whether the next interval angle is based on actual frequency value (defaults to false -> equal division of intervals)
  * if set to true, the major 3rd will be exactly 90 deg and major 5th exactly 180 deg
  * @param {number/bool} glow: line shadow blur amount, default: 0
- * @param {bool} hapcircles: when edo is not set, controls whether dots are drawn around the pitchwhell (default = true)
  *
  * @example
  * n("0 .. 12").scale("C:chromatic")
