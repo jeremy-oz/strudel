@@ -261,6 +261,7 @@ export function pitchwheel({
   dotalpha = 1,
   hapradiusx = 1,
   activedotrx = 1,
+  clearrect = true,
 } = {}) {
   const connectdots = mode === 'polygon';
   const centerlines = mode === 'flake';
@@ -348,12 +349,9 @@ export function pitchwheel({
         if (intDegLabel && degreelabel) {
           ctx.globalAlpha = dotalpha;
           ctx.font = fontsize * 0.8 + 'px ' + font;
-          fillText(ctx, intDegLabel, xl, yl);
+          fillText(ctx, intDegLabel, xl, yl, clearrect);
         }
       }
-    } else {
-      ctx.globalAlpha = dotalpha;
-      ctx.arc(x, y, hapradius, 0, 2 * Math.PI);
     }
     ctx.fill();
   });
@@ -429,7 +427,7 @@ export function pitchwheel({
         const i = (Math.log2(freq / root) * edo) % edo;
         if (labelnumbers) {
           const txt = i.toFixed(0);
-          fillText(ctx, txt, xl, yl);
+          fillText(ctx, txt, xl, yl, clearrect);
         }
         if (labelletters) {
           let cents = Math.round((i * 1200) / edo);
@@ -441,10 +439,10 @@ export function pitchwheel({
             for (let s in noteSymbolMap) {
               noteName = noteName.replaceAll(s, noteSymbolMap[s]);
             }
-            fillText(ctx, noteName, xl, yl);
+            fillText(ctx, noteName, xl, yl, clearrect);
           } else {
             const nte = centsToNote(cents, root, edo === 12);
-            fillText(ctx, nte, xl, yl);
+            fillText(ctx, nte, xl, yl, clearrect);
           }
         }
       }
@@ -490,6 +488,9 @@ export function pitchwheel({
  * @param {bool} exponential: controls whether the next interval angle is based on actual frequency value (defaults to false -> equal division of intervals)
  * if set to true, the major 3rd will be exactly 90 deg and major 5th exactly 180 deg
  * @param {number/bool} glow: line shadow blur amount, default: 0
+ * @param {number} dotalpha: transparency of dots from 0-1 (default 1)
+ * @param {number} hapradiusx/activedotrx: adjusts radius multiplier of active hap dots
+ * @param {bool} clearrect: if set to false, labels will not clear background before drawing (default: true)
  *
  * @example
  * n("0 .. 12").scale("C:chromatic")
