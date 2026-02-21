@@ -2394,6 +2394,22 @@ export const when = register('when', function (on, func, pat) {
 });
 
 /**
+ * If given pattern is in a true state, applies function 1, otherwise applies function 2
+ * @tags temporal
+ * @name whenElse
+ * @memberof Pattern
+ * @param {Pattern} binary_pat
+ * @param {function} func 1
+ * @param {function} func 2
+ * @returns Pattern
+ * @example
+ * "c3 eb3 g3".whenElse("<0 1>/2", x=>x.sub("5"), x=>x.add("5")).note()
+ */
+export const whenElse = register('whenElse', function (on, func1, func2, pat) {
+  return on ? func1(pat) : func2(pat);
+});
+
+/**
  * Superimposes the function result on top of the original pattern, delayed by the given time.
  * @tags temporal
  * @name off
