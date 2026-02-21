@@ -335,9 +335,6 @@ export function pitchwheel({
       ctx.globalAlpha = edolabel;
       ctx.font = fontsize * 0.85 + 'px ' + font;
       fillText(ctx, i, xl, yl, false);
-    } else {
-      ctx.globalAlpha = dotalpha;
-      hapradius ? ctx.arc(x, y, hapradius, 0, 2 * Math.PI) : null;
     }
     ctx.beginPath();
 
