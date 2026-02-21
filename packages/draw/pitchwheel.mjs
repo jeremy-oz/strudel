@@ -490,7 +490,7 @@ export function pitchwheel({
  * @param {number/bool} glow: line shadow blur amount, default: 0
  * @param {number} dotalpha: transparency of dots from 0-1 (default 1)
  * @param {number} hapradiusx/activedotrx: adjusts radius multiplier of active hap dots
- * @param {bool} clearrect: if set to false, labels will not clear background before drawing (default: true)
+ * @param {bool} clearrect: set to false to disable labels from clearing rectangle area before drawing (default: true)
  *
  * @example
  * n("0 .. 12").scale("C:chromatic")
