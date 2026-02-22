@@ -28,7 +28,15 @@ import drawLine from './drawLine.mjs';
 import { errorLogger, logger } from './logger.mjs';
 import { strudelScope } from './evaluate.mjs';
 
-let stringParser;
+/**
+ * Stored on globalThis via Symbol.for() so that all copies of @strudel/core
+ * share a single parser reference. Without this, npm hoisting or bundler
+ * code-splitting can create separate module instances — miniAllStrings()
+ * registers on one copy while Pattern reads from another, silently breaking
+ * mini notation parsing.
+ */
+const _parserKey = Symbol.for('strudel.stringParser');
+let stringParser = globalThis[_parserKey];
 
 let __steps = true;
 
@@ -39,7 +47,10 @@ export const calculateSteps = function (x) {
 // parser is expected to turn a string into a pattern
 // if set, the reify function will parse all strings with it
 // intended to use with mini to automatically interpret all strings as mini notation
-export const setStringParser = (parser) => (stringParser = parser);
+export const setStringParser = (parser) => {
+  stringParser = parser;
+  globalThis[_parserKey] = parser;
+};
 
 /** @class Class representing a pattern. */
 export class Pattern {
@@ -1411,8 +1422,9 @@ export function reify(thing) {
   if (isPattern(thing)) {
     return thing;
   }
-  if (stringParser && typeof thing === 'string') {
-    return stringParser(thing);
+  const parser = stringParser || globalThis[_parserKey];
+  if (parser && typeof thing === 'string') {
+    return parser(thing);
   }
   return pure(thing);
 }
