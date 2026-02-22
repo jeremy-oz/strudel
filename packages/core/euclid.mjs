@@ -150,17 +150,33 @@ export const euclid = register(
   },
 );
 
-export const bjork = register('bjork', function (euc, pat) {
-  if (!Array.isArray(euc)) {
-    euc = [euc];
-  }
-  const [pulses, steps = pulses, rot = 0] = euc;
-  return pat.struct(_euclidRot(pulses, steps, rot));
-});
+export const bjork = register(
+  'bjork',
+  function (euc, pat) {
+    if (!Array.isArray(euc)) {
+      euc = [euc];
+    }
+    const [pulses, steps = pulses, rot = 0] = euc;
+    return pat.struct(_euclidRot(pulses, steps, rot));
+  },
+  true,
+  false,
+  (x) => {
+    return x.stepJoin();
+  },
+);
 
-export const { euclidrot, euclidRot } = register(['euclidrot', 'euclidRot'], function (pulses, steps, rotation, pat) {
-  return pat.struct(_euclidRot(pulses, steps, rotation));
-});
+export const { euclidrot, euclidRot } = register(
+  ['euclidrot', 'euclidRot'],
+  function (pulses, steps, rotation, pat) {
+    return pat.struct(_euclidRot(pulses, steps, rotation));
+  },
+  true,
+  false,
+  (x) => {
+    return x.stepJoin();
+  },
+);
 
 /**
  * Similar to `euclid`, but each pulse is held until the next pulse,
@@ -189,9 +205,17 @@ const _euclidLegato = function (pulses, steps, rotation, pat) {
   return pat.struct(timeCat(...gapless)).late(Fraction(rotation).div(steps));
 };
 
-export const euclidLegato = register(['euclidLegato'], function (pulses, steps, pat) {
-  return _euclidLegato(pulses, steps, 0, pat);
-});
+export const euclidLegato = register(
+  ['euclidLegato'],
+  function (pulses, steps, pat) {
+    return _euclidLegato(pulses, steps, 0, pat);
+  },
+  true,
+  false,
+  (x) => {
+    return x.stepJoin();
+  },
+);
 
 /**
  * Similar to `euclid`, but each pulse is held until the next pulse,
@@ -206,9 +230,17 @@ export const euclidLegato = register(['euclidLegato'], function (pulses, steps, 
  * @example
  * note("c3").euclidLegatoRot(3,5,2)
  */
-export const euclidLegatoRot = register(['euclidLegatoRot'], function (pulses, steps, rotation, pat) {
-  return _euclidLegato(pulses, steps, rotation, pat);
-});
+export const euclidLegatoRot = register(
+  ['euclidLegatoRot'],
+  function (pulses, steps, rotation, pat) {
+    return _euclidLegato(pulses, steps, rotation, pat);
+  },
+  true,
+  false,
+  (x) => {
+    return x.stepJoin();
+  },
+);
 
 /**
  * A 'euclid' variant with an additional parameter that morphs the resulting
@@ -229,7 +261,15 @@ export const euclidLegatoRot = register(['euclidLegatoRot'], function (pulses, s
  * sound("hh").euclidish(7,12,sine.slow(8))
  * .pan(sine.slow(8))
  */
-export const { euclidish, eish } = register(['euclidish', 'eish'], function (pulses, steps, perc, pat) {
-  const morphed = _morph(bjorklund(pulses, steps), new Array(pulses).fill(1), perc);
-  return pat.struct(morphed).setSteps(steps);
-});
+export const { euclidish, eish } = register(
+  ['euclidish', 'eish'],
+  function (pulses, steps, perc, pat) {
+    const morphed = _morph(bjorklund(pulses, steps), new Array(pulses).fill(1), perc);
+    return pat.struct(morphed).setSteps(steps);
+  },
+  true,
+  false,
+  (x) => {
+    return x.stepJoin();
+  },
+);
