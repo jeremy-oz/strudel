@@ -391,7 +391,6 @@ export function pitchwheel({
     ctx.beginPath();
     if (dotsize > 0) {
       ctx.globalAlpha = dotalpha;
-      ctx.moveTo(x + hapradius, y);
       ctx.color = hapColor;
       ctx.arc(x, y, hapradius * hapradiusx, 0, 2 * Math.PI);
       ctx.fill();
@@ -491,7 +490,6 @@ export function pitchwheel({
   }
   return;
 }
-
 /**
  * Renders a pitch circle to visualize frequencies within one octave
  * @name pitchwheel
