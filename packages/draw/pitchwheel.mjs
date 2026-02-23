@@ -244,7 +244,7 @@ export function pitchwheel({
   edolabel = 0, // controls the alpha of the edo index label
   edolabels = false, // alias to edolabel
   degreelabel = true, // controls the alpha of the degree index label
-  distance = 1.14,
+  distance = 1.1,
   font = 'monocraft',
   textsize = 1.07,
   thickness = 20,
@@ -261,7 +261,7 @@ export function pitchwheel({
   dotalpha = 1,
   hapradiusx = 1,
   activedotrx = 1,
-  clearrect = true,
+  clearrect = false,
 } = {}) {
   const connectdots = mode === 'polygon';
   const centerlines = mode === 'flake';
@@ -335,7 +335,7 @@ export function pitchwheel({
     if (edolabel) {
       ctx.globalAlpha = edolabel;
       ctx.font = fontsize * 0.85 + 'px ' + font;
-      fillText(ctx, i, xl, yl, false);
+      fillText(ctx, i, xl, yl, clearrect);
     }
     ctx.beginPath();
 
@@ -352,6 +352,9 @@ export function pitchwheel({
           fillText(ctx, intDegLabel, xl, yl, clearrect);
         }
       }
+    } else {
+      ctx.globalAlpha = dotalpha;
+      ctx.arc(x, y, hapradius, 0, 2 * Math.PI);
     }
     ctx.fill();
   });
@@ -386,7 +389,6 @@ export function pitchwheel({
     ctx.globalAlpha = alpha;
     shape.push([x, y, angle, hapColor, alpha, freq, noteName]);
     ctx.beginPath();
-    console.log;
     if (dotsize > 0) {
       ctx.globalAlpha = dotalpha;
       ctx.moveTo(x + hapradius, y);
@@ -413,46 +415,71 @@ export function pitchwheel({
     shape = shape.sort((a, b) => a[2] - b[2]);
     ctx.beginPath();
     ctx.moveTo(shape[0][0], shape[0][1]);
+    const shapeNoteMap = {};
+    // make a map of {'A#':0...}
     shape.forEach(([x, y, angle, color, alpha, freq, noteName]) => {
-      if (glow) {
-        ctx.shadowColor = color;
-        ctx.shadowBlur = glow;
-      }
-
-      if (labels) {
-        const [xl, yl] = circlePos(centerX, centerY, radius * distance + thickness / 4, angle);
-        const size = String(radius ** ((textsize * 2) / 3));
-        ctx.fillStyle = color;
-        ctx.font = size + 'px ' + font;
-        const i = (Math.log2(freq / root) * edo) % edo;
-        if (labelnumbers) {
-          const txt = i.toFixed(0);
-          fillText(ctx, txt, xl, yl, clearrect);
+      if (noteName) {
+        const noteLetter = noteName.split(/\d/g)[0];
+        if (shapeNoteMap[noteLetter] === undefined) {
+          shapeNoteMap[noteLetter] = 1;
+        } else {
+          shapeNoteMap[noteLetter] += 1;
         }
-        if (labelletters) {
-          let cents = Math.round((i * 1200) / edo);
-          while (cents < 0) {
-            cents = cents + 1200;
-          }
-          if (noteName) {
-            ctx.font = (size * 3) / 4 + 'px ' + font;
-            for (let s in noteSymbolMap) {
-              noteName = noteName.replaceAll(s, noteSymbolMap[s]);
-            }
-            fillText(ctx, noteName, xl, yl, clearrect);
-          } else {
-            const nte = centsToNote(cents, root, edo === 12);
-            fillText(ctx, nte, xl, yl, clearrect);
-          }
-        }
-      }
-      if (connectdots) {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = thickness;
-        ctx.globalAlpha = alpha;
-        ctx.lineTo(x, y);
       }
     });
+    shape
+      .toReversed()
+      .map(([x, y, angle, color, alpha, freq, noteName]) => {
+        const letter = noteName.split(/\d/g)[0];
+        if (shapeNoteMap[letter] && shapeNoteMap[letter] > 1) {
+          shapeNoteMap[letter] -= 1;
+          return [x, y, angle, color, 0, freq, ' ']; // draw blank
+        }
+        return [x, y, angle, color, alpha, freq, noteName];
+      })
+      .forEach(([x, y, angle, color, alpha, freq, noteName]) => {
+        if (glow) {
+          ctx.shadowColor = color;
+          ctx.shadowBlur = glow;
+        }
+
+        if (labels) {
+          let [xl, yl] = circlePos(centerX, centerY, radius * distance * 1.1 + thickness / 4, angle);
+          const size = String(radius ** ((textsize * 2) / 3));
+          ctx.fillStyle = color;
+          ctx.font = size + 'px ' + font;
+          const i = (Math.log2(freq / root) * edo) % edo;
+          if (labelnumbers) {
+            [xl, yl] = circlePos(centerX, centerY, radius * distance + thickness / 4, angle);
+            let txt = i.toFixed(0);
+            txt < 0 ? (txt = '  ' + txt) : txt;
+            ctx.font = size / 2 + 'px ' + font;
+            fillText(ctx, txt, xl, yl, false);
+          }
+          if (labelletters) {
+            let cents = Math.round((i * 1200) / edo);
+            while (cents < 0) {
+              cents = cents + 1200;
+            }
+            if (noteName) {
+              ctx.font = (size * 3) / 4 + 'px ' + font;
+              for (let s in noteSymbolMap) {
+                noteName = noteName.replaceAll(s, noteSymbolMap[s]);
+              }
+              fillText(ctx, noteName, xl, yl, false);
+            } else {
+              const nte = centsToNote(cents, root, edo === 12);
+              fillText(ctx, nte, xl, yl, false);
+            }
+          }
+        }
+        if (connectdots) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = thickness;
+          ctx.globalAlpha = alpha;
+          ctx.lineTo(x, y);
+        }
+      });
     ctx.lineTo(shape[0][0], shape[0][1]);
     ctx.stroke();
   }
