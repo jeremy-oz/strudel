@@ -246,7 +246,7 @@ export function pitchwheel({
   degreelabel = true, // controls the alpha of the degree index label
   distance = 1.1,
   font = 'monocraft',
-  textsize = 1.07,
+  textsize = 1.06,
   thickness = 20,
   lineweight = false, // alias to thickness
   lineJoin = 'round',
@@ -392,7 +392,7 @@ export function pitchwheel({
     if (dotsize > 0) {
       ctx.globalAlpha = dotalpha;
       ctx.color = hapColor;
-      ctx.arc(x, y, hapradius * hapradiusx, 0, 2 * Math.PI);
+      ctx.arc(x, y, hapradius * hapradiusx, 0, 3 * Math.PI);
       ctx.fill();
       ctx.globalAlpha = alpha;
     }
@@ -443,19 +443,23 @@ export function pitchwheel({
         }
 
         if (labels) {
-          let [xl, yl] = circlePos(centerX, centerY, radius * distance * 1.1 + thickness / 4, angle);
+          let [xl, yl] = circlePos(centerX, centerY, radius * distance + thickness / 4, angle);
           const size = String(radius ** ((textsize * 2) / 3));
           ctx.fillStyle = color;
           ctx.font = size + 'px ' + font;
-          const i = (Math.log2(freq / root) * edo) % edo;
+          let i = (Math.log2(freq / root) * edo) % edo;
           if (labelnumbers) {
-            [xl, yl] = circlePos(centerX, centerY, radius * distance + thickness / 4, angle);
+            i < 0 ? (i += 12) : null;
             let txt = i.toFixed(0);
-            txt < 0 ? (txt = '  ' + txt) : txt;
-            ctx.font = size / 2 + 'px ' + font;
+            ctx.font = size / 1.8 + 'px ' + font;
             fillText(ctx, txt, xl, yl, false);
           }
           if (labelletters) {
+            if (edolabels) {
+              [xl, yl] = circlePos(centerX, centerY, radius * distance * 1.1 + thickness / 4, angle);
+            } else {
+              [xl, yl] = circlePos(centerX, centerY, radius * distance * 1.03 + thickness / 4, angle);
+            }
             let cents = Math.round((i * 1200) / edo);
             while (cents < 0) {
               cents = cents + 1200;
@@ -490,6 +494,7 @@ export function pitchwheel({
   }
   return;
 }
+
 /**
  * Renders a pitch circle to visualize frequencies within one octave
  * @name pitchwheel
