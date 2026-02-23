@@ -247,7 +247,7 @@ export function pitchwheel({
   distance = 1.1,
   font = 'monocraft',
   textsize = 1.06,
-  thickness = 20,
+  thickness = 4,
   lineweight = false, // alias to thickness
   lineJoin = 'round',
   linejoin = '', // alias to lineJoin
