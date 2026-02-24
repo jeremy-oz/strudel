@@ -367,7 +367,6 @@ export function pitchwheel({
     try {
       freq = getFrequency(hap);
     } catch (err) {
-      console.warn(err);
       return;
     }
     let noteName;
@@ -375,7 +374,6 @@ export function pitchwheel({
       try {
         noteName = getPlayableNoteValue(hap);
       } catch (err) {
-        console.warn(err);
         return;
       }
     }
