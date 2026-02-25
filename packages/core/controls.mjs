@@ -48,15 +48,15 @@ export function createParam(names) {
     }
     return pat.set(reify(value).withValue(withVal));
   };
-
-  if (Pattern.prototype[`_${name}`]) return func;
-
+  Pattern.prototype[name] = function (value) {
+    return func(value, this);
+  };
   Pattern.prototype[`_${name}`] = function (value) {
     return func(value, this);
   };
-  // $: s("saw").note.mix("c e g") could be short for $: s("saw").set.mix(note("c e g"))
   return func;
 }
+
 
 const createAlignmentShortcuts = (func, names) => {
   let isMulti = Array.isArray(names);
@@ -96,16 +96,18 @@ const createAlignmentShortcuts = (func, names) => {
   // };
 
   Object.defineProperty(Pattern.prototype, name, {
-    // Set to configurable so we can update if the default alignment changes
     configurable: true,
-    // a getter that returns a function, so 'pat' can be
-    // accessed by closures that are methods of that function..
     get: function () {
       let pat = this;
       const wrapper = (...other) => pat[`_${name}`](...other);
       for (let al of ALIGNMENT_KEYS) {
         wrapper[al] = function (...other) {
-          return pat.set[al](reify(other).withValue(withVal));
+          // note.out(x)
+          // = set.out(note(x))
+          other = sequence(other)
+          let input = pat[`_${name}`](other).setSteps(other._steps)
+          let r2 = pat.set[al](input);
+          return r2
         };
       }
       return wrapper;
@@ -2751,7 +2753,6 @@ export const { real } = registerControl('real');
 export const { imag } = registerControl('imag');
 export const { enhance } = registerControl('enhance');
 export const { comb } = registerControl('comb');
-export const { smear } = registerControl('smear');
 export const { scram } = registerControl('scram');
 export const { binshift } = registerControl('binshift');
 export const { hbrick } = registerControl('hbrick');
