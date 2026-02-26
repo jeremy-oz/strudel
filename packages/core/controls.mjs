@@ -58,7 +58,6 @@ export function createParam(names) {
   return func;
 }
 
-
 const createAlignmentShortcuts = (func, names) => {
   let isMulti = Array.isArray(names);
   names = !isMulti ? [names] : names;
@@ -105,13 +104,13 @@ const createAlignmentShortcuts = (func, names) => {
         wrapper[al] = function (...other) {
           // note.out(x)
           // = set.out(note(x))
-          other = sequence(other)
+          other = sequence(other);
           // use `pat` so that we have access to the `name` function
           // but the time span should still be from other
-          let input = pat[`_${name}`](other).setSteps(other._steps)
-          input = input.struct(other)
+          let input = pat[`_${name}`](other).setSteps(other._steps);
+          input = input.struct(other);
           let r2 = pat.set[al](input);
-          return r2
+          return r2;
         };
       }
       return wrapper;

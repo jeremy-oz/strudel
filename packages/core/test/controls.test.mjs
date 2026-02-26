@@ -55,26 +55,27 @@ describe('control alignments', () => {
     ).toEqual(minify(note('0 1 2')).note.in(minify('10 20')).add(note(30)).firstCycle());
   });
   it('works the same with note.out and .set.out(note', () => {
-    expect(minify(note('0 1 2'))
+    expect(
+      minify(note('0 1 2'))
         .set.out(note(minify('10 20')).add(30))
-        .firstCycle()
+        .firstCycle(),
     ).toEqual(minify(note('0 1 2')).note.out(minify('10 20')).add(note(30)).firstCycle());
-  })
+  });
   it('works the same with note.mix and .set.mix(note', () => {
-    expect()
-  })
+    expect();
+  });
   it('works the same with note.reset and .set.reset(note', () => {
-    expect()
-  })
+    expect();
+  });
   it('works the same with note.restart and .set.restart(note', () => {
-    expect()
-  })
+    expect();
+  });
   it('works the same with note.squeeze and .set.squeeze(note', () => {
-    expect()
-  })
+    expect();
+  });
   it('works the same with note.squeezeout and .set.squeezeout(note', () => {
-    expect()
-  })
+    expect();
+  });
   // $: "0 1 2".set.in(note("10 20")).add(note(30));
   // $: "0 1 2".set.out(note("10 20")).add(note(30));
   // $: "0 1 2".set.mix(note("10 20")).add(note(30));
