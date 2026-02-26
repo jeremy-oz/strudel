@@ -57,30 +57,47 @@ describe('control alignments', () => {
   it('works the same with note.out and .set.out(note', () => {
     expect(
       minify(note('0 1 2'))
-        .set.out(note(minify('10 20')).add(30))
+        .set.out(note(minify('10 20')))
+        .add(note(30))
         .firstCycle(),
     ).toEqual(minify(note('0 1 2')).note.out(minify('10 20')).add(note(30)).firstCycle());
   });
   it('works the same with note.mix and .set.mix(note', () => {
-    expect();
+    expect(
+      minify(note('0 1 2'))
+        .set.mix(note(minify('10 20')))
+        .add(note(30))
+        .firstCycle(),
+    ).toEqual(minify(note('0 1 2')).note.mix(minify('10 20')).add(note(30)).firstCycle());
   });
   it('works the same with note.reset and .set.reset(note', () => {
-    expect();
+    expect(
+      minify(note('<[0 1 2] [3 4 5]>'))
+        .set.reset(note(minify('10 [20 30]')))
+        .mul(note(2)).firstCycleValues,
+    ).toEqual(minify(note('<[0 1 32] [3 4 5]>')).note.reset(minify('10 [20 30]')).mul(note(2)).firstCycleValues);
   });
   it('works the same with note.restart and .set.restart(note', () => {
-    expect();
+    expect(
+      minify(note('<[0 1 2] [3 4 5]>'))
+        .set.restart(note(minify('10 [20 30]')))
+        .mul(note(2)).firstCycleValues,
+    ).toEqual(minify(note('<[0 1 32] [3 4 5]>')).note.restart(minify('10 [20 30]')).mul(note(2)).firstCycleValues);
   });
   it('works the same with note.squeeze and .set.squeeze(note', () => {
-    expect();
+    expect(
+      minify(note('0 1 2'))
+        .set.squeeze(note(minify('10 20')))
+        .add(note(30))
+        .firstCycle(),
+    ).toEqual(minify(note('0 1 2')).note.squeeze(minify('10 20')).add(note(30)).firstCycle());
   });
   it('works the same with note.squeezeout and .set.squeezeout(note', () => {
-    expect();
+    expect(
+      minify(note('0 1 2'))
+        .set.squeezeout(note(minify('10 20')))
+        .add(note(30))
+        .firstCycle(),
+    ).toEqual(minify(note('0 1 2')).note.squeezeout(minify('10 20')).add(note(30)).firstCycle());
   });
-  // $: "0 1 2".set.in(note("10 20")).add(note(30));
-  // $: "0 1 2".set.out(note("10 20")).add(note(30));
-  // $: "0 1 2".set.mix(note("10 20")).add(note(30));
-  // $: "<0 [1 1]>".set.reset(note("5")).add(note(30));
-  // $: "<0 [1 1]>".set.restart(note("5")).add(note(30));
-  // $: "0 1 2".set.squeeze(note("10 20")).add(note(30));
-  // $: "0 1 2".set.squeezeout(note("10 20")).add(note(30));
 });
