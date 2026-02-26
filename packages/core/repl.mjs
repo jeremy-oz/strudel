@@ -444,7 +444,7 @@ export function repl({
     try {
       updateState({ code, pending: true });
       await injectPatternMethods();
-      setTime(() => scheduler.now()); // TODO: refactor?
+      setTime(() => scheduler.now()); // TODO: refactor? // with what goal?
       await beforeEval?.({ code, blockBased: true });
       allTransforms = []; // reset all transforms
 

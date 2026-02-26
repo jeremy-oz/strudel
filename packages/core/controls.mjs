@@ -4,6 +4,7 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import Hap from './hap.mjs';
 import { logger } from './logger.mjs';
 import { ALIGNMENT_KEYS, Pattern, pure, register, reify, sequence } from './pattern.mjs';
 import { COMPOSERS } from './pattern.mjs';
@@ -105,7 +106,10 @@ const createAlignmentShortcuts = (func, names) => {
           // note.out(x)
           // = set.out(note(x))
           other = sequence(other)
+          // use `pat` so that we have access to the `name` function
+          // but the time span should still be from other
           let input = pat[`_${name}`](other).setSteps(other._steps)
+          input = input.struct(other)
           let r2 = pat.set[al](input);
           return r2
         };
