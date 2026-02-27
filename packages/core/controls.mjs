@@ -4,9 +4,9 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import Hap from './hap.mjs';
+import { controls } from './index.mjs';
 import { logger } from './logger.mjs';
-import { ALIGNMENT_KEYS, Pattern, pure, register, reify, sequence } from './pattern.mjs';
+import { ALIGNMENT_KEYS, Pattern, pure, register, reify, sequence, stack } from './pattern.mjs';
 import { COMPOSERS } from './pattern.mjs';
 
 export function createParam(names) {
@@ -52,72 +52,37 @@ export function createParam(names) {
   Pattern.prototype[name] = function (value) {
     return func(value, this);
   };
+  // this is needed to support the wrapper definition in createAlignmentShortcuts
+  // Not ideal, I'm hoping that there's a better solve.
   Pattern.prototype[`_${name}`] = function (value) {
     return func(value, this);
   };
   return func;
 }
 
-const createAlignmentShortcuts = (func, names) => {
+const createAlignmentShortcuts = (names) => {
   let isMulti = Array.isArray(names);
   names = !isMulti ? [names] : names;
   const name = names[0];
 
-  const withVal = (xs) => {
-    let bag;
-    // check if we have an object with an unnamed control (.value)
-    if (typeof xs === 'object' && xs.value !== undefined) {
-      bag = { ...xs }; // grab props that are already there
-      xs = xs.value; // grab the unnamed control for this one
-      delete bag.value;
-    }
-    if (isMulti && Array.isArray(xs)) {
-      const result = bag || {};
-      xs.forEach((x, i) => {
-        if (i < names.length) {
-          result[names[i]] = x;
-        }
-      });
-      return result;
-    } else if (bag) {
-      bag[name] = xs;
-      return bag;
-    } else {
-      return { [name]: xs };
-    }
-  };
-
-  // const func2 = (val, pat) => {
-  //   if (!pat) {
-  //     return reify(val).withValue(withVal);
-  //   }
-  //   // ex. pat.set.squeeze(func(val))
-  //   return pat.set[alignment](reify(val).withValue(withVal));
-  // };
-
+  // Wrapper is used to add methods to the existing control
   Object.defineProperty(Pattern.prototype, name, {
     configurable: true,
     get: function () {
       let pat = this;
+      // _name is used instead of name to avoid unintended recursion
       const wrapper = (...other) => pat[`_${name}`](...other);
       for (let al of ALIGNMENT_KEYS) {
         wrapper[al] = function (...other) {
-          // note.out(x)
-          // = set.out(note(x))
           other = sequence(other);
-          // use `pat` so that we have access to the `name` function
-          // but the time span should still be from other
-          let input = pat[`_${name}`](other).setSteps(other._steps);
-          input = input.struct(other);
-          let r2 = pat.set[al](input);
-          return r2;
+          let input = controls[name](other);
+          let ret = pat.set[al](input);
+          return ret;
         };
       }
       return wrapper;
     },
   });
-
-  // return func2;
 };
 
 // maps control alias names to the "main" control name
@@ -139,7 +104,7 @@ export function registerControl(names, ...aliases) {
     controlAlias.set(alias, name);
     Pattern.prototype[alias] = Pattern.prototype[name];
   });
-  createAlignmentShortcuts(bag[name], name);
+  createAlignmentShortcuts(name);
   return bag;
 }
 
