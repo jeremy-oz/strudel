@@ -415,7 +415,7 @@ export function pitchwheel({
     const shapeNoteMap = {};
     // make a map of {'A#':0...}
     shape.forEach(([x, y, angle, color, alpha, freq, noteName]) => {
-      if (typeof noteName === 'String' && noteName) {
+      if (noteName && noteName.length > 0) {
         const noteLetter = noteName.split(/\d/g)[0];
         if (shapeNoteMap[noteLetter] === undefined) {
           shapeNoteMap[noteLetter] = 1;
