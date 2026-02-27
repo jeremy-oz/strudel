@@ -81,7 +81,7 @@ export const edoScale = register(
     }
     return pat
       .withHap((hap) => {
-        let value = hap.value
+        let value = hap.value;
         const isObject = typeof value === 'object';
         const n = isObject ? value.n : value;
         if (isObject) {
@@ -105,11 +105,11 @@ export const edoScale = register(
         // value = pure(isObject ? { ...value, key } : note);
         // value = pure(isObject ? { ...value, edo } : note);
         // console.log({ value });
-        hap.value = value
-        hap = hap.setContext({ ...hap.context, scaleDefinition, edo: pitches.scale.edivisions })
+        hap.value = value;
+        hap = hap.setContext({ ...hap.context, scaleDefinition, edo: pitches.scale.edivisions });
         return hap;
       })
-      .outerJoin()
+      .outerJoin();
   },
   true,
   true, // preserve tactus
