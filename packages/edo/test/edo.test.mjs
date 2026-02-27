@@ -16,9 +16,6 @@ describe('edoScale', () => {
     let pattern = n('0').edoScale([baseNote, 'LLsLLLs', 2, 1]);
     let cycle = pattern.firstCycleValues[0];
     expect(cycle.freq).toEqual(freq);
-    expect(cycle.edo).toEqual(12);
-    expect(cycle.degree).toEqual(1);
-    expect(parseFloat(cycle.root).toFixed(0)).toEqual(root.toFixed(0));
 
     // base note A4 = 440Hz
     baseNote = 'A4';
@@ -27,8 +24,5 @@ describe('edoScale', () => {
     pattern = n('7').edoScale([baseNote, 'LLsLLLs', 2, 1]);
     cycle = pattern.firstCycleValues[0];
     expect(cycle.freq).toEqual(freq);
-    expect(cycle.edo).toEqual(12);
-    expect(cycle.degree).toEqual(1);
-    expect(parseFloat(cycle.root).toFixed(0)).toEqual(root.toFixed(0));
   });
 });

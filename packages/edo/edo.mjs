@@ -80,7 +80,8 @@ export const edoScale = register(
       // console.log({ pitches: pitches });
     }
     return pat
-      .fmap((value) => {
+      .withHap((hap) => {
+        let value = hap.value
         const isObject = typeof value === 'object';
         const n = isObject ? value.n : value;
         if (isObject) {
@@ -95,19 +96,20 @@ export const edoScale = register(
         const [oct, degree] = pitches.octdeg(deg);
         const freq = pitches.octdegfreq(oct, degree);
         const note = pitches.octdegmidi(oct, degree);
-        const edo = pitches.scale.edivisions;
-        const root = pitches.base_freq;
-        const degreeIndexes = pitches.scale.divisions;
-        const intLabels = pitches.intervals.intLabels;
+        // const edo = pitches.scale.edivisions;
+        // const root = pitches.base_freq;
+        // const degreeIndexes = pitches.scale.divisions;
+        // const intLabels = pitches.intervals.intLabels;
         // const color = 'red';
-        value = pure(isObject ? { ...value, degree, degreeIndexes, intLabels, root, freq, edo } : note);
+        value = pure(isObject ? { ...value, freq } : note);
         // value = pure(isObject ? { ...value, key } : note);
         // value = pure(isObject ? { ...value, edo } : note);
         // console.log({ value });
-        return value;
+        hap.value = value
+        hap = hap.setContext({ ...hap.context, scaleDefinition, edo: pitches.scale.edivisions })
+        return hap;
       })
       .outerJoin()
-      .withHap((hap) => hap.setContext({ ...hap.context, scaleDefinition }));
   },
   true,
   true, // preserve tactus
