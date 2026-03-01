@@ -3301,23 +3301,25 @@ Pattern.prototype.shrinklist = function (amount) {
   const ranges = [];
   if (fromstart) {
     const seg = Fraction(1).div(pat._steps).mul(amountv);
-    for (let i = 0; i < times; ++i) {
+    for (let i = pat._steps; i >= pat._steps - times; --i) {
       const s = seg.mul(i);
       if (s.gt(1)) {
         break;
       }
-      ranges.push([s, 1]);
+      ranges.unshift([s, 1]);
     }
+    console.log(ranges);
   } else {
     amountv = Fraction(0).sub(amountv);
     const seg = Fraction(1).div(pat._steps).mul(amountv);
-    for (let i = 0; i < times; ++i) {
-      const e = Fraction(1).sub(seg.mul(i));
-      if (e.lt(0)) {
+    for (let i = 1; i <= times; ++i) {
+      const s = seg.mul(i);
+      if (s.gt(1)) {
         break;
       }
-      ranges.push([Fraction(0), e]);
+      ranges.push([0, s]);
     }
+    ranges.reverse();
   }
   return ranges.map((x) => pat.zoom(...x));
 };
@@ -3392,7 +3394,9 @@ export const grow = register(
       return nothing;
     }
 
-    const list = pat.shrinklist(Fraction(0).sub(amount));
+    amount = Array.isArray(amount) ? [Fraction(0).sub(amount[0]), amount[1]] : Fraction(0).sub(amount);
+
+    const list = pat.shrinklist(amount);
     list.reverse();
     const result = stepcat(...list);
     // TODO is this calculation needed?
