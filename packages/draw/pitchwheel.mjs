@@ -238,7 +238,7 @@ export function pitchwheel({
   edo = 12,
   divisions = false, // alias to edo
   div = false, // alias to edo
-  mode = 'flake', // polygon or flake
+  mode = 'flake', // polygon, flake or flakygon (both)
   labels = false, // numbers or letters
   label = false, // alias of labels
   edolabel = 0, // controls the alpha of the edo index label
@@ -264,8 +264,8 @@ export function pitchwheel({
   clearrect = false,
   notelabel = false,
 } = {}) {
-  const connectdots = mode === 'polygon';
-  const centerlines = mode === 'flake';
+  const connectdots = mode === 'polygon' || mode === 'both' || mode === 'flakygon';
+  const centerlines = mode === 'flake' || mode === 'both' || mode === 'flakygon';
   const labelnumbers = label === 'numbers' || labels === 'numbers';
   const labelletters = label === 'letters' || labels === 'letters';
   edolabel = Number(edolabel);
@@ -520,7 +520,7 @@ export function pitchwheel({
  * @param {number} textsize: controls the size factor of the text, in em (default 1.07)
  * @param {number/bool} circle: circumference radius (defaults to 0 or false)
  * @param {string} linejoin: `'round'` (line corners and caps are rounded) or 'miter' or 'bevel' (default 'round'; alias lineJoin)
- * @param {string} mode: `'polygon'` (lines rendered to join dots) or defaults to `'flake'` (lines connected from center origin)
+ * @param {string} mode: `'polygon'` (lines rendered to join dots) or to `'flake'` (default, lines connected from center origin) or `'both'`
  * @param {number} thickness/lineweight: adjust line stroke width (in px; defaults to 3)
  * @param {number} dotsize/hapRadius: adjusts the size of dots along the circle (in px, defaults to 6; alias hapRadius)
  * @param {number} padding/margin: controls the padding surrouding the wheel, larger values -> smaller wheel (default: 'auto')
