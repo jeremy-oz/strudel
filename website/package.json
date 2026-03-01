@@ -18,8 +18,8 @@
     "@astrojs/rss": "^4.0.11",
     "@astrojs/tailwind": "^5.1.5",
     "@codemirror/commands": "catalog:",
-    "@codemirror/language": "catalog:",
     "@codemirror/lang-javascript": "catalog:",
+    "@codemirror/language": "catalog:",
     "@codemirror/state": "catalog:",
     "@codemirror/view": "catalog:",
     "@docsearch/css": "^3.8.3",
@@ -38,6 +38,7 @@
     "@strudel/hydra": "workspace:*",
     "@strudel/midi": "workspace:*",
     "@strudel/mini": "workspace:*",
+    "@strudel/mondo": "workspace:*",
     "@strudel/motion": "workspace:*",
     "@strudel/mqtt": "workspace:*",
     "@strudel/osc": "workspace:*",
@@ -47,7 +48,6 @@
     "@strudel/tonal": "workspace:*",
     "@strudel/transpiler": "workspace:*",
     "@strudel/webaudio": "workspace:*",
-    "@strudel/mondo": "workspace:*",
     "@strudel/xen": "workspace:*",
     "@supabase/supabase-js": "^2.48.1",
     "@tailwindcss/forms": "^0.5.10",
@@ -61,6 +61,7 @@
     "astro": "^5.1.9",
     "claviature": "^0.1.0",
     "date-fns": "^4.1.0",
+    "fuse.js": "^7.1.0",
     "hs2js": "0.1.0",
     "nanoid": "^5.0.9",
     "nanostores": "^0.11.3",
@@ -79,8 +80,8 @@
     "@vite-pwa/astro": "^0.5.0",
     "html-escaper": "^3.0.3",
     "sharp": "^0.33.5",
-    "workbox-window": "^7.3.0",
-    "vite-plugin-bundle-audioworklet": "workspace:*"
+    "vite-plugin-bundle-audioworklet": "workspace:*",
+    "workbox-window": "^7.3.0"
   },
   "engines": {
     "node": ">=18.0.0"

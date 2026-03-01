@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useState, Fragment } from 'react';
+import Fuse from 'fuse.js';
 
 import jsdocJson from '../../../../../doc.json';
 import { Textbox } from '@src/repl/components/panel/SettingsTab';
@@ -37,6 +38,10 @@ const availableFunctions = (() => {
   return functions.sort((a, b) => /* a.meta.filename.localeCompare(b.meta.filename) +  */ a.name.localeCompare(b.name));
 })();
 
+const fuse = new Fuse(availableFunctions, {
+  keys: ['name', 'synonyms'],
+});
+
 const tagCounts = {};
 const ignoredTags = ['supradough', 'superdirt'];
 // const tagOptions = { all: `all (${availableFunctions.length})` };
@@ -71,21 +76,17 @@ export const Reference = memo(function Reference() {
   };
 
   const searchVisibleFunctions = useMemo(() => {
-    return availableFunctions.filter((entry) => {
-      if (referenceTag && referenceTag !== 'all') {
-        if (!(entry.tags || ['untagged']).includes(referenceTag)) {
-          return false;
-        }
-      }
-      if (!search) {
-        return true;
-      }
-      const lowerCaseSearch = search.toLowerCase();
-      return (
-        (entry.allNames || entry.name).toLowerCase().includes(lowerCaseSearch) ||
-        (entry.synonyms?.some((s) => s.toLowerCase().includes(lowerCaseSearch)) ?? false)
-      );
-    });
+    const tagFiltered =
+      referenceTag && referenceTag !== 'all'
+        ? availableFunctions.filter((entry) => (entry.tags || ['untagged']).includes(referenceTag))
+        : availableFunctions;
+
+    if (!search) {
+      return tagFiltered;
+    }
+
+    const searcher = referenceTag && referenceTag !== 'all' ? new Fuse(tagFiltered, fuse.options) : fuse;
+    return searcher.search(search).map((r) => r.item);
   }, [search, referenceTag]);
 
   const detailVisibleFunctions = useMemo(() => {
