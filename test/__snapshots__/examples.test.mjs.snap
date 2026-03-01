@@ -5463,6 +5463,43 @@ exports[`runs examples > example "grow" example index 3 1`] = `
 ]
 `;
 
+exports[`runs examples > example "grow" example index 4 1`] = `
+[
+  "[ 0/1 → 1/8 | s:sin note:C3 ]",
+  "[ 1/8 → 1/4 | s:sin note:C3 ]",
+  "[ 1/4 → 3/8 | s:sin note:Eb3 ]",
+  "[ 3/8 → 1/2 | s:sin note:C3 ]",
+  "[ 1/2 → 5/8 | s:sin note:C3 ]",
+  "[ 5/8 → 3/4 | s:sin note:Eb3 ]",
+  "[ 3/4 → 7/8 | s:sin note:C3 ]",
+  "[ 7/8 → 1/1 | s:sin note:Eb3 ]",
+  "[ 1/1 → 9/8 | s:sin note:F3 ]",
+  "[ 9/8 → 5/4 | s:sin note:C3 ]",
+  "[ 5/4 → 11/8 | s:sin note:Eb3 ]",
+  "[ 11/8 → 3/2 | s:sin note:F3 ]",
+  "[ 3/2 → 13/8 | s:sin note:Gb3 ]",
+  "[ 13/8 → 7/4 | s:sin note:C3 ]",
+  "[ 7/4 → 15/8 | s:sin note:Eb3 ]",
+  "[ 15/8 → 2/1 | s:sin note:F3 ]",
+  "[ 2/1 → 17/8 | s:sin note:Gb3 ]",
+  "[ 17/8 → 9/4 | s:sin note:G3 ]",
+  "[ 9/4 → 19/8 | s:sin note:C3 ]",
+  "[ 19/8 → 5/2 | s:sin note:C3 ]",
+  "[ 5/2 → 21/8 | s:sin note:Eb3 ]",
+  "[ 21/8 → 11/4 | s:sin note:C3 ]",
+  "[ 11/4 → 23/8 | s:sin note:C3 ]",
+  "[ 23/8 → 3/1 | s:sin note:Eb3 ]",
+  "[ 3/1 → 25/8 | s:sin note:Bb3 ]",
+  "[ 25/8 → 13/4 | s:sin note:C4 ]",
+  "[ 13/4 → 27/8 | s:sin note:Eb4 ]",
+  "[ 27/8 → 7/2 | s:sin note:G3 ]",
+  "[ 7/2 → 29/8 | s:sin note:Bb3 ]",
+  "[ 29/8 → 15/4 | s:sin note:C4 ]",
+  "[ 15/4 → 31/8 | s:sin note:Eb4 ]",
+  "[ 31/8 → 4/1 | s:sin note:Gb3 ]",
+]
+`;
+
 exports[`runs examples > example "hpattack" example index 0 1`] = `
 [
   "[ 0/1 → 1/4 | note:c2 s:sawtooth hcutoff:500 hpattack:0.5 hpenv:4 ]",
@@ -11590,6 +11627,43 @@ exports[`runs examples > example "shrink" example index 3 1`] = `
   "[ 29/8 → 15/4 | note:F4 s:folkharp ]",
   "[ 15/4 → 31/8 | note:C4 s:folkharp ]",
   "[ 31/8 → 4/1 | note:D4 s:folkharp ]",
+]
+`;
+
+exports[`runs examples > example "shrink" example index 4 1`] = `
+[
+  "[ 0/1 → 1/8 | s:sin note:C4 ]",
+  "[ 1/8 → 1/4 | s:sin note:Eb4 ]",
+  "[ 1/4 → 3/8 | s:sin note:Eb4 ]",
+  "[ 3/8 → 1/2 | s:sin note:Gb3 ]",
+  "[ 1/2 → 5/8 | s:sin note:G3 ]",
+  "[ 5/8 → 3/4 | s:sin note:Bb3 ]",
+  "[ 3/4 → 7/8 | s:sin note:C4 ]",
+  "[ 7/8 → 1/1 | s:sin note:Eb4 ]",
+  "[ 1/1 → 9/8 | s:sin note:G3 ]",
+  "[ 9/8 → 5/4 | s:sin note:Bb3 ]",
+  "[ 5/4 → 11/8 | s:sin note:C4 ]",
+  "[ 11/8 → 3/2 | s:sin note:Eb4 ]",
+  "[ 3/2 → 13/8 | s:sin note:Bb3 ]",
+  "[ 13/8 → 7/4 | s:sin note:C4 ]",
+  "[ 7/4 → 15/8 | s:sin note:Eb4 ]",
+  "[ 15/8 → 2/1 | s:sin note:C4 ]",
+  "[ 2/1 → 17/8 | s:sin note:Eb4 ]",
+  "[ 17/8 → 9/4 | s:sin note:Eb4 ]",
+  "[ 9/4 → 19/8 | s:sin note:C4 ]",
+  "[ 19/8 → 5/2 | s:sin note:Eb4 ]",
+  "[ 5/2 → 21/8 | s:sin note:Eb4 ]",
+  "[ 21/8 → 11/4 | s:sin note:Gb3 ]",
+  "[ 11/4 → 23/8 | s:sin note:G3 ]",
+  "[ 23/8 → 3/1 | s:sin note:Bb3 ]",
+  "[ 3/1 → 25/8 | s:sin note:Gb3 ]",
+  "[ 25/8 → 13/4 | s:sin note:G3 ]",
+  "[ 13/4 → 27/8 | s:sin note:C3 ]",
+  "[ 27/8 → 7/2 | s:sin note:Eb3 ]",
+  "[ 7/2 → 29/8 | s:sin note:F3 ]",
+  "[ 29/8 → 15/4 | s:sin note:Gb3 ]",
+  "[ 15/4 → 31/8 | s:sin note:C3 ]",
+  "[ 31/8 → 4/1 | s:sin note:Eb3 ]",
 ]
 `;
 
