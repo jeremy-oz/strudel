@@ -59,6 +59,7 @@ function drawSpectrum(
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.putImageData(imageData, -scrollSize, 0);
   let q = canvas.width - speed;
+  const prevAlpha = ctx.globalAlpha;
   for (let i = 0; i < bufferSize; i++) {
     const normalized = clamp((dataArray[i] - min) / (max - min), 0, 1);
     ctx.globalAlpha = normalized;
@@ -67,4 +68,5 @@ function drawSpectrum(
     ctx.fillRect(q, canvas.height - next, scrollSize, size);
   }
   lastFrames.set(id, ctx.getImageData(0, 0, canvas.width, canvas.height));
+  ctx.globalAlpha = prevAlpha;
 }
