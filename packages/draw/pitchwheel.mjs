@@ -532,6 +532,8 @@ export function pitchwheel({
  * @param {number} dotalpha: transparency of dots from 0-1 (default 1)
  * @param {number} hapradiusx/activedotrx: adjusts radius multiplier of active hap dots
  * @param {bool} clearrect: set to false to disable labels from clearing rectangle area before drawing (default: true)
+ * @param {number/bool} notelabel: sets the alpha of static notation-based labels in addition to edolabels (default: 0)
+ * @param {number} notelabeldistance: sets the distance of notation-based labels from the origin of circle (default: 0.94, inside circle)
  *
  * @example
  * n("0 .. 12").scale("C:chromatic")
