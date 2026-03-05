@@ -263,6 +263,7 @@ export function pitchwheel({
   activedotrx = 1,
   clearrect = false,
   notelabel = false,
+  notelabeldistance = 0.94,
 } = {}) {
   const connectdots = mode === 'polygon' || mode === 'both' || mode === 'flakygon';
   const centerlines = mode === 'flake' || mode === 'both' || mode === 'flakygon';
@@ -339,11 +340,12 @@ export function pitchwheel({
       fillText(ctx, i, xl, yl, clearrect);
     }
     if (notelabel) {
+      let [xn, yn] = circlePos(centerX, centerY, radius * notelabeldistance, angle);
       const cents = Math.round((i * 1200) / edo);
       const nte = centsToNote(cents, root, edo === 12);
       ctx.globalAlpha = notelabel;
       ctx.font = fontsize * 0.75 + 'px ' + font;
-      fillText(ctx, nte, xl, yl, clearrect);
+      fillText(ctx, nte, xn, yn, clearrect);
     }
     ctx.beginPath();
 
