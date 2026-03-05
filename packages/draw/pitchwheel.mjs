@@ -243,6 +243,7 @@ export function pitchwheel({
   label = false, // alias of labels
   edolabel = 0, // controls the alpha of the edo index label
   edolabels = false, // alias to edolabel
+  customlabels = false, // false or must be an array
   degreelabel = true, // controls the alpha of the degree index label
   distance = 1.1,
   font = 'monocraft',
@@ -337,6 +338,9 @@ export function pitchwheel({
     if (edolabel) {
       ctx.globalAlpha = edolabel;
       ctx.font = fontsize * 0.85 + 'px ' + font;
+      if (Array.isArray(customlabels)) {
+        i = customlabels[i];
+      }
       fillText(ctx, i, xl, yl, clearrect);
     }
     if (notelabel) {
@@ -514,8 +518,9 @@ export function pitchwheel({
  * @param {number} root: frequency (in Hz) of root note (if edoScale() is set, this is automatically set to the root note)
  * @param {string} root: string value of root note (e.g 'C2'/'G'/'F4', defaults to 'C')
  * @param {int} edo: dots will be draw at intervals of equal division of octave (defaults to 12)
- * @param {number/bool} label/labels: `'letters'` (show note letter) or `'numbers'` (show n or i value of hap)
+ * @param {number/bool} label/labels: `'letters'` (show active note letter) or `'numbers'` (show n or i value of hap)
  * @param {number/bool} edolabel/edolabels: alpha (transparency) of edo labels from 0~1, default=0, if true, sets this to 1
+ * @param {Array} customlabels: an array containing strings which edo label index will map to
  * @param {number/bool} degreelabel: alpha (transparency) of edo scale degree labels (see edoScale() for more information)
  * @param {number} distance: if non-zero, controls how far number labels are from the center (>1 => away from circle, default to 0)
  * @param {string} font: set font family of the labels (defaults to 'monocraft')
