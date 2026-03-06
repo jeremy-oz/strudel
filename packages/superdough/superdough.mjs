@@ -274,6 +274,7 @@ export function registerWorklet(url) {
 
 let workletsLoading;
 export function loadWorklets() {
+  if (typeof AudioWorkletNode === 'undefined') throw new Error('audioWorklet API cannot be used in non-secure mode');
   if (!workletsLoading) {
     const audioCtx = getAudioContext();
     const allWorkletURLs = externalWorklets.concat([workletsUrl]);
