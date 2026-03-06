@@ -10,6 +10,7 @@ This program is free software: you can redistribute it and/or modify it under th
 import { effectSend, getWorklet, webAudioTimeout } from './helpers.mjs';
 import { errorLogger } from './logger.mjs';
 import { clamp } from './util.mjs';
+import { Vocoder } from './vocoder.mjs';
 
 const hasChanged = (now, before) => now !== undefined && now !== before;
 // Node with fixed stereo channel count to prevent clicking when the input signal
@@ -19,6 +20,7 @@ const getStereoNode = (ac) => new GainNode(ac, { gain: 1, channelCount: 2, chann
 export class Orbit {
   reverbNode;
   delayNode;
+  vocoder;
   output;
   summingNode;
   djfNode;
@@ -124,6 +126,31 @@ export class Orbit {
     );
   }
 
+  getVocoder() {
+    if (this.vocoder == null) {
+      this.vocoder = new Vocoder(this.audioContext);
+      this.summingNode.disconnect();
+      this.summingNode.connect(this.vocoder.modulatorInput);
+      this.vocoder.outputGain.connect(this.output);
+    }
+    return this.vocoder;
+  }
+
+  sendVocoder(node, amount) {
+    return effectSend(node, this.vocoder.modulatorInput, amount);
+  }
+
+  done = false;
+  stealOrbit(orbit) {
+    if (!this.done) {
+      this.done = true;
+      orbit.summingNode.disconnect();
+      orbit.summingNode.connect(this.vocoder.carrierInput);
+    }
+
+    //this.vocoder.setCarrierNodeGain(1.0)
+  }
+
   connectToOutput(node) {
     node.connect(this.summingNode);
   }
@@ -216,6 +243,10 @@ export class SuperdoughAudioController {
 
       orbit.duck(t, onset, attack, depth);
     });
+  }
+
+  hasOrbit(orbitNum) {
+    return this.nodes[orbitNum] !== null;
   }
 
   getOrbit(orbitNum, channels) {
