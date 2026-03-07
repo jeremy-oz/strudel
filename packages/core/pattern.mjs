@@ -1800,7 +1800,9 @@ export function register(name, func, patternify = true, preserveSteps = false, j
     // For methods that take a single argument (plus 'this'), allow
     // multiple arguments but sequence them
     if (arity === 2 && args.length !== 1) {
-      args = [sequence(...args)];
+      // Implicit sequencing removed per issue #1928
+      // Use only the first argument isntead of auto-sequencing
+      args = [reify(args[0])];
     } else if (arity !== args.length + 1) {
       throw new Error(`.${name}() expects ${arity - 1} inputs but got ${args.length}.`);
     }
