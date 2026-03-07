@@ -142,12 +142,7 @@ export const euclid = register(
   function (pulses, steps, pat) {
     let res = pat.struct(_euclidRot(pulses, steps, 0));
     return res;
-  },
-  true,
-  false,
-  (x) => {
-    return x.stepJoin();
-  },
+  }
 );
 
 export const bjork = register(
@@ -158,24 +153,14 @@ export const bjork = register(
     }
     const [pulses, steps = pulses, rot = 0] = euc;
     return pat.struct(_euclidRot(pulses, steps, rot));
-  },
-  true,
-  false,
-  (x) => {
-    return x.stepJoin();
-  },
+  }
 );
 
 export const { euclidrot, euclidRot } = register(
   ['euclidrot', 'euclidRot'],
   function (pulses, steps, rotation, pat) {
     return pat.struct(_euclidRot(pulses, steps, rotation));
-  },
-  true,
-  false,
-  (x) => {
-    return x.stepJoin();
-  },
+  }
 );
 
 /**
@@ -209,12 +194,7 @@ export const euclidLegato = register(
   ['euclidLegato'],
   function (pulses, steps, pat) {
     return _euclidLegato(pulses, steps, 0, pat);
-  },
-  true,
-  false,
-  (x) => {
-    return x.stepJoin();
-  },
+  }
 );
 
 /**
@@ -234,12 +214,7 @@ export const euclidLegatoRot = register(
   ['euclidLegatoRot'],
   function (pulses, steps, rotation, pat) {
     return _euclidLegato(pulses, steps, rotation, pat);
-  },
-  true,
-  false,
-  (x) => {
-    return x.stepJoin();
-  },
+  }
 );
 
 /**
@@ -266,10 +241,5 @@ export const { euclidish, eish } = register(
   function (pulses, steps, perc, pat) {
     const morphed = _morph(bjorklund(pulses, steps), new Array(pulses).fill(1), perc);
     return pat.struct(morphed).setSteps(steps);
-  },
-  true,
-  false,
-  (x) => {
-    return x.stepJoin();
-  },
+  }
 );
