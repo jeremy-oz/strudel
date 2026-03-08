@@ -38,6 +38,7 @@ const applyOptions = (parent, enter) => (pat, i) => {
             pat = pat.euclidRot(enter(op.arguments_.pulse), enter(op.arguments_.step), enter(op.arguments_.rotation));
           } else {
             pat = pat.euclid(enter(op.arguments_.pulse), enter(op.arguments_.step));
+            pat.__steps_source = true;
           }
           break;
         }

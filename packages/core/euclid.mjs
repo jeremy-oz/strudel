@@ -144,7 +144,13 @@ export const euclid = register(
     return res;
   },
   true,
-  true,
+  false,
+  (x) => {
+    console.log(x);
+    let res = x.innerJoin();
+    res._steps = x.stepJoin()._steps;
+    return res;
+  },
 );
 
 export const bjork = register('bjork', function (euc, pat) {

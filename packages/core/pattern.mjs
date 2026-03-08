@@ -261,9 +261,10 @@ export class Pattern {
         );
       };
       const match = function (a) {
-        return func(a.value)
+        let res = func(a.value)
           .query(state.setSpan(a.part))
           .map((b) => withWhole(a, b));
+        return res;
       };
       return flatten(pat_val.query(state).map((a) => match(a)));
     };
@@ -1782,6 +1783,9 @@ export function register(name, func, patternify = true, preserveSteps = false, j
           };
           mapFn = curry(mapFn, null, arity - 1);
           result = join(right.reduce((acc, p) => acc.appLeft(p), left.fmap(mapFn)));
+          if (!result.hasSteps) {
+            console.log(result);
+          }
         }
       }
       if (preserveSteps) {
@@ -1832,7 +1836,7 @@ export function register(name, func, patternify = true, preserveSteps = false, j
 }
 
 // Like register, but defaults to stepJoin
-function stepRegister(name, func, patternify = true, preserveSteps = false, join = (x) => x.stepJoin()) {
+export function stepRegister(name, func, patternify = true, preserveSteps = false, join = (x) => x.stepJoin()) {
   return register(name, func, patternify, preserveSteps, join);
 }
 
