@@ -189,6 +189,7 @@ export class StrudelMirror {
     this.id = id || s4();
     this.solo = solo;
     this.isBlockBasedEvalEnabled = false; // Will be updated via updateSettings()
+    this.isPatternCycleSyncEnabled = false;
 
     this.drawer = new Drawer((haps, time, _, painters) => {
       const currentFrame = haps.filter((hap) => hap.isActive(time));
@@ -262,6 +263,7 @@ export class StrudelMirror {
       onChange: (v) => {
         if (v.docChanged) {
           this.code = v.state.doc.toString();
+          this.repl.setPatternSync(this.isPatternCycleSyncEnabled);
           this.repl.setCode?.(this.code);
         }
       },
@@ -436,6 +438,9 @@ export class StrudelMirror {
     // Update block-based eval setting on the instance
     if (settings.isBlockBasedEvalEnabled !== undefined) {
       this.isBlockBasedEvalEnabled = parseBooleans(settings.isBlockBasedEvalEnabled);
+    }
+    if (settings.isBlockBasedEvalEnabled !== undefined) {
+      this.isPatternCycleSyncEnabled = parseBooleans(settings.isPatternCycleSyncEnabled);
     }
     const updated = { ...codemirrorSettings.get(), ...settings };
     codemirrorSettings.set(updated);

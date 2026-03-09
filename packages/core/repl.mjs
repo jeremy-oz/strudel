@@ -14,7 +14,6 @@ import {
 import { evalScope } from './evaluate.mjs';
 import { register, Pattern, isPattern, silence, stack } from './pattern.mjs';
 import { reset_state } from './impure.mjs';
-import { codemirrorSettings } from '../codemirror/codemirror.mjs';
 
 export function repl({
   defaultOutput,
@@ -45,6 +44,8 @@ export function repl({
     pending: false,
     started: false,
   };
+
+  let isPatternCycleSyncEnabled = false;
 
   const transpilerOptions = {
     id,
@@ -424,7 +425,7 @@ export function repl({
 
       logger(`[eval] code updated`);
 
-      if (codemirrorSettings.get()['isPatternCycleSyncEnabled'] && started) {
+      if (isPatternCycleSyncEnabled && started) {
         let now = scheduler.now();
         // Calculation: Math.ceil(now) = beginning of next cycle
         // - now *1/cps gets seconds until next cycle,
@@ -567,7 +568,23 @@ export function repl({
   };
 
   const setCode = (code) => updateState({ code });
-  return { scheduler, evaluate, evaluateBlock, start, stop, pause, setCps, setPattern, setCode, toggle, state };
+  const setPatternSync = (bool) => {
+    isPatternCycleSyncEnabled = bool;
+  };
+  return {
+    scheduler,
+    evaluate,
+    evaluateBlock,
+    start,
+    stop,
+    pause,
+    setCps,
+    setPattern,
+    setCode,
+    toggle,
+    state,
+    setPatternSync,
+  };
 }
 
 export const getTrigger =
