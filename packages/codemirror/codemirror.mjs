@@ -65,6 +65,7 @@ export const defaultSettings = {
   isTabIndentationEnabled: false,
   isMultiCursorEnabled: false,
   isBlockBasedEvalEnabled: false,
+  isPatternCycleSyncEnabled: false,
   theme: 'strudelTheme',
   fontFamily: 'monospace',
   fontSize: 18,
@@ -406,6 +407,11 @@ export class StrudelMirror {
   setBlockBasedEvalEnabled(enabled) {
     this.reconfigureExtension('isBlockBasedEvalEnabled', enabled);
   }
+
+  setPatternCycleSyncEnabled(enabled) {
+    this.reconfigureExtension('isPatternCycleSync', enabled);
+  }
+
   setBracketMatchingEnabled(enabled) {
     this.reconfigureExtension('isBracketMatchingEnabled', enabled);
   }

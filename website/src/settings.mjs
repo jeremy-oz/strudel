@@ -69,6 +69,7 @@ export const defaultSettings = {
   multiChannelOrbits: false,
   includePrebakeScriptInShare: true,
   settingsTab: 'settings',
+  isPatternCycleSyncEnabled: false,
 };
 
 let search = null;
@@ -118,6 +119,7 @@ export const $settings = computed(settingsMap, (state) => {
       : state.patternAutoStart === undefined
         ? true
         : parseBoolean(state.patternAutoStart),
+    isPatternCycleSyncEnabled: parseBoolean(state.isPatternCycleSyncEnabled),
   };
 });
 
