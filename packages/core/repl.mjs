@@ -404,8 +404,7 @@ export function repl({
       let started = scheduler.started;
       updateState({ code, pending: true });
       await injectPatternMethods();
-      let start = scheduler.now();
-      setTime(() => start); // TODO: refactor?
+      setTime(() => scheduler.now()); // TODO: refactor?
       await beforeEval?.({ code, blockBased: false });
 
       allTransforms = []; // reset all transforms
@@ -463,8 +462,7 @@ export function repl({
       let started = scheduler.started;
       updateState({ code, pending: true });
       await injectPatternMethods();
-      let start = scheduler.now();
-      setTime(() => start); // TODO: refactor?
+      setTime(() => scheduler.now()); // TODO: refactor?
       await beforeEval?.({ code, blockBased: true });
       allTransforms = []; // reset all transforms
 
