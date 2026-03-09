@@ -460,9 +460,11 @@ export function repl({
       throw new Error('no code to evaluate');
     }
     try {
+      let started = scheduler.started;
       updateState({ code, pending: true });
       await injectPatternMethods();
-      setTime(() => scheduler.now()); // TODO: refactor?
+      let start = scheduler.now();
+      setTime(() => start); // TODO: refactor?
       await beforeEval?.({ code, blockBased: true });
       allTransforms = []; // reset all transforms
 
@@ -477,6 +479,8 @@ export function repl({
       }
 
       let { pattern, meta } = await _evaluate(code, transpiler, transpilerOptionsWithBlock);
+      // if here, no error, can clear any previous error
+      updateState({ evalError: undefined });
 
       // Track activeVisualizer cleanup: check if any block's visualizer was removed
       let widgetRemoved = false;
@@ -545,6 +549,14 @@ export function repl({
       pattern = applyPatternTransforms(pattern);
 
       logger(`[eval] code updated`);
+      if (isPatternCycleSyncEnabled && started) {
+        let now = scheduler.now();
+        // Calculation: Math.ceil(now) = beginning of next cycle
+        // - now *1/cps gets seconds until next cycle,
+        // multiply by 1000 to get ms
+        // - 250 is to try to avoid lookahead issues with ticks
+        await new Promise((resolve) => setTimeout(resolve, (Math.ceil(now) - now) * (1 / scheduler.cps) * 1000 - 250));
+      }
       pattern = await setPattern(pattern, autostart);
       updateState({
         miniLocations: meta?.miniLocations || [],
