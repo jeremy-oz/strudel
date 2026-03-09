@@ -80,7 +80,7 @@ export class Cyclist {
           onError?.(e);
         }
       },
-      interval, // duration of each cycle
+      interval, // duration of each cycle // in what unit?
       0.1,
       0.1,
       setInterval,

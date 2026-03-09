@@ -13,6 +13,7 @@ import { evalScope } from './evaluate.mjs';
 import { register, Pattern, isPattern, silence, stack } from './pattern.mjs';
 import { reset_state } from './impure.mjs';
 
+
 export function repl({
   defaultOutput,
   onEvalError,
@@ -399,8 +400,10 @@ export function repl({
     try {
       updateState({ code, pending: true });
       await injectPatternMethods();
-      setTime(() => scheduler.now()); // TODO: refactor?
+      let start = scheduler.now()
+      setTime(() => start); // TODO: refactor?
       await beforeEval?.({ code, blockBased: false });
+     
       allTransforms = []; // reset all transforms
 
       codeBlocks = {};
@@ -415,6 +418,19 @@ export function repl({
       pattern = applyPatternTransforms(pattern);
 
       logger(`[eval] code updated`);
+      
+      // start = some cycle amount (1.2, 1.8, 2.8)
+      // need to calculate time till next cycle
+      // cycleEnd is Math.ceil(start)
+
+      if (Math.floor(start) != 0) {
+        let now = scheduler.now()
+        // Calculation: Math.ceil(now) = beginning of next cycle
+        // - now *1/cps gets seconds until next cycle,
+        // multiply by 1000 to get ms
+        // - 250 is to try to avoid lookahead issues with ticks
+        await new Promise((resolve, reject) => setTimeout(resolve, ((Math.ceil(now)-now)*(1/scheduler.cps)*1000)-250))
+      }
       pattern = await setPattern(pattern, autostart);
       updateState({
         miniLocations: meta?.miniLocations || [],
