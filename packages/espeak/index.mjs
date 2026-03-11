@@ -7,6 +7,7 @@ import {
   gainNode,
   getFrequencyFromValue,
   registerDynamicSoundBank,
+  valueToMidi,
 } from '@strudel/webaudio';
 import { getCps, logger } from '@strudel/core';
 
@@ -44,7 +45,8 @@ let espeak;
 const espeakBufferCache = new Map();
 const getEspeakBuffer = async (ac, voiceIdentifier, pitch, rate, utterance) => {
   espeak ??= await getEspeak();
-  const key = `${voiceIdentifier}-${ac.sampleRate}-${pitch}-${rate}-${utterance}`;
+  const key = `voiceID:${voiceIdentifier}-sampleRate:${ac.sampleRate}-pitch:${pitch}-rate:${rate}-utter:${utterance}`;
+  console.log(key)
   if (espeakBufferCache.has(key)) return espeakBufferCache.get(key);
   const dBuffer = new Promise((resolve, reject) => {
     espeak.set_systemSampleRate(ac.sampleRate);
@@ -91,7 +93,7 @@ export const onTriggerEspeak = async (t, value, onended) => {
   const lang = value.s.split('_')[0].replace('espeak-', '').replace('espeak', '') || 'en-US';
   const utterance = value.s.split('_')[1];
   const voiceObj = voices?.find((v) => v.languages.some((l) => l.name == lang.toLowerCase()));
-  const note = value.note;
+  const midi = valueToMidi(value);
   const { speed = 1.0, wpm } = value;
 
   // estimate the word per minute rate
@@ -99,7 +101,7 @@ export const onTriggerEspeak = async (t, value, onended) => {
   const rate = speed * (wpm ? wpm : getCps() * 4 * 60 * utterance.split(' ').length);
   const ac = getAudioContext();
 
-  const buffer = await getEspeakBuffer(ac, voiceObj?.identifier, note, rate, utterance);
+  const buffer = await getEspeakBuffer(ac, voiceObj?.identifier, midi, rate, utterance);
 
   const node = ac.createBufferSource();
   node.buffer = buffer;

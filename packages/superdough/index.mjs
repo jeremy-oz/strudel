@@ -7,6 +7,7 @@ This program is free software: you can redistribute it and/or modify it under th
 export * from './superdough.mjs';
 export * from './sampler.mjs';
 export * from './helpers.mjs';
+export * from './util.mjs';
 export * from './synth.mjs';
 export * from './zzfx.mjs';
 export * from './logger.mjs';
