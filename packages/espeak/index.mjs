@@ -105,7 +105,7 @@ function getVoiceIdentifier(soundName) {
 //let espeak;
 export const onTriggerEspeak = async (t, value, onended) => {
   const utterance = value.s.split('_')[1];
-  const midi = valueToMidi(value);
+  const midi = valueToMidi(value, 36);
   const { s, speed = 1.0, wpm } = value;
 
   // estimate the word per minute rate
