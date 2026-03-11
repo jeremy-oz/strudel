@@ -46,7 +46,7 @@ const espeakBufferCache = new Map();
 const getEspeakBuffer = async (ac, voiceIdentifier, pitch, rate, utterance) => {
   espeak ??= await getEspeak();
   const key = `voiceID:${voiceIdentifier}-sampleRate:${ac.sampleRate}-pitch:${pitch}-rate:${rate}-utter:${utterance}`;
-  console.log(key)
+  console.log(key);
   if (espeakBufferCache.has(key)) return espeakBufferCache.get(key);
   const dBuffer = new Promise((resolve, reject) => {
     espeak.set_systemSampleRate(ac.sampleRate);
@@ -92,13 +92,13 @@ const getEspeakBuffer = async (ac, voiceIdentifier, pitch, rate, utterance) => {
 function getVoiceIdentifier(soundName) {
   const defaultVoiceId = 'gmw/en-us';
   const espeakSuffix = soundName.split('_')[0].replace('espeak-', '').replace('espeak', '') || defaultVoiceId;
-  let [lang, variant] = espeakSuffix.split('+')
+  let [lang, variant] = espeakSuffix.split('+');
   if (!lang.includes('/')) {
     const voiceObj = voices?.find((v) => v.languages.some((l) => l.name == lang.toLowerCase()));
-    lang = voiceObj?.identifier || 'gmw/en-us'
+    lang = voiceObj?.identifier || 'gmw/en-us';
   }
-  const voiceId = lang + (variant ? `+${variant}` : '');  
-  return `${voiceId}`
+  const voiceId = lang + (variant ? `+${variant}` : '');
+  return `${voiceId}`;
 }
 
 //export let vocoderEffect = null;
