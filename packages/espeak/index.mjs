@@ -87,21 +87,33 @@ const getEspeakBuffer = async (ac, voiceIdentifier, pitch, rate, utterance) => {
   return dBuffer;
 };
 
+// https://github.com/espeak-ng/espeak-ng/blob/master/docs/languages.md
+//
+function getVoiceIdentifier(soundName) {
+  const defaultVoiceId = 'gmw/en-us';
+  const espeakSuffix = soundName.split('_')[0].replace('espeak-', '').replace('espeak', '') || defaultVoiceId;
+  let [lang, variant] = espeakSuffix.split('+')
+  if (!lang.includes('/')) {
+    const voiceObj = voices?.find((v) => v.languages.some((l) => l.name == lang.toLowerCase()));
+    lang = voiceObj?.identifier || 'gmw/en-us'
+  }
+  const voiceId = lang + (variant ? `+${variant}` : '');  
+  return `${voiceId}`
+}
+
 //export let vocoderEffect = null;
 //let espeak;
 export const onTriggerEspeak = async (t, value, onended) => {
-  const lang = value.s.split('_')[0].replace('espeak-', '').replace('espeak', '') || 'en-US';
   const utterance = value.s.split('_')[1];
-  const voiceObj = voices?.find((v) => v.languages.some((l) => l.name == lang.toLowerCase()));
   const midi = valueToMidi(value);
-  const { speed = 1.0, wpm } = value;
+  const { s, speed = 1.0, wpm } = value;
 
   // estimate the word per minute rate
   // we want the utterance (N words) to fit in a cycle & modulate it by  speed factor
   const rate = speed * (wpm ? wpm : getCps() * 4 * 60 * utterance.split(' ').length);
   const ac = getAudioContext();
 
-  const buffer = await getEspeakBuffer(ac, voiceObj?.identifier, midi, rate, utterance);
+  const buffer = await getEspeakBuffer(ac, getVoiceIdentifier(s), midi, rate, utterance);
 
   const node = ac.createBufferSource();
   node.buffer = buffer;
