@@ -9,10 +9,68 @@ import {
   registerDynamicSoundBank,
   valueToMidi,
 } from '@strudel/webaudio';
-import { getCps, logger } from '@strudel/core';
+import { getCps, logger, registerControl } from '@strudel/core';
 
 import workletsUrl from './espeakng/streaming_worklet_processor.mjs?audioworklet';
 registerWorklet(workletsUrl);
+
+/**
+ * word-per-minute rate of espeak synthetizer.
+ * by default (when wpm is not set) espeak will
+ * try to synthesize the utterance so that it
+ * will fit in one cycle.
+ *
+ * @name wpm
+ * @tags espeak
+ * @param {number | Pattern} wpm in range [80,450]
+ * @example
+ * wpm("<80 100 200 300 400 450>")
+ *  .s('my very long string').bank('espeak')
+ *
+ */
+export const { wpm } = registerControl('wpm');
+
+/**
+ * language used by the espeak synthetizer.
+ * It is advised to be specific and use an
+ * official Espeak-NG identifier as listed on
+ * https://github.com/espeak-ng/espeak-ng/blob/master/docs/languages.md
+ * in the format Family.Identifier
+ *
+ * You can also use BCP47 identifier like
+ * 'en' or 'en-US' in which case espeak will
+ * do its best to find an appropriate implementation
+ * but the mapping is not very good
+ *
+ * @name i18n
+ * @tags espeak
+ * @param {string | Pattern} language identifier
+ * @example
+ * i18n("<gmw.en-us roa.fr gmw.de>")
+ *   .s("<Hello Bonjour Gutentag>")
+ *   .bank("espeak").wpm(120)
+ */
+export const { i18n } = registerControl('i18n');
+
+/**
+ * voice/variant that can be applied on the espeak
+ * synthetizer to give a particular timbre to the
+ * voice
+ * The list of voices/variants can be seen on
+ * https://github.com/espeak-ng/espeak-ng/tree/master/espeak-ng-data/voices/!v
+ *
+ * @name voice
+ * @tags espeak
+ * @param { string | Pattern } voice/variant name
+ * @example
+ * setCpm(120)
+ * note("<b1 a1 <b3 d3>>")
+ * .voice("<Demonic Gene <Denis robert>>")
+ * .s("<Welcome to <Strudel Music>>")
+ * .bank("espeak")
+ * .wpm("150").gain(2)
+ */
+export const { voice } = registerControl('voice');
 
 import { eSpeakNG } from './espeakng/js/espeakng.mjs';
 
@@ -89,15 +147,15 @@ const getEspeakBuffer = async (ac, voiceIdentifier, pitch, rate, utterance) => {
 
 // https://github.com/espeak-ng/espeak-ng/blob/master/docs/languages.md
 //
-function getVoiceIdentifier(soundName) {
+function getVoiceIdentifier(value) {
   const defaultVoiceId = 'gmw/en-us';
-  const espeakSuffix = soundName.split('_')[0].replace('espeak-', '').replace('espeak', '') || defaultVoiceId;
-  let [lang, variant] = espeakSuffix.split('+');
-  if (!lang.includes('/')) {
-    const voiceObj = voices?.find((v) => v.languages.some((l) => l.name == lang.toLowerCase()));
-    lang = voiceObj?.identifier || 'gmw/en-us';
+  let { i18n = defaultVoiceId, voice = '' } = value;
+  i18n = i18n.replace('.', '/');
+  if (!i18n.includes('/')) {
+    const voiceObj = voices?.find((v) => v.languages.some((l) => l.name == i18n.toLowerCase()));
+    i18n = voiceObj?.identifier || defaultVoiceId;
   }
-  const voiceId = lang + (variant ? `+${variant}` : '');
+  const voiceId = i18n + (voice ? `+${voice}` : '');
   return `${voiceId}`;
 }
 
@@ -111,10 +169,11 @@ export const onTriggerEspeak = async (t, value, onended) => {
 
   // estimate the word per minute rate
   // we want the utterance (N words) to fit in a cycle & modulate it by  speed factor
-  const rate = speed * (wpm ? wpm : getCps() * 4 * 60 * utterance.split(' ').length);
+  const rate = wpm ? wpm : getCps() * 60 * utterance.split(' ').length;
   const ac = getAudioContext();
 
-  const buffer = await getEspeakBuffer(ac, getVoiceIdentifier(s), freq, rate, utterance);
+  // sending negative freq forces constant f0
+  const buffer = await getEspeakBuffer(ac, getVoiceIdentifier(value), -freq, rate, utterance);
 
   const node = ac.createBufferSource();
   node.buffer = buffer;
