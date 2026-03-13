@@ -106,6 +106,7 @@ function getVoiceIdentifier(soundName) {
 export const onTriggerEspeak = async (t, value, onended) => {
   const utterance = value.s.split('_')[1];
   const midi = valueToMidi(value, 36);
+  const freq = Math.floor(getFrequencyFromValue(value));
   const { s, speed = 1.0, wpm } = value;
 
   // estimate the word per minute rate
@@ -113,7 +114,7 @@ export const onTriggerEspeak = async (t, value, onended) => {
   const rate = speed * (wpm ? wpm : getCps() * 4 * 60 * utterance.split(' ').length);
   const ac = getAudioContext();
 
-  const buffer = await getEspeakBuffer(ac, getVoiceIdentifier(s), midi, rate, utterance);
+  const buffer = await getEspeakBuffer(ac, getVoiceIdentifier(s), freq, rate, utterance);
 
   const node = ac.createBufferSource();
   node.buffer = buffer;
