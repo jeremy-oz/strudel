@@ -17,15 +17,26 @@
 
 // we currently need to avoid minification of worker.js as it seems to create a problem
 // we template the dependencies here as vite will not modify the urls in the ?raw case
+
 import workerCode from './espeakng.worker.js?raw';
 import dataUrl from './espeakng.worker.data?url';
 import wasmUrl from './espeakng.worker.wasm?url';
-const modifiedWorkerCode = workerCode.replace('ESPEAKNG_WORKER_DATA', dataUrl).replace('ESPEAKNG_WORKER_WASM', wasmUrl);
+const modifiedWorkerCode = workerCode
+  .replace(
+    `var REMOTE_PACKAGE_BASE="espeakng.worker.data";`,
+    `var REMOTE_PACKAGE_BASE=new URL('${dataUrl}', self.location.origin).href;`,
+  )
+  .replace(
+    `var wasmBinaryFile="espeakng.worker.wasm";`,
+    `var wasmBinaryFile=new URL('${wasmUrl}', self.location.origin).href;`,
+  );
 
 export function eSpeakNG(/*worker_path, */ ready_cb) {
   const blob = new Blob([modifiedWorkerCode], { type: 'application/javascript' });
   const workerUrl = URL.createObjectURL(blob);
   this.worker = new Worker(workerUrl);
+
+  //this.worker = new Worker(new URL('./espeakng.worker.js', import.meta.url));
   this.ready = false;
   this.worker.onmessage = function (e) {
     if (e.data !== 'ready') {
