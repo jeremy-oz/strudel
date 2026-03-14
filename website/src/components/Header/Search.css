@@ -1,65 +1,19 @@
-/** Style Algolia */
+/* Pagefind UI theme */
 :root {
-  --docsearch-primary-color: var(--lineHighlight);
-  --docsearch-logo-color: var(--foreground);
-  --docsearch-container-background: rgba(110, 110, 110, 0.8);
-  --docsearch-modal-shadow: none;
-  --docsearch-text-color: var(--foreground);
-  --docsearch-highlight-color: var(--foreground);
-  --docsearch-searchbox-background: var(--lineBackground);
-  --docsearch-searchbox-focus-background: var(--lineBackground);
-  --docsearch-searchbox-shadow: inset 0 0 0 2px var(--lineHighlight);
-  --docsearch-hit-background: var(--background);
-  --docsearch-hit-active-color: var(--background);
-  --docsearch-hit-color: var(--foreground);
-  --docsearch-hit-shadow: 0 1px 3px 0 var(--foreground);
-  --docsearch-footer-shadow: none;
-  --docsearch-footer-background: var(--gutterBackground);
-  --docsearch-modal-background: var(--background);
-  --docsearch-muted-color: color-mix(in srgb, var(--foreground), #fff 30%);
-  --docsearch-key-gradient: var(--foreground);
-  --docsearch-key-shadow: inset 0 -2px 0 0 var(--gutterForeground), inset 0 0 1px 1px var(--foreground),
-    0 1px 2px 1px var(--gutterBackground);
+  --pagefind-ui-primary: var(--lineHighlight);
+  --pagefind-ui-text: var(--foreground);
+  --pagefind-ui-background: var(--background);
+  --pagefind-ui-border: var(--lineBackground);
+  --pagefind-ui-tag: var(--lineBackground);
+  --pagefind-ui-font: inherit;
 }
-.dark {
-  --docsearch-muted-color: color-mix(in srgb, var(--foreground), #000 30%);
-}
-.search-input {
-  flex-grow: 1;
-  box-sizing: border-box;
-  width: 100%;
-  margin: 0;
-  padding: 0.33em 0.5;
-  overflow: visible;
-  font-weight: 500;
-  font-size: 1rem;
-  font-family: inherit;
-  line-height: inherit;
-  background-color: var(--lineBackground);
-  border-color: var(--lineBackground);
-  color: var(--foreground);
-  border-style: solid;
-  border-width: 1px;
-  border-radius: 0.25rem;
-  outline: 0;
-  cursor: pointer;
-  transition-timing-function: ease-out;
-  transition-duration: 0.2s;
-  transition-property: border-color, color;
-  -webkit-font-smoothing: antialiased;
-}
-.search-input:hover,
-.search-input:focus {
-  color: var(--foreground);
-  border-color: var(--foreground);
-}
-.search-input:hover::placeholder,
-.search-input:focus::placeholder {
+
+/* Search button */
+.search-button {
+  background-color: var(--lineBackground) !important;
   color: var(--foreground);
 }
-.search-input::placeholder {
-  color: var(--foreground);
-}
+
 .search-hint {
   position: absolute;
   top: 7px;
@@ -72,12 +26,9 @@
   font-size: 12px;
   font-family: var(--font-mono);
   pointer-events: none;
-  border-color: transparent;
   color: var(--background);
   background-color: var(--foreground);
-  box-shadow: var(--docsearch-key-shadow);
-  border-style: solid;
-  border-width: 1px;
+  border: 1px solid transparent;
   border-radius: 0.25rem;
   line-height: 14px;
 }
@@ -87,40 +38,38 @@
     display: flex;
   }
 }
-.search-button {
-  background-color: var(--lineBackground) !important;
+
+/* Search dialog */
+.search-dialog {
+  max-width: 640px;
+  width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.pagefind-missing-results {
+  padding: 1rem 0;
+  text-align: center;
+  color: var(--foreground);
+}
+.pagefind-missing-results a {
   color: var(--foreground);
 }
 
-/* ------------------------------------------------------------ *\
-	DocSearch (Algolia)
-\* ------------------------------------------------------------ */
-.DocSearch-Form {
-  padding: 3px var(--docsearch-spacing);
+.search-dialog::backdrop {
+  background: rgba(110, 110, 110, 0.8);
 }
-.DocSearch-Modal .DocSearch-Hit a {
-  box-shadow: none;
-  border: none;
+.search-dialog .pagefind-ui__button {
+  color: var(--foreground);
+  border-color: transparent;
 }
-#docsearch-input.DocSearch-Input {
-  background-color: var(--lineBackground);
-  border-top: 3px solid var(--docsearch-searchbox-shadow);
-  border-bottom: 3px solid var(--docsearch-searchbox-shadow);
-}
-.DocSearch-Commands-Key {
-  color: var(--background);
-  border-radius: 0.25rem;
-}
-.DocSearch-SearchBar {
-  padding-bottom: 1px;
-}
-#docsearch-input.DocSearch-Input:focus {
-  box-shadow: none;
-}
-.DocSearch-Footer {
-  color: var(--docsearch-muted-color) !important;
-}
-.DocSearch-Logo svg .cls-1,
-.DocSearch-Logo svg .cls-2 {
-  fill: var(--docsearch-logo-color);
+.search-dialog .pagefind-ui__button:hover {
+  color: var(--foreground);
+  border-color: var(--foreground);
 }

@@ -1,56 +1,91 @@
 /** @jsxImportSource react */
-import { useState, useCallback, useRef } from 'react';
-import { ALGOLIA } from '../../config';
-import '@docsearch/css';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import '@pagefind/default-ui/css/ui.css';
 import './Search.css';
-
-import { createPortal } from 'react-dom';
-import * as docSearchReact from '@docsearch/react';
-const { BASE_URL } = import.meta.env;
-const baseNoTrailing = BASE_URL.endsWith('/') ? BASE_URL.slice(0, -1) : BASE_URL;
-
-/** FIXME: This is still kinda nasty, but DocSearch is not ESM ready. */
-const DocSearchModal = docSearchReact.DocSearchModal || (docSearchReact as any).default.DocSearchModal;
-const useDocSearchKeyboardEvents =
-  docSearchReact.useDocSearchKeyboardEvents || (docSearchReact as any).default.useDocSearchKeyboardEvents;
 
 export default function Search() {
   const [isOpen, setIsOpen] = useState(false);
-  const searchButtonRef = useRef<HTMLButtonElement>(null);
-  const [initialQuery, setInitialQuery] = useState('');
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const initialized = useRef(false);
+
+  const focusInput = useCallback((query: string) => {
+    const input = dialogRef.current?.querySelector<HTMLInputElement>('input[type="text"]');
+    if (!input) return;
+    input.focus();
+    if (query) {
+      input.value = query;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }, []);
+
+  const openWith = useCallback(
+    (query: string) => {
+      setIsOpen(true);
+      dialogRef.current?.showModal();
+      if (!initialized.current) {
+        initialized.current = true;
+        import('@pagefind/default-ui').then(({ PagefindUI }) => {
+          new PagefindUI({ element: '#pagefind-search', showSubResults: true });
+          const container = document.getElementById('pagefind-search');
+          if (container) {
+            new MutationObserver(() => {
+              const message = container.querySelector('.pagefind-ui__message');
+              const existing = container.querySelector('.pagefind-missing-results');
+              if (message && !existing) {
+                const input = container.querySelector<HTMLInputElement>('input[type="text"]');
+                const term = encodeURIComponent(`Missing doc for ${input?.value ?? ''}`);
+                const p = document.createElement('p');
+                p.className = 'pagefind-missing-results';
+                p.innerHTML = `Missing results? <a href="https://codeberg.org/uzu/strudel/issues/new?title=${term}" target="_blank" rel="noopener noreferrer">Open an issue on Codeberg</a>.`;
+                message.after(p);
+              } else if (!message && existing) {
+                existing.remove();
+              }
+            }).observe(container, { childList: true, subtree: true });
+          }
+          setTimeout(() => focusInput(query), 100);
+        });
+      } else {
+        setTimeout(() => focusInput(query), 50);
+      }
+    },
+    [focusInput],
+  );
 
   const onOpen = useCallback(() => {
-    setIsOpen(true);
-  }, [setIsOpen]);
+    openWith('');
+  }, [openWith]);
 
   const onClose = useCallback(() => {
     setIsOpen(false);
-  }, [setIsOpen]);
+    dialogRef.current?.close();
+  }, []);
 
   const onInput = useCallback(
-    (e: any) => {
-      setIsOpen(true);
-      setInitialQuery(e.key);
+    (e: KeyboardEvent) => {
+      openWith(e.key);
     },
-    [setIsOpen, setInitialQuery],
+    [openWith],
   );
 
-  useDocSearchKeyboardEvents({
-    isOpen,
-    onOpen,
-    onClose,
-    onInput,
-    searchButtonRef,
-  });
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (['INPUT', 'TEXTAREA'].includes((e.target as Element).tagName)) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        onOpen();
+      } else if (e.key.length === 1) {
+        onInput(e);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onOpen, onInput]);
 
   return (
     <>
-      <button
-        type="button"
-        ref={searchButtonRef}
-        onClick={onOpen}
-        className="rounded-md bg-slate-900 w-full px-2 search-button"
-      >
+      <button type="button" onClick={onOpen} className="rounded-md bg-slate-900 w-full px-2 search-button">
         <svg width="24" height="24" fill="none">
           <path
             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
@@ -72,38 +107,16 @@ export default function Search() {
         </span>
       </button>
 
-      {isOpen &&
-        createPortal(
-          <DocSearchModal
-            initialQuery={initialQuery}
-            initialScrollY={window.scrollY}
-            onClose={onClose}
-            indexName={ALGOLIA.indexName}
-            appId={ALGOLIA.appId}
-            apiKey={ALGOLIA.apiKey}
-            getMissingResultsUrl={({ query }) => {
-              return `https://codeberg.org/uzu/strudel/issues/new?title=Missing%20doc%20for${encodeURIComponent(query)}`;
-            }}
-            transformItems={(items) => {
-              return items.map((item) => {
-                // We transform the absolute URL into a relative URL to
-                // work better on localhost, preview URLS.
-                const a = document.createElement('a');
-                a.href = item.url;
-                const hash = a.hash === '#overview' ? '' : a.hash;
-                let pathname = a.pathname;
-                pathname = pathname.startsWith('/') ? pathname.slice(1) : pathname;
-                pathname = pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-                const url = `${baseNoTrailing}/${pathname}/${hash}`;
-                return {
-                  ...item,
-                  url,
-                };
-              });
-            }}
-          />,
-          document.body,
-        )}
+      <dialog
+        ref={dialogRef}
+        className="search-dialog"
+        onCancel={onClose}
+        onClick={(e) => {
+          if (e.target === dialogRef.current) onClose();
+        }}
+      >
+        <div id="pagefind-search" />
+      </dialog>
     </>
   );
 }
