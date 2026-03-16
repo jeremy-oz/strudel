@@ -76,43 +76,68 @@ import { eSpeakNG } from './espeakng/js/espeakng.mjs';
 
 let voices;
 let deferredEspeak;
-export const getEspeak = async (voiceIdentifier = 'gmw/en-US', sampleRate = 48000, pitch = 50, rate = 175) => {
+export const getEspeak = async (audioContext) => {
+  audioContext ??= getAudioContext();
   if (!deferredEspeak) {
     deferredEspeak = new Promise((resolve, reject) => {
       logger('[espeak] start initializing espeak ...');
       const espeak = new eSpeakNG(() => {
-        if (!voices) {
-          espeak.list_voices((res) => (voices = res));
-        }
-        espeak.set_systemSampleRate(sampleRate);
-        espeak.set_voice(voiceIdentifier);
-        espeak.set_pitch(pitch);
-        espeak.set_rate(rate);
-        logger('[espeak] espeak initialized !');
-        resolve(espeak);
+        espeak.set_systemSampleRate(audioContext.sampleRate);
+        espeak.list_voices((res) => {
+          voices = res;
+          logger('[espeak] espeak initialized !');
+          resolve(espeak);
+        });
       });
     });
   }
   return deferredEspeak;
 };
 
-// preload at startup time
-getEspeak();
+// Lazy-loading of dictionary files to avoid a 8MB data bundle for 100+ languages
+const espeakFileCache = new Map();
+const loadFile = async (url, file) => {
+  if (espeakFileCache.has(file)) return espeakFileCache.get(file);
+  const espeak = await getEspeak();
+  const dLoadFile = new Promise((resolve, reject) => {
+    espeak.load_file(url, file, resolve);
+  });
+  espeakFileCache.set(file, dLoadFile);
+  return dLoadFile;
+};
+const prepareDict = async (voiceIdentifier) => {
+  const [id, variant] = voiceIdentifier.split('+');
+  const [family, bcp47] = id.split('/');
+  const [lang] = bcp47.split('-');
+  const file = `/usr/share/espeak-ng-data/${lang}_dict`;
+  if (espeakFileCache.has(file)) return espeakFileCache.get(file);
+  const url = new URL(`/espeak/espeak-ng-data/${lang}_dict`, window.location.origin).href;
+  return loadFile(url, file);
+};
 
-let espeak;
+// the espeak isolation needs to be clarified
+// for now, only synthetize one utterance at a time
+let espeakLock = false;
 const espeakBufferCache = new Map();
-const getEspeakBuffer = async (ac, voiceIdentifier, pitch, rate, utterance) => {
-  espeak ??= await getEspeak();
-  const key = `voiceID:${voiceIdentifier}-sampleRate:${ac.sampleRate}-pitch:${pitch}-rate:${rate}-utter:${utterance}`;
+const getEspeakBuffer = async (ac, value, f0, pitch, rate, utterance) => {
+  const espeak = await getEspeak(ac.sampleRate);
+  const voiceIdentifier = getVoiceIdentifier(value);
+  const key = `voiceID:${voiceIdentifier}-sampleRate:${ac.sampleRate}-f0:${f0}-pitch:${pitch}-rate:${rate}-utter:${utterance}`;
   console.log(key);
   if (espeakBufferCache.has(key)) return espeakBufferCache.get(key);
+  if (espeakLock) return;
+  espeakLock = true;
+
+  // load necessary dictionary if not yet loaded
+  await prepareDict(voiceIdentifier);
+
   const dBuffer = new Promise((resolve, reject) => {
     espeak.set_systemSampleRate(ac.sampleRate);
     // `pitch` in espeak in only a relative measure (not a midi note) but note can be used as a relative hint
-    espeak.set_pitch(pitch);
+    espeak.set_f0(f0);
+    //espeak.set_pitch(pitch);
     espeak.set_rate(rate);
     espeak.set_voice(voiceIdentifier || 'gmw/en-US');
-
     const chunks = [];
     espeak.synthesize(utterance, (samples, events) => {
       let isEnd = false;
@@ -138,6 +163,7 @@ const getEspeakBuffer = async (ac, voiceIdentifier, pitch, rate, utterance) => {
           return memo + cur.length;
         }, 0);
         resolve(buffer);
+        espeakLock = false;
       }
     });
   });
@@ -173,7 +199,12 @@ export const onTriggerEspeak = async (t, value, onended) => {
   const ac = getAudioContext();
 
   // sending negative freq forces constant f0
-  const buffer = await getEspeakBuffer(ac, getVoiceIdentifier(value), -freq, rate, utterance);
+  const buffer = await getEspeakBuffer(ac, value, freq, midi, rate, utterance);
+
+  if (!buffer) {
+    logger(`[espeak] utterance <${utterance}> could not be synthetized (espeak locked)`);
+    return;
+  }
 
   const node = ac.createBufferSource();
   node.buffer = buffer;
@@ -196,7 +227,7 @@ let w;
 export async function sayit(utterance, rate = 175, voiceIdentifier = 'gmw/en-US') {
   // simple test ; create a worklet to stream the samples
   const ac = getAudioContext();
-  espeak ??= await getEspeak();
+  const espeak = await getEspeak(ac);
   w = getWorklet(ac, 'streaming-worklet-processor', {}, { outputChannelCount: [2] });
   w.connect(ac.destination);
   espeak.set_rate(rate);
