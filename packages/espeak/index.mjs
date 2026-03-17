@@ -243,12 +243,15 @@ export const getEspeakIPA = async (utterance, i18n) => {
 // it can be used to stream utterances into a worklet streamer
 // usable only over https or in local mode
 let w;
-export async function sayit(utterance, rate = 175, voiceIdentifier = 'gmw/en-US') {
+export async function sayit(utterance, rate = 175, i18n = 'gmw/en-US') {
   // simple test ; create a worklet to stream the samples
-  const ac = getAudioContext();
   const espeak = await getEspeak();
+  const voiceIdentifier = getVoiceIdentifier({ i18n });
+  await prepareDict(voiceIdentifier);
+  const ac = getAudioContext();
   w = getWorklet(ac, 'streaming-worklet-processor', {}, { outputChannelCount: [2] });
   w.connect(ac.destination);
+  espeak.set_systemSampleRate(ac.sampleRate);
   espeak.set_rate(rate);
   espeak.set_voice(voiceIdentifier);
   espeak.synthesize(utterance, (samples, events) => {
