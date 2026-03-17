@@ -37,7 +37,7 @@ export function eSpeakNG(/*worker_path, */ ready_cb) {
   //const workerUrl = URL.createObjectURL(blob);
   //this.worker = new Worker(workerUrl);
 
-  this.worker = new Worker(new URL('/espeak/js/espeakng.worker.js', window.location.origin));
+  this.worker = new Worker(new URL('./espeakng.worker.js?worker', import.meta.url), { type: 'module'});
   this.ready = false;
   this.worker.onmessage = function (e) {
     if (e.data !== 'ready') {
