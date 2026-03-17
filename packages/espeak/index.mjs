@@ -226,6 +226,19 @@ export const onTriggerEspeak = async (t, value, onended) => {
 
 registerDynamicSoundBank('espeak', onTriggerEspeak);
 
+export const getEspeakIPA = async (utterance, i18n) => {
+  const espeak = await getEspeak();
+  const voiceId = getVoiceIdentifier({ i18n });
+  await prepareDict(voiceId);
+  espeak.set_voice(voiceId);
+  return new Promise((resolve, reject) => {
+    espeak.synthesize_ipa(utterance, (res) => {
+      if (res.code == 0) return resolve(res.ipa.trim());
+      reject(new Error(`espeak.synthesize_ipa error code ${res.code}`));
+    });
+  });
+};
+
 // this function is not used yet
 // it can be used to stream utterances into a worklet streamer
 // usable only over https or in local mode
