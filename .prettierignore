@@ -4,7 +4,7 @@
 *.
 **/out
 **/dist
-website/public/espeak/js/espeakng.worker.js
+packages/espeak/espeakng/js/espeakng.worker.js
 packages/mini/krill-parser.js
 packages/xen/tunejs.js
 paper

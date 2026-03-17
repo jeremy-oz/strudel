@@ -14,6 +14,11 @@ import { getCps, logger, registerControl } from '@strudel/core';
 import workletsUrl from './espeakng/streaming_worklet_processor.mjs?audioworklet';
 registerWorklet(workletsUrl);
 
+const dictModules = import.meta.glob('./espeakng/data/*_dict.bin', {
+  eager: true,
+  as: 'url',
+});
+
 /**
  * word-per-minute rate of espeak synthetizer.
  * by default (when wpm is not set) espeak will
@@ -111,7 +116,7 @@ const prepareDict = async (voiceIdentifier) => {
   const [lang] = bcp47.split('-');
   const file = `/usr/share/espeak-ng-data/${lang}_dict`;
   if (espeakFileCache.has(file)) return espeakFileCache.get(file);
-  const url = new URL(`/espeak/espeak-ng-data/${lang}_dict`, window.location.origin).href;
+  const url = dictModules[`./espeakng/data/${lang}_dict.bin`];
   return loadFile(url, file);
 };
 
