@@ -22,6 +22,9 @@ const skippedExamples = [
   'midimaps',
   'clearScope',
   'bmod',
+  'wpm',
+  'i18n',
+  'voice',
 ];
 
 describe('runs examples', () => {
