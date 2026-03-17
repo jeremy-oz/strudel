@@ -81,13 +81,11 @@ import { eSpeakNG } from './espeakng/js/espeakng.mjs';
 
 let voices;
 let deferredEspeak;
-export const getEspeak = async (audioContext) => {
-  audioContext ??= getAudioContext();
+export const getEspeak = async () => {
   if (!deferredEspeak) {
     deferredEspeak = new Promise((resolve, reject) => {
       logger('[espeak] start initializing espeak ...');
       const espeak = new eSpeakNG(() => {
-        espeak.set_systemSampleRate(audioContext.sampleRate);
         espeak.list_voices((res) => {
           voices = res;
           logger('[espeak] espeak initialized !');
@@ -98,6 +96,9 @@ export const getEspeak = async (audioContext) => {
   }
   return deferredEspeak;
 };
+
+// load espeak during initialization
+getEspeak();
 
 // Lazy-loading of dictionary files to avoid a 8MB data bundle for 100+ languages
 const espeakFileCache = new Map();
@@ -125,7 +126,7 @@ const prepareDict = async (voiceIdentifier) => {
 let espeakLock = false;
 const espeakBufferCache = new Map();
 const getEspeakBuffer = async (ac, value, f0, pitch, rate, utterance) => {
-  const espeak = await getEspeak(ac.sampleRate);
+  const espeak = await getEspeak();
   const voiceIdentifier = getVoiceIdentifier(value);
   const key = `voiceID:${voiceIdentifier}-sampleRate:${ac.sampleRate}-f0:${f0}-pitch:${pitch}-rate:${rate}-utter:${utterance}`;
   console.log(key);
@@ -232,7 +233,7 @@ let w;
 export async function sayit(utterance, rate = 175, voiceIdentifier = 'gmw/en-US') {
   // simple test ; create a worklet to stream the samples
   const ac = getAudioContext();
-  const espeak = await getEspeak(ac);
+  const espeak = await getEspeak();
   w = getWorklet(ac, 'streaming-worklet-processor', {}, { outputChannelCount: [2] });
   w.connect(ac.destination);
   espeak.set_rate(rate);
