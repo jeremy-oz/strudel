@@ -103,11 +103,14 @@ quote = '"' / "'"
 
 // ------------------ steps and cycles ---------------------------
 
+step_comment = "/*" $(!"*/" .)* "*/"
+
 // single step definition (e.g bd)
 step_char "a letter, a number, \"-\", \"#\", \".\", \"^\", \"_\"" = 
   unicode_letter / [0-9~] / "-" / "#" / "." / "^" / "_"
 
-step = ws chars:step_char+ ws !{ const s = chars.join(""); return (s === ".") || (s === "_") } { return new AtomStub(chars.join("")) }
+step = (ws comment:step_comment ws { return new AtomStub(comment.join("")) })
+  / (ws chars:step_char+ ws !{ const s = chars.join(""); return (s === ".") || (s === "_") } { return new AtomStub(chars.join("")) })
 
 // define a sub cycle e.g. [1 2, 3 [4]]
 sub_cycle = ws  "[" ws s:stack_or_choose ws "]" ws { return s }
