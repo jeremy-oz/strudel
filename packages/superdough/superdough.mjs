@@ -520,6 +520,7 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     fft = getDefaultValue('fft'), // fftSize 0 - 10
     FX = [],
     FXrelease,
+    vocoder,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
@@ -984,6 +985,26 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   if (djf != null) {
     const djfNode = orbitBus.getDjf(djf, t);
     nodes.main['djf'] = [djfNode];
+  }
+
+  if (vocoder !== null) {
+    const type = typeof vocoder;
+    if (type === 'object' || vocoder === 0) {
+      const voco = orbitBus.getVocoder(end);
+      const bag = type === 'object' ? vocoder : value;
+      const freq = getFrequencyFromValue(bag);
+      // start default carrier with melody line freq
+      voco.startDefaultCarrier();
+      voco.oscillatorNode.frequency.setValueAtTime(freq, t);
+    } else if (type === 'number') {
+      if (audioController.hasOrbit(vocoder)) {
+        const carrierOrbit = audioController.getOrbit(vocoder);
+        const voco = orbitBus.getVocoder(end, carrierOrbit);
+        voco.stopDefaultCarrier();
+      } else {
+        console.log('missing orbit: the vocoder tried stealing and orbit that does not yet exist');
+      }
+    }
   }
 
   // analyser

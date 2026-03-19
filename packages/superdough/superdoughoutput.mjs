@@ -10,6 +10,7 @@ This program is free software: you can redistribute it and/or modify it under th
 import { effectSend, getWorklet, webAudioTimeout } from './helpers.mjs';
 import { errorLogger } from './logger.mjs';
 import { clamp } from './util.mjs';
+import { Vocoder } from './vocoder.mjs';
 
 const hasChanged = (now, before) => now !== undefined && now !== before;
 // Node with fixed stereo channel count to prevent clicking when the input signal
@@ -19,6 +20,9 @@ const getStereoNode = (ac) => new GainNode(ac, { gain: 1, channelCount: 2, chann
 export class Orbit {
   reverbNode;
   delayNode;
+  vocoder;
+  vocoderLifeline;
+  vocoderCarrierOrbit;
   output;
   summingNode;
   djfNode;
@@ -124,6 +128,54 @@ export class Orbit {
     );
   }
 
+  getVocoder(until, orbit = null) {
+    if (this.vocoderLifeline) {
+      this.vocoderLifeline.stop(until);
+    }
+    if (this.vocoder == null) {
+      this.vocoder = new Vocoder(this.audioContext);
+      this.summingNode.disconnect();
+      this.summingNode.connect(this.vocoder.modulatorInput);
+      this.vocoder.outputGain.connect(this.output);
+      this.vocoderLifeline = webAudioTimeout(
+        this.audioContext,
+        () => {
+          this.vocoderLifeline = null;
+          this.summingNode.connect(this.output);
+          this.summingNode.disconnect(this.vocoder.modulatorInput);
+          this.vocoder.outputGain.disconnect(this.output);
+          this.vocoder.stopDefaultCarrier();
+          this.vocoder = null;
+          if (this.vocoderCarrierOrbit) {
+            const o = this.vocoderCarrierOrbit;
+            o.summingNode.disconnect();
+            o.summingNode.connect(this.output);
+            this.vocoderCarrierOrbit = null;
+          }
+        },
+        0,
+        until,
+      );
+    }
+
+    // update/remove carrier orbit
+    if (orbit != this.vocoderCarrierOrbit) {
+      if (this.vocoderCarrierOrbit) {
+        const o = this.vocoderCarrierOrbit;
+        o.summingNode.disconnect();
+        o.summingNode.connect(this.output);
+        this.vocoderCarrierOrbit = null;
+      }
+      if (orbit) {
+        orbit.summingNode.disconnect();
+        orbit.summingNode.connect(this.vocoder.carrierInput);
+        this.vocoderCarrierOrbit = orbit;
+      }
+    }
+
+    return this.vocoder;
+  }
+
   connectToOutput(node) {
     node.connect(this.summingNode);
   }
@@ -216,6 +268,10 @@ export class SuperdoughAudioController {
 
       orbit.duck(t, onset, attack, depth);
     });
+  }
+
+  hasOrbit(orbitNum) {
+    return this.nodes[orbitNum] !== null;
   }
 
   getOrbit(orbitNum, channels) {

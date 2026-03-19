@@ -1860,6 +1860,29 @@ export const { resonance, lpq } = registerControl('resonance', 'lpq');
  *
  */
 export const { djf } = registerControl('djf');
+
+/**
+ * vocoder global effect will apply a classic vocoder like effect to the current orbit
+ * by modulating the orbit with a carrier wave.
+ * This can either be a default carrier wave that comes bundled with the vocoder or
+ * a carrier wave produced by another orbit.
+ *
+ * @name vocoder
+ * @tags filter, superdough
+ * @param { number | Pattern } orbitNum or Pattern producing notes
+ * @example
+ * setCpm(250/4)
+ * samples('shabda/speech/en-US/m:my,name,is,pasta,gang,i,make,music,with')
+ * s("<my name is [pasta gang] i make [music with] [my gang]>")
+ *   .vocoder(note("c2 <eb2 <g2 g1>>"))
+ * @example
+ * setCpm(160/4)
+ * samples('shabda/speech/en-US/m:music,vocode')
+ * $: s("music vocode").vocoder(2)
+ * $: note("c2 <eb2 <g2 g1>>").s("sawtooth").gain(20).orbit(2)
+ */
+export const { vocoder } = registerControl('vocoder');
+
 // ['cutoffegint'],
 // TODO: does not seem to work
 /**
