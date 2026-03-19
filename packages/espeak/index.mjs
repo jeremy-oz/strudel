@@ -8,6 +8,8 @@ import {
   getFrequencyFromValue,
   registerDynamicSoundBank,
   valueToMidi,
+  onTriggerBufferSource,
+  reverseBuffer,
 } from '@strudel/webaudio';
 import { getCps, logger, registerControl } from '@strudel/core';
 
@@ -102,7 +104,7 @@ getEspeak();
 
 // Lazy-loading of dictionary files to avoid a 8MB data bundle for 100+ languages
 const espeakFileCache = new Map();
-const loadFile = async (url, file) => {
+export const espeakLoadFile = async (url, file) => {
   if (espeakFileCache.has(file)) return espeakFileCache.get(file);
   const espeak = await getEspeak();
   const dLoadFile = new Promise((resolve, reject) => {
@@ -118,7 +120,7 @@ const prepareDict = async (voiceIdentifier) => {
   const file = `/usr/share/espeak-ng-data/${lang}_dict`;
   if (espeakFileCache.has(file)) return espeakFileCache.get(file);
   const url = dictModules[`./espeakng/data/${lang}_dict.bin`];
-  return loadFile(url, file);
+  return espeakLoadFile(url, file);
 };
 
 // the espeak isolation needs to be clarified
@@ -194,34 +196,34 @@ function getVoiceIdentifier(value) {
 //export let vocoderEffect = null;
 //let espeak;
 export const onTriggerEspeak = async (t, value, onended) => {
-  const utterance = value.s.split('_')[1];
+  const { s, speed = 1.0, wpm, bank } = value;
   const midi = valueToMidi(value, 36);
-  const freq = Math.floor(getFrequencyFromValue(value));
-  const { s, speed = 1.0, wpm } = value;
+  const freq = bank.endsWith('.f0') ? Math.floor(getFrequencyFromValue(value)) : 0;
 
+  let utterance = value.s.split('_').slice(1).join('_').replaceAll("/*", "[[").replaceAll("*/", "]]")
   // estimate the word per minute rate
   // we want the utterance (N words) to fit in a cycle & modulate it by  speed factor
   const rate = wpm ? wpm : getCps() * 60 * utterance.split(' ').length;
   const ac = getAudioContext();
 
   // sending negative freq forces constant f0
-  const buffer = await getEspeakBuffer(ac, value, freq, midi, rate, utterance);
+  let buffer = await getEspeakBuffer(ac, value, freq, midi, rate, utterance);
 
   if (!buffer) {
     logger(`[espeak] utterance <${utterance}> could not be synthetized (espeak locked)`);
     return;
   }
 
-  const node = ac.createBufferSource();
-  node.buffer = buffer;
+  if (speed < 0) {
+    buffer = reverseBuffer(buffer);
+  }
 
-  node.start(t);
-  onceEnded(node, () => {
-    releaseAudioNode(node);
-    onended();
-  });
+  const bufferSource = ac.createBufferSource();
+  bufferSource.buffer = buffer;
+  bufferSource.playbackRate.value = Math.abs(speed);
 
-  return { node };
+  return onTriggerBufferSource(t, value, onended, bufferSource, buffer.duration, 0);
+
 };
 
 registerDynamicSoundBank('espeak', onTriggerEspeak);

@@ -288,7 +288,7 @@ export const samples = async (sampleMap, baseUrl = sampleMap._base || '', option
 
 const cutGroups = [];
 
-export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
+export async function onTriggerBufferSource(t, value, onended, bufferSource, sliceDuration, offset) {
   let {
     s,
     nudge = 0, // TODO: is this in seconds?
@@ -309,13 +309,6 @@ export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
 
   // destructure adsr here, because the default should be different for synths and samples
   let [attack, decay, sustain, release] = getADSRValues([value.attack, value.decay, value.sustain, value.release]);
-
-  const { bufferSource, sliceDuration, offset } = await getSampleBufferSource(value, bank, resolveUrl);
-
-  if (!bufferSource) {
-    logger(`[sampler] could not load "${s}:${n}"`, 'error');
-    return;
-  }
 
   // async stuff above took too long?
   if (ac.currentTime > t) {
@@ -372,6 +365,21 @@ export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
   }
 
   return handle;
+}
+
+
+
+export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
+
+  const { bufferSource, sliceDuration, offset } = await getSampleBufferSource(value, bank, resolveUrl);
+
+  if (!bufferSource) {
+    logger(`[sampler] could not load "${s}:${n}"`, 'error');
+    return;
+  }
+
+  return onTriggerBufferSource(t, value, onended, bufferSource, sliceDuration, offset);
+
 }
 
 function registerSample(key, bank, params) {
