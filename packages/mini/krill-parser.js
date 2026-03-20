@@ -292,7 +292,7 @@ function peg$parse(input, options) {
 
   var peg$f0 = function() { return parseFloat(text()); };
   var peg$f1 = function() { return parseInt(text()); };
-  var peg$f2 = function(comment) { return new AtomStub(comment.join("")) };
+  var peg$f2 = function(comment) { return new AtomStub(comment[1]) };
   var peg$f3 = function(chars) { const s = chars.join(""); return (s === ".") || (s === "_") };
   var peg$f4 = function(chars) { return new AtomStub(chars.join("")) };
   var peg$f5 = function(s) { return s };

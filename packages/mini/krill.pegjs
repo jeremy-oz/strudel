@@ -109,7 +109,7 @@ step_comment = "/*" $(!"*/" .)* "*/"
 step_char "a letter, a number, \"-\", \"#\", \".\", \"^\", \"_\"" = 
   unicode_letter / [0-9~] / "-" / "#" / "." / "^" / "_"
 
-step = (ws comment:step_comment ws { return new AtomStub(comment.join("")) })
+step = (ws comment:step_comment ws { return new AtomStub(comment[1]) })
   / (ws chars:step_char+ ws !{ const s = chars.join(""); return (s === ".") || (s === "_") } { return new AtomStub(chars.join("")) })
 
 // define a sub cycle e.g. [1 2, 3 [4]]

@@ -200,7 +200,7 @@ export const onTriggerEspeak = async (t, value, onended) => {
   const midi = valueToMidi(value, 36);
   const freq = bank.endsWith('.f0') ? Math.floor(getFrequencyFromValue(value)) : 0;
 
-  let utterance = value.s.split('_').slice(1).join('_').replaceAll('/*', '[[').replaceAll('*/', ']]');
+  let utterance = value.s.split('_').slice(1).join('_');
   // estimate the word per minute rate
   // we want the utterance (N words) to fit in a cycle & modulate it by  speed factor
   const rate = wpm ? wpm : getCps() * 60 * utterance.split(' ').length;
