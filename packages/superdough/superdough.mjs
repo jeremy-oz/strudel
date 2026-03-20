@@ -58,29 +58,11 @@ export function setMultiChannelOrbits(bool) {
 
 export const soundMap = map();
 
-// the concept of dynamic sound bank should be refined
-// it is used by espeak voice generation to avoid
-// having to pre-define all the words
-const dynamicSoundBanks = {};
-export const registerDynamicSoundBank = (name, onTrigger) => {
-  dynamicSoundBanks[name] = onTrigger;
-};
-const soundMapOriginalGet = soundMap.get;
-soundMap.get = function () {
-  const mapInstance = soundMapOriginalGet.call(this);
-  return new Proxy(mapInstance, {
-    get(target, prop) {
-      if (typeof prop === 'string') {
-        for (const [key, value] of Object.entries(dynamicSoundBanks)) {
-          if (prop.startsWith(key)) {
-            return { onTrigger: value };
-          }
-        }
-        return target[prop];
-      }
-      return target[prop];
-    },
-  });
+// a virtual sound bank is a bank that registers all sound names
+// beginning with a given prefix
+const virtualSoundBanks = {};
+export const registerVirtualSoundBank = (prefix, onTrigger) => {
+  virtualSoundBanks[prefix] = onTrigger;
 };
 
 export function registerSound(key, onTrigger, data = {}) {
@@ -191,6 +173,13 @@ export function getSound(s) {
   if (typeof s !== 'string') {
     console.warn(`getSound: expected string got "${s}". fall back to triangle`);
     return soundMap.get().triangle; // is this good?
+  }
+  // somee prefix can be handled by virtual sound banks
+  // example: espeak, espeak.f0
+  for (const [key, value] of Object.entries(virtualSoundBanks)) {
+    if (s.startsWith(key)) {
+      return { onTrigger: value };
+    }
   }
   return soundMap.get()[s.toLowerCase()];
 }

@@ -6,7 +6,7 @@ import {
   releaseAudioNode,
   gainNode,
   getFrequencyFromValue,
-  registerDynamicSoundBank,
+  registerVirtualSoundBank,
   valueToMidi,
   onTriggerBufferSource,
   reverseBuffer,
@@ -225,7 +225,7 @@ export const onTriggerEspeak = async (t, value, onended) => {
   return onTriggerBufferSource(t, value, onended, bufferSource, buffer.duration, 0);
 };
 
-registerDynamicSoundBank('espeak', onTriggerEspeak);
+registerVirtualSoundBank('espeak', onTriggerEspeak);
 
 export const getEspeakIPA = async (utterance, i18n) => {
   const espeak = await getEspeak();
