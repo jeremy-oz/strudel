@@ -546,8 +546,6 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     fft = getDefaultValue('fft'), // fftSize 0 - 10
     FX = [],
     FXrelease,
-    vocoder,
-    wpm,
   } = value;
 
   delaytime = delaytime ?? cycleToSeconds(delaysync, cps);
@@ -1012,32 +1010,6 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
   if (djf != null) {
     const djfNode = orbitBus.getDjf(djf, t);
     nodes.main['djf'] = [djfNode];
-  }
-
-  // TODO: maybe implement teardown when vocoder(0) is called (?)
-  if (vocoder != null) {
-    const voco = orbitBus.getVocoder();
-    const type = typeof vocoder;
-    if (type === 'object' || vocoder === 0) {
-      const bag = type === 'object' ? vocoder : value;
-      const freq = getFrequencyFromValue(bag);
-      voco.oscillatorNode.frequency.setValueAtTime(freq / 4, t);
-      // when a melody line is applied, activate a special carrier
-      voco.noiseGain.gain.value = 0.2;
-      voco.oscillatorGain.gain.value = 1;
-      voco.wavetableSignalGain.gain.value = 40.0;
-    } else if (type === 'number') {
-      if (audioController.hasOrbit(vocoder)) {
-        const orbit = audioController.getOrbit(vocoder);
-        orbitBus.stealOrbit(orbit);
-        // drop all default carriers
-        voco.noiseGain.gain.value = 0;
-        voco.oscillatorGain.gain.value = 0;
-        voco.wavetableSignalGain.gain.value = 0;
-      } else {
-        console.log('missing orbit: the vocoder tried stealing and orbit that does not yet exist');
-      }
-    }
   }
 
   // analyser

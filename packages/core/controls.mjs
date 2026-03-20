@@ -1861,7 +1861,6 @@ export const { resonance, lpq } = registerControl('resonance', 'lpq');
  */
 export const { djf } = registerControl('djf');
 
-export const { vocoder } = registerControl('vocoder');
 // ['cutoffegint'],
 // TODO: does not seem to work
 /**
