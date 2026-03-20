@@ -13957,6 +13957,39 @@ exports[`runs examples > example "vibmod" example index 1 1`] = `
 ]
 `;
 
+exports[`runs examples > example "vocoder" example index 0 1`] = `
+[
+  "[ (0/1 → 12/25) ⇝ 24/25 | s:my vocoder:{note:c2} ]",
+  "[ 0/1 ⇜ (12/25 → 24/25) | s:my vocoder:{note:eb2} ]",
+  "[ (24/25 → 36/25) ⇝ 48/25 | s:name vocoder:{note:c2} ]",
+  "[ 24/25 ⇜ (36/25 → 48/25) | s:name vocoder:{note:g2} ]",
+  "[ (48/25 → 12/5) ⇝ 72/25 | s:is vocoder:{note:c2} ]",
+  "[ 48/25 ⇜ (12/5 → 72/25) | s:is vocoder:{note:eb2} ]",
+  "[ 72/25 → 84/25 | s:pasta vocoder:{note:c2} ]",
+  "[ 84/25 → 96/25 | s:gang vocoder:{note:g1} ]",
+  "[ (96/25 → 4/1) ⇝ 24/5 | s:i vocoder:{note:c2} ]",
+]
+`;
+
+exports[`runs examples > example "vocoder" example index 1 1`] = `
+[
+  "[ 0/1 → 3/10 | note:c3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 3/10 → 3/5 | note:d3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 3/5 → 9/10 | note:e3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 9/10 → 6/5 | note:f3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 6/5 → 3/2 | note:g3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 3/2 → 9/5 | note:a3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 9/5 → 21/10 | note:b3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 21/10 → 12/5 | note:c3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 12/5 → 27/10 | note:d3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 27/10 → 3/1 | note:e3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 3/1 → 33/10 | note:f3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 33/10 → 18/5 | note:g3 s:sawtooth gain:20 orbit:2 ]",
+  "[ 18/5 → 39/10 | note:a3 s:sawtooth gain:20 orbit:2 ]",
+  "[ (39/10 → 4/1) ⇝ 21/5 | note:b3 s:sawtooth gain:20 orbit:2 ]",
+]
+`;
+
 exports[`runs examples > example "voicing" example index 0 1`] = `
 [
   "[ 0/1 → 1/4 | note:52 ]",
