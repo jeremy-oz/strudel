@@ -1871,15 +1871,15 @@ export const { djf } = registerControl('djf');
  * @tags filter, superdough
  * @param { number | Pattern } orbitNum or Pattern producing notes
  * @example
- * setCpm(250/4)
  * samples('shabda/speech/en-US/m:my,name,is,pasta,gang,i,make,music,with')
  * s("<my name is [pasta gang] i make [music with] [my gang]>")
- *   .vocoder(note("c2 <eb2 <g2 g1>>"))
+ *   .vocoder(note("c2 <eb2 <g2 g1>>")).cpm(250/4)
  * @example
- * setCpm(160/4)
- * samples('shabda/speech/en-US/m:music,vocode')
- * $: s("music vocode").vocoder(2)
- * $: note("c2 <eb2 <g2 g1>>").s("sawtooth").gain(20).orbit(2)
+ * samples('shabda/speech/fr-FR/m:ro,ré,mi,fa,sol,la,si,do')
+ * $: s("<do ré mi fa sol la si>")
+ *   .vocoder(2).cpm(200)
+ * $: note("<c3 d3 e3 f3 g3 a3 b3>")
+ *   .s("sawtooth").gain(20).orbit(2).cpm(200)
  */
 export const { vocoder } = registerControl('vocoder');
 
