@@ -367,10 +367,7 @@ export async function onTriggerBufferSource(t, value, onended, bufferSource, sli
   return handle;
 }
 
-
-
 export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
-
   const { bufferSource, sliceDuration, offset } = await getSampleBufferSource(value, bank, resolveUrl);
 
   if (!bufferSource) {
@@ -379,7 +376,6 @@ export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
   }
 
   return onTriggerBufferSource(t, value, onended, bufferSource, sliceDuration, offset);
-
 }
 
 function registerSample(key, bank, params) {
