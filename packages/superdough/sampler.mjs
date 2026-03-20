@@ -369,6 +369,7 @@ export async function onTriggerBufferSource(t, value, onended, bufferSource, sli
 
 export async function onTriggerSample(t, value, onended, bank, resolveUrl) {
   const { bufferSource, sliceDuration, offset } = await getSampleBufferSource(value, bank, resolveUrl);
+  const { s, n = 0 } = value;
 
   if (!bufferSource) {
     logger(`[sampler] could not load "${s}:${n}"`, 'error');
