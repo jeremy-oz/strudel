@@ -301,7 +301,7 @@ export async function initAudio(options = {}) {
       logger('[superdough] failed to set audio interface', 'warning');
     }
   }
-  if ((!audioCtx) instanceof OfflineAudioContext) {
+  if (!(audioCtx instanceof OfflineAudioContext)) {
     await audioCtx.resume();
   }
   if (disableWorklets) {

@@ -22,6 +22,7 @@ import duotoneDark, { settings as duotoneDarkSettings } from './themes/duotoneDa
 import eclipse, { settings as eclipseSettings } from './themes/eclipse.mjs';
 import githubDark, { settings as githubDarkSettings } from './themes/githubDark.mjs';
 import githubLight, { settings as githubLightSettings } from './themes/githubLight.mjs';
+import ps, { settings as psSettings } from './themes/ps.mjs';
 import gruvboxDark, { settings as gruvboxDarkSettings } from './themes/gruvboxDark.mjs';
 import gruvboxLight, { settings as gruvboxLightSettings } from './themes/gruvboxLight.mjs';
 import materialDark, { settings as materialDarkSettings } from './themes/materialDark.mjs';
@@ -60,6 +61,7 @@ export const themes = {
   fruitDaw,
   githubDark,
   githubLight,
+  ps,
   greenText,
   gruvboxDark,
   gruvboxLight,
@@ -104,6 +106,7 @@ export const settings = {
   sonicPink: sonicPinkSettings,
   fruitDaw: fruitDawSettings,
   githubLight: githubLightSettings,
+  ps: psSettings,
   githubDark: githubDarkSettings,
   greenText: greenTextSettings,
 
