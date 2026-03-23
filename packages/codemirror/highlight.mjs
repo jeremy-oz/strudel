@@ -86,10 +86,9 @@ const miniLocations = StateField.define({
             const id = range.join(':');
             return Decoration.mark({
               id,
-              // this green is only to verify that the decoration moves when the document is edited
-              // it will be removed later, so the mark is not visible by default
-              attributes: { style: `background-color: #00CA2880` },
-            }).range(...range); // -> Decoration
+              class: 'mini-location',
+              attributes: { 'data-location-id': id },
+            }).range(...range);
           });
 
           const previousMarks = stateMiniLocations
@@ -97,7 +96,8 @@ const miniLocations = StateField.define({
             .map(({ from, to, id }) =>
               Decoration.mark({
                 id,
-                attributes: { style: `background-color: #00CA2880` },
+                class: 'mini-location',
+                attributes: { 'data-location-id': id },
               }).range(from, to),
             );
 
@@ -109,15 +109,14 @@ const miniLocations = StateField.define({
           const marks = e.value.locations
             .filter(([from]) => from < tr.newDoc.length)
             .map(([from, to]) => [from, Math.min(to, tr.newDoc.length)])
-            .map(
-              (range) =>
-                Decoration.mark({
-                  id: range.join(':'),
-                  // this green is only to verify that the decoration moves when the document is edited
-                  // it will be removed later, so the mark is not visible by default
-                  attributes: { style: `background-color: #00CA2880` },
-                }).range(...range), // -> Decoration
-            );
+            .map((range) => {
+              const id = range.join(':');
+              return Decoration.mark({
+                id,
+                class: 'mini-location',
+                attributes: { 'data-location-id': id },
+              }).range(...range);
+            });
           locations = Decoration.set(marks, true); // -> DecorationSet === RangeSet<Decoration>
         }
       }

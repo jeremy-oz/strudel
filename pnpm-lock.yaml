@@ -242,6 +242,9 @@ importers:
       '@strudel/draw':
         specifier: workspace:*
         version: link:../draw
+      '@strudel/themes':
+        specifier: workspace:*
+        version: link:../themes
       '@strudel/tonal':
         specifier: workspace:*
         version: link:../tonal

@@ -14,6 +14,7 @@ import {
 import { persistentAtom } from '@nanostores/persistent';
 import { logger, registerControl, repl } from '@strudel/core';
 import { cleanupDraw, cleanupDrawContext, Drawer } from '@strudel/draw';
+import { setTheme } from '@strudel/themes';
 import { isAutoCompletionEnabled } from './autocomplete.mjs';
 import { basicSetup } from './basicSetup.mjs';
 import { evalBlock } from './block_utilities.mjs';
@@ -431,6 +432,9 @@ export class StrudelMirror {
     }
     const updated = { ...codemirrorSettings.get(), ...settings };
     codemirrorSettings.set(updated);
+    if (settings.theme != null && settings.theme !== '') {
+      setTheme(settings.theme);
+    }
   }
   changeSetting(key, value) {
     if (extensions[key]) {
