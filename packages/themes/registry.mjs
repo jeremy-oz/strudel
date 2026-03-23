@@ -55,7 +55,7 @@ import sublime from './css/sublime.css?raw';
 import synthwave from './css/synthwave.css?raw';
 import teletext from './css/teletext.css?raw';
 import terminal from './css/terminal.css?raw';
-import tokioNightStorm from './css/tokioNightStorm.css?raw';
+import tokyoNightStorm from './css/tokyoNightStorm.css?raw';
 import tokyoNight from './css/tokyoNight.css?raw';
 import tokyoNightDay from './css/tokyoNightDay.css?raw';
 import vscodeDark from './css/vscodeDark.css?raw';
@@ -105,7 +105,7 @@ export const themes = {
   synthwave,
   teletext,
   terminal,
-  tokioNightStorm,
+  tokyoNightStorm,
   tokyoNight,
   tokyoNightDay,
   vscodeDark,

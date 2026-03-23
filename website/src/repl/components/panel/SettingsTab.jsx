@@ -1,5 +1,5 @@
 import { defaultSettings, settingsMap, useSettings, storePrebakeScript, setSettingsTab } from '../../../settings.mjs';
-import { themes } from '@strudel/themes';
+import { defaultTheme, themes } from '@strudel/themes';
 import { PrebakeCodeMirror } from '../../../repl/prebakeCodeMirror.mjs';
 import { confirmAndReloadPage, isUdels } from '../../util.mjs';
 import { ButtonGroup } from './Forms.jsx';
@@ -101,7 +101,13 @@ function FormItem({ label, children, sublabel }) {
   );
 }
 
-const themeOptions = Object.fromEntries(Object.keys(themes).map((k) => [k, k]));
+const themeKeys = [
+  defaultTheme,
+  ...Object.keys(themes)
+    .filter((k) => k !== defaultTheme)
+    .sort((a, b) => a.localeCompare(b)),
+];
+const themeOptions = Object.fromEntries(themeKeys.map((k) => [k, k]));
 const fontFamilyOptions = {
   monospace: 'monospace',
   Courier: 'Courier',

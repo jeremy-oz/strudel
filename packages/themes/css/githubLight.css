@@ -24,9 +24,22 @@
   --st-literal: #005cc5; /* Blue - numbers */
   --st-mini-notation: #032f62; /* Dark blue - strings */
   --st-operator: #005cc5; /* Blue - operators */
-  --st-punctuation: #6a737d; /* Gray - punctuation, brackets */
+  --st-punctuation: var(--st-foreground); /* Gray - punctuation, brackets */
   --st-comment: #6a737d; /* Gray - comments */
   --st-meta: #032f62; /* Dark blue - meta */
+}
+
+.cm-editor .cm-variable,
+.cm-editor .cm-variable-definition {
+  color: #005cc5;
+}
+
+.cm-editor .cm-label {
+  color: #116329;
+}
+
+.cm-editor .cm-paren {
+  color: #6a737d;
 }
 
 /* Migration notes:
@@ -37,4 +50,6 @@
  *   t.tagName, t.quote, t.heading, t.strong, t.emphasis, t.deleted, t.url,
  *   t.escape, t.link, t.strikethrough, t.standard, t.typeOperator
  * - Original t.invalid was #cb2431 (red), now grouped with meta
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

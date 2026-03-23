@@ -21,7 +21,7 @@
   /* Syntax Highlighting - Semantic Groups */
   --st-keyword: #ff7b72; /* Red - keywords */
   --st-name: #d2a8ff; /* Purple - variables, properties, classes */
-  --st-literal: #ffab70; /* Orange - numbers, bools */
+  --st-literal: #79c0ff; /* Orange - numbers, bools */
   --st-mini-notation: #a5d6ff; /* Light blue - strings */
   --st-operator: #79c0ff; /* Blue - operators */
   --st-punctuation: #8b949e; /* Gray - punctuation, brackets */
@@ -37,4 +37,6 @@
  *   t.tagName, t.quote, t.heading, t.strong, t.emphasis, t.deleted, t.link,
  *   t.strikethrough, t.standard, t.typeOperator
  * - Original t.invalid was #f97583 (red), now grouped with meta
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

@@ -13,7 +13,7 @@
   --st-foreground: #3c3836;
   --st-caret: #af3a03;
   --st-selection: #bdae9391;
-  --st-line-highlight: #a37f2238;
+  --st-line-highlight: #ebdbb2;
 
   /* Gutter */
   --st-gutter-background: #ebdbb2;
@@ -30,20 +30,15 @@
   --st-meta: #b57614; /* Yellow - meta */
 }
 
-.cm-editor .cm-variable {
+.cm-editor .cm-variable,
+.cm-editor .cm-variable-definition {
   color: #076678; /* Blue for variables */
 }
 
-.cm-editor .cm-function-call,
-.cm-editor .cm-method-call {
+ .cm-editor .cm-function-call {
   color: #79740e; /* Olive green for function calls */
-  font-style: bold;
-}
-
-.cm-editor .cm-class-definition,
-.cm-editor .cm-type-definition {
-  color: #b57614; /* Yellow for class/type names */
-}
+  /* font-style: bold; */
+} 
 
 .cm-editor .cm-comment,
 .cm-editor .cm-line-comment,
@@ -64,4 +59,7 @@
  *   t.quote, t.link, t.url, t.escape, t.strong, t.emphasis, t.strikethrough, t.heading,
  *   t.processingInstruction, t.inserted, t.contentSeparator
  * - Original t.invalid had orange color with dotted red underline border
+ 
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

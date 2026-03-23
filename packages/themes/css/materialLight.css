@@ -9,7 +9,7 @@
   /* Core UI */
   --st-background: #fafafa;
   --st-line-background: #fafafa99;
-  --st-foreground: #90a4ae;
+  --st-foreground: #6182B8;
   --st-caret: #272727;
   --st-selection: #80cbc440;
   --st-line-highlight: #ccd7da50;
@@ -29,22 +29,11 @@
   --st-meta: #90a4ae; /* Blue-gray - meta */
 }
 
-.cm-editor .cm-property {
-  color: #6182b8; /* Blue for properties */
-}
-
+.cm-editor .cm-property,
 .cm-editor .cm-function-call,
 .cm-editor .cm-method-call,
 .cm-editor .cm-label {
-  color: #6182b8; /* Blue for function calls */
-}
-
-.cm-editor .cm-class-definition {
-  color: #e2931d; /* Yellow for class names */
-}
-
-.cm-editor .cm-type-definition {
-  color: #e2931d; /* Yellow for type names */
+  color: #6182b8;
 }
 
 /* Migration notes:
@@ -57,4 +46,6 @@
  *   t.changed, t.annotation, t.modifier, t.namespace, t.processingInstruction, t.inserted,
  *   t.url, t.escape, t.regexp, t.link, t.strong, t.emphasis, t.heading, t.strikethrough
  * - Original t.invalid was #E5393570 (red with transparency)
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

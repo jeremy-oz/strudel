@@ -9,7 +9,7 @@
   /* Core UI */
   --st-background: #1a1b26;
   --st-line-background: #1a1b2699;
-  --st-foreground: #787c99;
+  --st-foreground: #f8fcf9;
   --st-caret: #c0caf5;
   --st-selection: #515c7e40;
   --st-line-highlight: #474b6611;
@@ -24,7 +24,7 @@
   --st-literal: #ff9e64; /* Orange - numbers */
   --st-mini-notation: #9ece6a; /* Green - strings */
   --st-operator: #bb9af7; /* Purple - operators */
-  --st-punctuation: #c0caf5; /* Light blue - punctuation */
+  --st-punctuation: var(--st-foreground);
   --st-comment: #444b6a; /* Gray - comments */
   --st-meta: #444b6a; /* Gray - meta */
 }
@@ -50,4 +50,6 @@
  *   t.modifier, t.namespace, t.url, t.escape, t.regexp, t.link, t.strong,
  *   t.emphasis, t.heading, t.strikethrough
  * - Original t.invalid was #ff5370 (red)
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

@@ -20,14 +20,33 @@
 
   /* Syntax Highlighting - Semantic Groups */
   --st-keyword: #0000ff; /* Blue - keywords */
-  --st-name: #006600; /* Green - variables */
+  --st-name: #000000; /* Black - variables */
   --st-literal: #ff0080; /* Pink - numbers, bools */
   --st-mini-notation: #ff0080; /* Pink - strings */
   --st-operator: #000000; /* Black - operators */
   --st-punctuation: #000000; /* Black - punctuation */
   --st-comment: #804000; /* Brown - comments */
   --st-meta: #804000; /* Brown - meta */
+
+  --bbedit-blue: #0000A2; /* Dark blue - functions */
+  --bbedit-green: #006600; /* Green - classes */
 }
+
+.cm-editor .cm-label,
+.cm-editor .cm-function-call,
+.cm-editor .cm-function-declaration,
+.cm-editor .cm-property,
+.cm-editor .cm-property-definition,
+.cm-editor .cm-private-property,
+.cm-editor .cm-private-property-definition {
+  color: var(--bbedit-blue);
+}
+
+.cm-editor .cm-variable,
+.cm-editor .cm-variable-definition {
+  color: var(--bbedit-green);
+}
+
 
 /* Migration notes:
  * - Original theme distinguished strings from numbers (both #FF0080 pink)
@@ -36,4 +55,7 @@
  * - Original included many tags that may not appear in JavaScript parser output:
  *   t.tagName, t.heading, t.quote, t.list, t.documentMeta, t.strong
  * - Original t.typeName was #6D79DE (light blue), now grouped with names
+ * 
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

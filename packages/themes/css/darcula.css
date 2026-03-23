@@ -25,10 +25,18 @@
   --st-literal: #7a9ec2; /* Blue - numbers */
   --st-mini-notation: #6a8759; /* Green - strings */
   --st-operator: #cccccc; /* Light gray - operators */
-  --st-punctuation: #cccccc; /* Light gray - punctuation */
+  --st-punctuation: #ffffff; /* Light gray - punctuation */
   --st-comment: #707070; /* Gray - comments */
   --st-meta: #ffc66d; /* Yellow - meta */
 }
+
+.cm-editor .cm-variable,
+.cm-editor .cm-variable-definition,
+.cm-editor .cm-label
+{
+  color: #cccccc;
+}
+
 
 /* Migration notes:
  * - Original theme distinguished strings (#6A8759 green) from numbers (#7A9EC2 blue)
@@ -37,4 +45,6 @@
  * - Original t.typeName was #ffb86c (orange), now grouped with names (#FFC66D yellow)
  * - Original t.tagName was #ff79c6 (pink), may not appear in JavaScript parser output
  * - Original t.labelName was #CCCCCC (light gray), now grouped with names
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

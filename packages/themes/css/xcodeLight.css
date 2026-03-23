@@ -21,7 +21,7 @@
   /* Syntax Highlighting - Semantic Groups */
   --st-keyword: #aa0d91; /* Purple - keywords (bold in original) */
   --st-name: #23575c; /* Teal - variables */
-  --st-literal: #3d3d3d; /* Dark gray - numbers */
+  --st-literal: #164;
   --st-mini-notation: #d23423; /* Red - strings */
   --st-operator: #3d3d3d; /* Dark gray - operators */
   --st-punctuation: #3d3d3d; /* Dark gray - punctuation */
@@ -49,6 +49,10 @@
   font-weight: bold; /* Bold keywords as in original */
 }
 
+.cm-editor .cm-method-call {
+  color: #032f62;
+}
+
 /* Migration notes:
  * - Original theme distinguished strings (#D23423 red) from numbers (default foreground)
  * - Following migration guide tip #7: string color mapped to mini-notation
@@ -57,4 +61,6 @@
  * - Added specific overrides to preserve the Xcode aesthetic
  * - Original included t.quote, t.typeOperator, t.link which may not appear in JavaScript
  * - Preserved bold font-weight for keywords from original theme
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

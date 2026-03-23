@@ -20,7 +20,7 @@
   --st-gutter-foreground: #4c566a;
 
   /* Syntax Highlighting - Semantic Groups */
-  --st-keyword: #81a1c1; /* nord9 - keywords, operators, tags, units, punctuation */
+  --st-keyword: #5e81ac; /* nord9 - keywords, operators, tags, units, punctuation */
   --st-name: #d8dee9; /* nord4 - variables, constants, attributes, fields */
   --st-literal: #b48ead; /* nord15 - numbers */
   --st-mini-notation: #a3be8c; /* nord14 - strings */
@@ -28,11 +28,6 @@
   --st-punctuation: #eceff4; /* nord6 - brackets, reserved syntax characters */
   --st-comment: #4c566a; /* nord3 - comments, invisible characters */
   --st-meta: #d08770; /* nord12 - decorators, annotations, pragmas */
-}
-
-.cm-editor .cm-class-definition,
-.cm-editor .cm-type-definition {
-  color: #8fbcbb; /* nord7 - classes, types, primitives */
 }
 
 .cm-editor .cm-function-call,
@@ -45,9 +40,9 @@
   color: #81a1c1; /* nord9 - labels */
 }
 
-.cm-editor .cm-variable-definition,
-.cm-editor .cm-property-definition {
-  color: #d8dee9; /* nord4 - variable/property definitions */
+.cm-editor .cm-variable,
+.cm-editor .cm-variable-definition{
+  color: #8fbcbb;
 }
 
 .cm-editor .cm-comment,
@@ -79,4 +74,7 @@
  * - Added function call color: #88c0d0 (nord8) for function declarations/calls per docs
  * - Fixed class/type color: was #ebcb8b (nord13), corrected to #8fbcbb (nord7) per docs
  * - Fixed variable definition color: was #a3be8c (nord14), corrected to #d8dee9 (nord4) per docs
+ *
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

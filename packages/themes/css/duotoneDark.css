@@ -10,7 +10,7 @@
   /* Core UI */
   --st-background: #2a2734;
   --st-line-background: #2a273499;
-  --st-foreground: #6c6783;
+  --st-foreground: #eeebff;
   --st-caret: #ffad5c;
   --st-selection: #9a86fd;
   --st-line-highlight: #36334280;
@@ -37,4 +37,6 @@
  *   t.link, t.attributeName, t.quote, t.emphasis, t.heading, t.tagName, t.url
  * - Original t.bracket mapped to comment color (#6c6783), now grouped with punctuation
  * - Original t.className was #eeebff (light purple), now grouped with names
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

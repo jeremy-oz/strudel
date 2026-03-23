@@ -11,7 +11,7 @@
   /* Core UI */
   --st-background: #272c35;
   --st-line-background: #272c3599;
-  --st-foreground: #9d9b97;
+  --st-foreground: hsl(220, 14%, 71%);
   --st-muted: hsl(220, 14%, 41%);
   --st-caret: #797977;
   --st-selection: #3d4c64;
@@ -57,4 +57,7 @@
  * - Added function call color: hsl(207, 82%, 66%) (@hue-2) for function calls/declarations per colors.less
  * - Added class definition color: hsl(39, 67%, 69%) (@hue-6-2) for class names per colors.less
  * - All colors now use HSL values from original colors.less for consistency
+ * 
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

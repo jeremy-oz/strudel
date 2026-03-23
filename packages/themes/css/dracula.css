@@ -39,6 +39,10 @@
   color: #50fa7b; /* Green for function calls and properties */
 }
 
+.cm-editor .cm-deref-operator {
+  color: var(--st-punctuation);
+}
+
 /* Migration notes:
  * - Original theme distinguished strings (#f1fa8c yellow) from numbers (#bd93f9 purple)
  * - Following migration guide tip #7: string color mapped to mini-notation
@@ -46,4 +50,6 @@
  * - Added specific override for function calls and properties (#50fa7b green) to preserve
  *   the distinctive Dracula look where functions are green
  * - Original t.tagName may not appear in JavaScript parser output
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

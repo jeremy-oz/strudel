@@ -13,7 +13,7 @@
   --st-foreground: #ebdbb2;
   --st-caret: #ebdbb2;
   --st-selection: #b99d555c;
-  --st-line-highlight: #baa1602b;
+  --st-line-highlight: #3c3836;
 
   /* Gutter */
   --st-gutter-background: #282828;
@@ -23,37 +23,34 @@
   --st-keyword: #f84934; /* Red - keywords (corrected from #fb4934 typo) */
   --st-name: #ebdbb2; /* Light - variables, properties, def, callee */
   --st-literal: #d3869b; /* Purple - numbers, atoms */
-  --st-mini-notation: #b8bb26; /* Yellow-green - strings (original cm-string) */
+  --st-mini-notation: #ebdbb2;
   --st-operator: #ebdbb2; /* Light - operators */
   --st-punctuation: #ebdbb2; /* Light - punctuation */
   --st-comment: #928374; /* Gray - comments (italic in original) */
   --st-meta: #83a598; /* Blue - meta */
 }
 
-.cm-editor .cm-variable {
-  color: #ebdbb2; /* Light for variables (original cm-variable) */
+.cm-editor .cm-variable,
+.cm-editor .cm-variable-definition {
+  color: #83a598;
 }
 
-.cm-editor .cm-variable-3,
+.cm-editor .cm-class-definition,
+.cm-editor .cm-type-definition,
 .cm-editor .cm-type {
-  color: #fabd2f; /* Yellow for variable-3 and type (original) */
+  color: #fabd2f;
 }
 
 .cm-editor .cm-function-call,
 .cm-editor .cm-method-call,
 .cm-editor .cm-qualifier,
 .cm-editor .cm-attribute {
-  color: #8ec07c; /* Aqua for function calls, qualifiers, attributes (original cm-string-2) */
-}
-
-.cm-editor .cm-class-definition,
-.cm-editor .cm-type-definition {
-  color: #fabd2f; /* Yellow for class/type names (original cm-variable-3/cm-type) */
+  color: #8ec07c;
 }
 
 .cm-editor .cm-builtin,
 .cm-editor .cm-tag {
-  color: #fe8019; /* Orange for builtin and tags (original) */
+  color: #fe8019;
 }
 
 .cm-editor .cm-comment,
@@ -87,4 +84,6 @@
  * - Added variable-3/type override: #fabd2f (yellow) per original
  * - Added qualifier/attribute override: #8ec07c (aqua) per original
  * - Added builtin/tag override: #fe8019 (orange) per original
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original. (note inconsistent line highlight in original)
  */

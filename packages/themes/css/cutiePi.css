@@ -31,7 +31,7 @@
 
   /* Syntax Highlighting - Semantic Groups */
   --st-keyword: var(--deep-purple); /* Deep purple - keywords */
-  --st-name: var(--pink); /* Pink - variables, properties, functions */
+  --st-name: var(--deep-purple); /* Pink - variables, properties, functions */
   --st-literal: #d19a66; /* Orange - numbers */
   --st-mini-notation: var(--brat-green); /* Brat green - strings */
   --st-operator: var(--deep-purple); /* Deep purple - operators */
@@ -40,10 +40,22 @@
   --st-meta: var(--deep-purple); /* Deep purple - meta */
 }
 
+.cm-editor .cm-variable,
+.cm-editor .cm-variable-definition,
+.cm-editor .cm-property,
+.cm-editor .cm-property-definition,
+.cm-editor .cm-private-property,
+.cm-editor .cm-private-property-definition,
+.cm-editor .cm-label {
+  color: var(--pink);
+}
+
 /* Migration notes:
  * - Original theme distinguished strings (brat green) from numbers (orange)
  * - Following migration guide tip #7: string color mapped to mini-notation
  * - Original t.className was grey, now grouped with names (pink)
  * - Original included t.url, t.processingInstruction, t.tagName, t.heading which may
  *   not appear in JavaScript parser output
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */

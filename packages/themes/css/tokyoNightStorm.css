@@ -9,7 +9,7 @@
   /* Core UI */
   --st-background: #24283b;
   --st-line-background: #24283b99;
-  --st-foreground: #7982a9;
+  --st-foreground: #f9f2f9;
   --st-caret: #c0caf5;
   --st-selection: #6f7bb630;
   --st-line-highlight: #292e427a;
@@ -50,4 +50,6 @@
  *   t.modifier, t.namespace, t.url, t.escape, t.regexp, t.link, t.strong,
  *   t.emphasis, t.heading, t.strikethrough
  * - Original t.invalid was #ff5370 (red)
+ * Bugfixes (2026-03-23):
+ * - Tweaks to match original.
  */
