@@ -5,10 +5,10 @@ import {
   compartments,
   extensions,
   parseBooleans,
-  activateTheme,
   updateMiniLocations,
   highlightMiniLocations,
 } from '@strudel/codemirror';
+import { setTheme } from '@strudel/themes';
 import { evalScope, hash2code, code2hash } from '@strudel/core';
 import { Framer } from '@strudel/draw';
 import { persistentAtom } from '@nanostores/persistent';
@@ -95,6 +95,9 @@ export class DoughMirror {
   updateSettings(settings = {}) {
     settings.fontSize && this.setFontSize(settings.fontSize);
     settings.fontFamily && this.setFontFamily(settings.fontFamily);
+    if (settings.theme !== undefined) {
+      setTheme(settings.theme);
+    }
     for (let key in extensions) {
       if (key in settings) {
         this.reconfigureExtension(key, settings[key]);
@@ -114,9 +117,6 @@ export class DoughMirror {
     this.editor.dispatch({
       effects: compartments[key].reconfigure(newValue),
     });
-    if (key === 'theme') {
-      activateTheme(value);
-    }
   }
   flash(ms) {
     flash(this.editor, ms);

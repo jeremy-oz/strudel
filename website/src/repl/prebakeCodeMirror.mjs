@@ -1,10 +1,9 @@
 import { toggleLineComment } from '@codemirror/commands';
 import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
-import { defaultHighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { Compartment, EditorState, Prec } from '@codemirror/state';
 import { drawSelection, EditorView, keymap } from '@codemirror/view';
 import { logger } from '@strudel/core';
-import { basicSetup, flash, initTheme, extensions, parseBooleans, codemirrorSettings } from '@strudel/codemirror';
+import { basicSetup, createCodeMirrorTheme, flash, extensions, miniNotationPlugin, parseBooleans, codemirrorSettings } from '@strudel/codemirror';
 import { evaluate } from '@strudel/transpiler';
 
 export class PrebakeCodeMirror {
@@ -15,7 +14,6 @@ export class PrebakeCodeMirror {
     const initialSettings = Object.keys(compartments).map((key) =>
       compartments[key].of(extensions[key](parseBooleans(settings[key]))),
     );
-    initTheme(settings.theme);
     let state = EditorState.create({
       doc: initialCode,
       extensions: [
@@ -26,7 +24,8 @@ export class PrebakeCodeMirror {
           closeBrackets: { brackets: ['(', '[', '{', "'", '"', '<'] },
           bracketMatching: { brackets: ['(', '[', '{', "'", '"', '<'] },
         }),
-        syntaxHighlighting(defaultHighlightStyle),
+        miniNotationPlugin,
+        ...createCodeMirrorTheme(),
         EditorView.updateListener.of((v) => {
           if (v.docChanged) {
             this.code = v.state.doc.toString();
