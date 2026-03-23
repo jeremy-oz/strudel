@@ -3,7 +3,15 @@ import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
 import { Compartment, EditorState, Prec } from '@codemirror/state';
 import { drawSelection, EditorView, keymap } from '@codemirror/view';
 import { logger } from '@strudel/core';
-import { basicSetup, createCodeMirrorTheme, flash, extensions, miniNotationPlugin, parseBooleans, codemirrorSettings } from '@strudel/codemirror';
+import {
+  basicSetup,
+  createCodeMirrorTheme,
+  flash,
+  extensions,
+  miniNotationPlugin,
+  parseBooleans,
+  codemirrorSettings,
+} from '@strudel/codemirror';
 import { evaluate } from '@strudel/transpiler';
 
 export class PrebakeCodeMirror {

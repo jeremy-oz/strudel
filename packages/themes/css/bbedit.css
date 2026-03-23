@@ -28,7 +28,7 @@
   --st-comment: #804000; /* Brown - comments */
   --st-meta: #804000; /* Brown - meta */
 
-  --bbedit-blue: #0000A2; /* Dark blue - functions */
+  --bbedit-blue: #0000a2; /* Dark blue - functions */
   --bbedit-green: #006600; /* Green - classes */
 }
 
@@ -46,7 +46,6 @@
 .cm-editor .cm-variable-definition {
   color: var(--bbedit-green);
 }
-
 
 /* Migration notes:
  * - Original theme distinguished strings from numbers (both #FF0080 pink)

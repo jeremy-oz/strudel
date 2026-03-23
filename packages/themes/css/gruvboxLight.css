@@ -35,10 +35,10 @@
   color: #076678; /* Blue for variables */
 }
 
- .cm-editor .cm-function-call {
+.cm-editor .cm-function-call {
   color: #79740e; /* Olive green for function calls */
   /* font-style: bold; */
-} 
+}
 
 .cm-editor .cm-comment,
 .cm-editor .cm-line-comment,

@@ -32,11 +32,9 @@
 
 .cm-editor .cm-variable,
 .cm-editor .cm-variable-definition,
-.cm-editor .cm-label
-{
+.cm-editor .cm-label {
   color: #cccccc;
 }
-
 
 /* Migration notes:
  * - Original theme distinguished strings (#6A8759 green) from numbers (#7A9EC2 blue)
