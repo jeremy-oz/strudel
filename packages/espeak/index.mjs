@@ -115,12 +115,66 @@ export const espeakLoadFile = async (url, file) => {
 };
 const prepareDict = async (voiceIdentifier) => {
   const [id, variant] = voiceIdentifier.split('+');
-  const [family, bcp47] = id.split('/');
+  const [family, bcp47] = id.includes('/') ? id.split('/') : [null, id];
   const [lang] = bcp47.split('-');
-  const file = `/usr/share/espeak-ng-data/${lang}_dict`;
-  if (espeakFileCache.has(file)) return espeakFileCache.get(file);
-  const url = dictModules[`./espeakng/data/${lang}_dict.bin`];
-  return espeakLoadFile(url, file);
+  const needsEn = [
+    'am',
+    'ar',
+    'as',
+    'ba',
+    'be',
+    'bg',
+    'bn',
+    'bpy',
+    'cmn',
+    'el',
+    'fa',
+    'ga',
+    'gu',
+    'ja',
+    'he',
+    'hi',
+    'hy',
+    'hyw',
+    'ka',
+    'kn',
+    'ko',
+    'kok',
+    'kk',
+    'ky',
+    'mi',
+    'ml',
+    'mr',
+    'my',
+    'ne',
+    'nog',
+    'or',
+    'pa',
+    'piqd',
+    'quc',
+    'ru',
+    'sd',
+    'shn',
+    'si',
+    'ta',
+    'te',
+    'th',
+    'tt',
+    'uk',
+    'ur',
+    'vi',
+    'yue',
+  ];
+  const tr = { cu: ['en'], hyw: ['hy'], ltg: ['lv'], nb: ['no'] }; // unusual dict dependencies
+  const dicts = tr[lang] || [lang];
+  if (needsEn.includes(dicts[0])) dicts.unshift('en');
+  const dDicts = dicts.reduce((memo, lang) => {
+    const file = `/usr/share/espeak-ng-data/${lang}_dict`;
+    if (espeakFileCache.has(file)) return espeakFileCache.get(file);
+    const url = dictModules[`./espeakng/data/${lang}_dict.bin`];
+    return memo.then(() => espeakLoadFile(url, file));
+  }, Promise.resolve(1));
+  return dDicts;
 };
 
 // the espeak isolation needs to be clarified
@@ -185,7 +239,8 @@ function getVoiceIdentifier(value) {
   const defaultVoiceId = 'gmw/en-us';
   let { i18n = defaultVoiceId, voice = '' } = value;
   i18n = i18n.replace('.', '/');
-  if (!i18n.includes('/')) {
+  // https://github.com/espeak-ng/espeak-ng/tree/master/espeak-ng-data/lang
+  if (!i18n.includes('/') && !['eu', 'qu', 'ko'].includes(i18n)) {
     const voiceObj = voices?.find((v) => v.languages.some((l) => l.name == i18n.toLowerCase()));
     i18n = voiceObj?.identifier || defaultVoiceId;
   }
