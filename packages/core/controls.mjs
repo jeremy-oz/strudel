@@ -1860,7 +1860,6 @@ export const { resonance, lpq } = registerControl('resonance', 'lpq');
  *
  */
 export const { djf } = registerControl('djf');
-
 // ['cutoffegint'],
 // TODO: does not seem to work
 /**
