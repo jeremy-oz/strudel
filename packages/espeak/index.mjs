@@ -185,7 +185,7 @@ const getEspeakBuffer = async (ac, value, f0, pitch, rate, utterance) => {
   const espeak = await getEspeak();
   const voiceIdentifier = getVoiceIdentifier(value);
   const key = `voiceID:${voiceIdentifier}-sampleRate:${ac.sampleRate}-f0:${f0}-pitch:${pitch}-rate:${rate}-utter:${utterance}`;
-  console.log(key);
+  //console.log(key);
   if (espeakBufferCache.has(key)) return espeakBufferCache.get(key);
   if (espeakLock) return;
   espeakLock = true;
