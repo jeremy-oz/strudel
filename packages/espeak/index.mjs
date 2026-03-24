@@ -104,13 +104,13 @@ getEspeak();
 
 // Lazy-loading of dictionary files to avoid a 8MB data bundle for 100+ languages
 const espeakFileCache = new Map();
-export const espeakLoadFile = async (url, file) => {
-  if (espeakFileCache.has(file)) return espeakFileCache.get(file);
+export const espeakLoadFile = async (url, file, cacheable = false) => {
+  if (cacheable && espeakFileCache.has(file)) return espeakFileCache.get(file);
   const espeak = await getEspeak();
   const dLoadFile = new Promise((resolve, reject) => {
     espeak.load_file(url, file, resolve);
   });
-  espeakFileCache.set(file, dLoadFile);
+  if (cacheable) espeakFileCache.set(file, dLoadFile);
   return dLoadFile;
 };
 const prepareDict = async (voiceIdentifier) => {
@@ -172,7 +172,7 @@ const prepareDict = async (voiceIdentifier) => {
     const file = `/usr/share/espeak-ng-data/${lang}_dict`;
     if (espeakFileCache.has(file)) return espeakFileCache.get(file);
     const url = dictModules[`./espeakng/data/${lang}_dict.bin`];
-    return memo.then(() => espeakLoadFile(url, file));
+    return memo.then(() => espeakLoadFile(url, file, true));
   }, Promise.resolve(1));
   return dDicts;
 };
