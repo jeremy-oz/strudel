@@ -78,6 +78,12 @@ describe('mini', () => {
     expect(minS('a ! ! b')).toEqual(['a: 0 - 1/4', 'a: 1/4 - 1/2', 'a: 1/2 - 3/4', 'b: 3/4 - 1']);
     expect(minS('[<a b c>]!! d')).toEqual(minS('<a b c> <a b c> <a b c> d'));
   });
+  it('supports patterned replication', () => {
+    expect(minS('a!<2>')).toEqual(minS('a!2'));
+    expect(minS('a![2]')).toEqual(minS('a!2'));
+    expect(minS('a![2 4]')).toEqual(minS('[a!2 a!4]'));
+    expect(minS('a!<2 4> b')).toEqual(minS('<[a!2 b] [a!4 b]>'));
+  });
   it('supports euclidean rhythms', () => {
     expect(minS('a(3, 8)')).toEqual(['a: 0 - 1/8', 'a: 3/8 - 1/2', 'a: 3/4 - 7/8']);
   });

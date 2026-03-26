@@ -28,9 +28,14 @@ const applyOptions = (parent, enter) => (pat, i) => {
           break;
         }
         case 'replicate': {
+          // figure out how to attach correct weight without causing issues. Maybe needs to be done in patternifyAST
           const { amount } = op.arguments_;
           pat = strudel.reify(pat);
-          pat = pat._repeatCycles(amount)._fast(amount);
+          if (Number.isInteger(amount)) {
+            pat = pat._repeatCycles(amount)._fast(amount);
+          } else {
+            pat = pat.replicate(enter(amount));
+          }
           break;
         }
         case 'bjorklund': {
@@ -122,7 +127,11 @@ export function patternifyAST(ast, code, onEnter, offset = 0) {
         }
         default: {
           const weightedChildren = ast.source_.some((child) => !!child.options_?.weight);
-          if (weightedChildren) {
+          const steppedChildren = ast.source_.some((child) => !!child.options_?.stepped);
+          if (steppedChildren) {
+            pat = strudel.stepcat(...children);
+            pat._steps = children.length;
+          } else if (weightedChildren) {
             const weightSum = ast.source_.reduce(
               (sum, child) => sum.add(child.options_?.weight || strudel.Fraction(1)),
               strudel.Fraction(0),
