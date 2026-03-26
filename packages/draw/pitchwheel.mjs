@@ -78,6 +78,29 @@ const centsToANoteMap = {
 const reverseNoteArray = Object.keys(centsToANoteMap).map((key) => [centsToANoteMap[key], key]);
 const noteToCentsMap = Object.fromEntries(reverseNoteArray);
 
+const midiOffsetFromC = {
+  auto: 0,
+  C: 0,
+  'C#': 1,
+  Db: 1,
+  D: 2,
+  'D#': 3,
+  Eb: 3,
+  E: 4,
+  Fb: 4,
+  'E#': 5,
+  F: 5,
+  'F#': 6,
+  Gb: 6,
+  G: 7,
+  'G#': 8,
+  Ab: 8,
+  A: 9,
+  'A#': 10,
+  Bb: 10,
+  B: 11,
+}
+
 // make these global variables so they can be easily referenced
 const midiNoteToFreq = {
   C2: midiToFreq(36),
@@ -265,6 +288,7 @@ export function pitchwheel({
   clearrect = false,
   notelabel = false,
   notelabeldistance = 0.94,
+  lineoctavediv = 0,
 } = {}) {
   const connectdots = mode === 'polygon' || mode === 'both' || mode === 'flakygon';
   const centerlines = mode === 'flake' || mode === 'both' || mode === 'flakygon';
@@ -375,7 +399,6 @@ export function pitchwheel({
   ctx.stroke();
 
   let shape = [];
-  ctx.lineWidth = thickness;
   haps.forEach((hap) => {
     let freq;
     try {
@@ -414,6 +437,13 @@ export function pitchwheel({
         ctx.shadowBlur = glow;
       }
       ctx.lineWidth = thickness;
+      if (lineoctavediv !== 0 && edo === 12) {
+        const midi = valueToMidi({freq, noteName})
+        const offFromC = midiOffsetFromC[root] || 0
+        let octave = (midi - offFromC) / 12
+        octave = (octave < 1) ? 1 : octave
+        ctx.lineWidth = thickness / (octave * lineoctavediv)
+      }
       ctx.moveTo(centerX, centerY);
       ctx.lineTo(x, y);
     }
@@ -497,6 +527,14 @@ export function pitchwheel({
         if (connectdots) {
           ctx.strokeStyle = color;
           ctx.lineWidth = thickness;
+
+          if (lineoctavediv !== 0 && edo === 12) {
+            const midi = valueToMidi({freq, noteName})
+            const offFromC = midiOffsetFromC[root] || 0
+            let octave = (midi - offFromC) / 12
+            octave = (octave < 1) ? 1 : octave
+            ctx.lineWidth = thickness / (octave * lineoctavediv)
+          }
           ctx.globalAlpha = alpha;
           ctx.lineTo(x, y);
         }
