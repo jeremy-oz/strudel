@@ -34,7 +34,7 @@ const applyOptions = (parent, enter) => (pat, i) => {
           if (Number.isInteger(amount)) {
             pat = pat._repeatCycles(amount)._fast(amount);
           } else {
-            pat = pat.replicate(enter(amount));
+            pat = pat.replicate(enter(amount)).splitQueries();
           }
           break;
         }
