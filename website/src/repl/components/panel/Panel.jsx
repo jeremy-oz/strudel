@@ -8,6 +8,8 @@ import { ConsoleTab } from './ConsoleTab';
 import ExportTab from './ExportTab';
 import { FilesTab } from './FilesTab';
 import { PatternsTab } from './PatternsTab';
+import { ProjectsTab } from './ProjectsTab';
+
 import { Reference } from './Reference';
 import { SettingsTab } from './SettingsTab';
 import { SoundsTab } from './SoundsTab';
@@ -205,7 +207,7 @@ export function RightPanel({ context }) {
 
 const tabNames = {
   welcome: 'intro',
-  patterns: 'patterns',
+  projects: 'projects',
   sounds: 'sounds',
   reference: 'reference',
   export: 'export',
@@ -237,8 +239,8 @@ function PanelNav({ children, className, ...props }) {
 function PanelContent({ context, tab }) {
   useLogger();
   switch (tab) {
-    case tabNames.patterns:
-      return <PatternsTab context={context} />;
+    case tabNames.projects:
+      return <ProjectsTab context={context} />;
     case tabNames.console:
       return <ConsoleTab />;
     case tabNames.sounds:

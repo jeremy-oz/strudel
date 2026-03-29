@@ -6,7 +6,7 @@ import { isTauri } from '../tauri.mjs';
 import './Repl.css';
 import { createClient } from '@supabase/supabase-js';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
-import { $featuredPatterns /* , loadDBPatterns */ } from '@src/user_pattern_utils.mjs';
+import { $featuredPatterns, patternToProject /* , loadDBPatterns */ } from '@src/user_pattern_utils.mjs';
 
 // Create a single supabase client for interacting with your database
 export const supabase = createClient(
@@ -58,11 +58,11 @@ export const parseJSON = (json) => {
   }
 };
 
-export async function getRandomTune() {
+export async function getRandomProject() {
   await dbLoaded;
   const featuredTunes = Object.entries($featuredPatterns.get());
   const randomItem = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const [_, data] = randomItem(featuredTunes);
+  const [_, data] = randomItem(patternToProject(featuredTunes));
   return data;
 }
 

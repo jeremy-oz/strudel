@@ -22,23 +22,26 @@ import { StrudelMirror, defaultSettings } from '@strudel/codemirror';
 import { clearHydra } from '@strudel/hydra';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { parseBoolean, settingsMap, useSettings } from '../settings.mjs';
+
 import {
-  setActivePattern,
+  setActiveProject,
   setLatestCode,
-  createPatternID,
-  userPattern,
-  getViewingPatternData,
-  setViewingPatternData,
-} from '../user_pattern_utils.mjs';
+  createProjectID,
+  userProject,
+  getViewingProjectData,
+  setViewingProjectData,
+} from '../user_project_utils.mjs';
+
 import { superdirtOutput } from '@strudel/osc/superdirtoutput';
 import { audioEngineTargets } from '../settings.mjs';
 import { useStore } from '@nanostores/react';
 import { prebake } from './prebake.mjs';
-import { getRandomTune, initCode, loadModules, shareCode } from './util.mjs';
+import { getRandomProject, initCode, loadModules, shareCode } from './util.mjs';
 import './Repl.css';
 import { setInterval, clearInterval } from 'worker-timers';
 import { getMetadata } from '../metadata_parser';
 import { debugAudiograph } from './audiograph';
+import { getViewingPatternData } from '@src/user_pattern_utils.mjs';
 
 const { latestCode, maxPolyphony, audioDeviceName, multiChannelOrbits } = settingsMap.get();
 let modulesLoading, presets, drawContext, clearCanvas, audioReady;
@@ -71,7 +74,7 @@ export function useReplContext() {
   const defaultOutput = shouldUseWebaudio ? webaudioOutput : superdirtOutput;
   const getTime = shouldUseWebaudio ? getAudioContextCurrentTime : getPerformanceTimeSeconds;
   const init = useCallback(() => {
-    setActivePattern(getViewingPatternData().id);
+    setActiveProject(getViewingProjectData().id);
     const drawTime = [-2, 2];
     const drawContext = getDrawContext();
     const editor = new StrudelMirror({
@@ -117,25 +120,29 @@ export function useReplContext() {
           console.warn('[useReplContext] Failed to update hash:', e.message);
         }
         setDocumentTitle(fullBufferCode);
-        const viewingPatternData = getViewingPatternData();
+        const viewingProjectData = getViewingProjectData();
         setVersionDefaultsFrom(fullBufferCode);
-        const data = { ...viewingPatternData, code: fullBufferCode };
-        let id = data.id;
-        const isExamplePattern = viewingPatternData.collection !== userPattern.collection;
+        const { activePattern } = viewingProjectData;
+        const updatedPatternData = { ...activePattern, code: fullBufferCode };
+        let id = viewingProjectData.id;
+        const isExampleProject = viewingProjectData.collection !== userProject.collection;
 
-        if (isExamplePattern) {
-          const codeHasChanged = fullBufferCode !== viewingPatternData.code;
+        if (isExampleProject) {
+          const codeHasChanged = fullBufferCode !== viewingProjectData.code;
           if (codeHasChanged) {
             // fork example
-            const newPattern = userPattern.duplicate(data);
-            id = newPattern.id;
-            setViewingPatternData(newPattern.data);
+            const newProject = userProject.duplicate(data);
+            id = newProject.id;
+            setViewingProjectData(newProject.data);
           }
         } else {
-          id = userPattern.isValidID(id) ? id : createPatternID();
-          setViewingPatternData(userPattern.update(id, data).data);
+          id = userProject.isValidID(id) ? id : createProjectID();
+          const updatedProjectData = {...viewingProjectData, activePattern: updatedPatternData, patterns: {...viewingProjectData.patterns, [updatedPatternData.id]: updatedPatternData}};
+          viewingProjectData.activePattern = updatedPatternData;
+          viewingProjectData.patterns[activePattern.id] = updatedPatternData;
+          setViewingProjectData(userProject.update(id, updatedProjectData).data);
         }
-        setActivePattern(id);
+        setActiveProject(id);
       },
       bgFill: false,
     });
@@ -159,6 +166,7 @@ export function useReplContext() {
       }
       editor.setCode(code);
       setDocumentTitle(code);
+
       logger(`Welcome to Strudel! ${msg} Press play or hit ctrl+enter to run it!`, 'highlight');
     });
 
@@ -206,9 +214,18 @@ export function useReplContext() {
     await prebake(); // declare default samples
   };
 
-  const handleUpdate = async (patternData, reset = false) => {
-    setViewingPatternData(patternData);
-    editorRef.current.setCode(patternData.code);
+  const saveChanges = () => {
+    let project = getViewingProjectData();
+    if(project?.activePattern) {
+      project.activePattern.code = context.editorRef.current.code;
+      project.patterns[project.activePattern.id] = project.activePattern;
+    }
+    return userProject.update(project.id, project);
+  }
+
+  const handleUpdate = async (projectData, reset = false) => {
+    setViewingProjectData(projectData);
+    editorRef.current.setCode(projectData.activePattern.code);
     if (reset) {
       await resetEditor();
       handleEvaluate();
@@ -216,14 +233,14 @@ export function useReplContext() {
   };
 
   const handleEvaluate = () => {
-    editorRef.current.evaluate();
+    if(editorRef.current.code) editorRef.current.evaluate();
   };
 
   const handleExport = async (begin, end, sampleRate, maxPolyphony, multiChannelOrbits, downloadName = undefined) => {
     await editorRef.current.evaluate(false);
     editorRef.current.repl.scheduler.stop();
     await renderPatternAudio(
-      editorRef.current.repl.state.pattern,
+      editorRef.current.repl.state.project.activePattern,
       editorRef.current.repl.scheduler.cps,
       begin,
       end,
@@ -243,11 +260,11 @@ export function useReplContext() {
     });
   };
   const handleShuffle = async () => {
-    const patternData = await getRandomTune();
-    const code = patternData.code;
-    logger(`[repl] ✨ loading random tune "${patternData.id}"`);
-    setActivePattern(patternData.id);
-    setViewingPatternData(patternData);
+    const projectData = await getRandomProject();
+    const code = projectData.activePattern.code;
+    logger(`[repl] ✨ loading random tune "${projectData.id}"`);
+    setActiveProject(projectData.id);
+    setViewingProjectData(projectData);
     await resetEditor();
     editorRef.current.setCode(code);
     editorRef.current.repl.evaluate(code);
@@ -265,6 +282,7 @@ export function useReplContext() {
     pending,
     isDirty,
     activeCode,
+    saveChanges,
     handleTogglePlay,
     handleUpdate,
     handleShuffle,

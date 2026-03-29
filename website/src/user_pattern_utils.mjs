@@ -215,3 +215,7 @@ export async function exportPatterns() {
   downloadLink.click();
   document.body.removeChild(downloadLink);
 }
+
+export function patternToProject(pattern){
+  return {} // TODO: Implement
+}

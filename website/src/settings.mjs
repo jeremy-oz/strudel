@@ -61,6 +61,7 @@ export const defaultSettings = {
   isPanelPinned: false,
   isPanelOpen: true,
   userPatterns: '{}',
+  userProjects: '{}',
   prebakeScript: initialPrebakeScript,
   audioEngineTarget: audioEngineTargets.webaudio,
   isButtonRowHidden: false,
@@ -88,6 +89,14 @@ export const $settings = computed(settingsMap, (state) => {
     data.id = data.id ?? key;
     userPatterns[key] = data;
   });
+
+  const userProjects = JSON.parse(state.userProjects);
+  Object.keys(userProjects).forEach((key) => {
+    const data = userProjects[key];
+    data.id = data.id ?? key;
+    userProjects[key] = data;
+  });
+
   return {
     ...state,
     isZen: parseBoolean(state.isZen),
@@ -111,6 +120,7 @@ export const $settings = computed(settingsMap, (state) => {
     isPanelPinned: parseBoolean(state.isPanelPinned),
     isPanelOpen: parseBoolean(state.isPanelOpen),
     userPatterns: userPatterns,
+    userProjects: userProjects,
     multiChannelOrbits: parseBoolean(state.multiChannelOrbits),
     includePrebakeScriptInShare: parseBoolean(state.includePrebakeScriptInShare),
     patternAutoStart: isUdels()

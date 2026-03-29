@@ -1,0 +1,52 @@
+// type Props = {
+//   containerRef:  React.MutableRefObject<HTMLElement | null>,
+//   editorRef:  React.MutableRefObject<HTMLElement | null>,
+//   init: () => void
+// }
+import cx from '@src/cx.mjs';
+import {
+  exportProjects,
+  importProjects,
+  projectFilterName,
+  useActiveProject,
+  useViewingProjectData,
+  userProject
+} from '../../user_project_utils.mjs';
+
+
+function PatternTab({ label, isSelected, onClick }) {
+  return (
+    <>
+      <button
+        onClick={onClick}
+        className={cx(
+          'h-10 px-2 text-sm border-t-2 border-t-transparent text-foreground cursor-pointer hover:opacity-50 flex items-center space-x-1 border-b-2',
+          isSelected ? 'border-foreground' : 'border-transparent',
+        )}
+      >
+        {label}
+      </button>
+    </>
+  );
+}
+
+export function PatternSelect({ context }) {
+  //const { isPanelOpen, activeFooter: tab } = useSettings();
+  const { handleUpdate } = context;
+  const activeProject = useActiveProject();
+  const activeProjectData = userProject.getProjectData(activeProject);
+  if (!activeProjectData?.patterns) { return null; }
+  return (
+    <div className="px-2 w-full flex select-none max-w-full h-10 max-h-10 min-h-10 overflow-auto items-center">
+      {Object.keys(activeProjectData.patterns).map((key) => {
+        //const val = tabNames[key];
+        return <PatternTab key={key} isSelected={key === activeProjectData.activePattern.id} label={key} onClick={() => {
+          context.saveChanges();
+          console.log(userProject.getProjectData(activeProject))
+          const { data } = userProject.setActivePattern(activeProject, key);
+          handleUpdate(data);
+        }} />;
+      })}
+    </div>
+  );
+}

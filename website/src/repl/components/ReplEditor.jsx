@@ -1,6 +1,9 @@
 import { Code } from '@src/repl/components/Code';
+import { PatternSelect } from '@src/repl/components/PatternSelect';
+
 import Loader from '@src/repl/components/Loader';
 import { BottomPanel, MainPanel, RightPanel } from '@src/repl/components/panel/Panel';
+
 import UserFacingErrorMessage from '@src/repl/components/UserFacingErrorMessage';
 import { useSettings } from '@src/settings.mjs';
 
@@ -22,7 +25,11 @@ export default function ReplEditor(Props) {
         {/* <MainPanel context={context} isEmbedded={isEmbedded} className="hidden sm:block" /> */}
         <MainPanel context={context} isEmbedded={isEmbedded} />
         <div className="flex overflow-hidden h-full">
-          <Code containerRef={containerRef} editorRef={editorRef} init={init} />
+          <div className="flex flex-col grow">
+            <PatternSelect context={context} />
+            <Code containerRef={containerRef} editorRef={editorRef} init={init} />
+          </div>
+
           {!isZen && panelPosition === 'right' && <RightPanel context={context} />}
         </div>
       </div>

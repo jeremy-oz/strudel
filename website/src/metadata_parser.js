@@ -36,3 +36,13 @@ export function getMetadata(raw_code) {
 
   return tags;
 }
+
+export function getProjectMetadata(project) {
+  let tags = {}
+  project.patterns.foreach((pattern) => {
+    const newTags = getMetadata(pattern.code);
+    tags = {...tags, newTags}; 
+  })
+  return tags;
+}
+
