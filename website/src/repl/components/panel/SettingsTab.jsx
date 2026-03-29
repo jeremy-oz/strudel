@@ -148,7 +148,7 @@ function MainSettingsContent({ started }) {
     isMultiCursorEnabled,
     patternAutoStart,
     isBlockBasedEvalEnabled,
-    isPatternCycleSyncEnabled,
+    isPatternCycleSyncPrimary,
   } = useSettings();
   const shouldAlwaysSync = isUdels();
   const canChangeAudioDevice = AudioContext.prototype.setSinkId != null;
@@ -334,9 +334,9 @@ function MainSettingsContent({ started }) {
           value={patternAutoStart}
         />
         <Checkbox
-          label="Sync pattern changes to cycle (rather than immediate) (EXPIRIMENTAL)"
-          onChange={(cbEvent) => settingsMap.setKey('isPatternCycleSyncEnabled', cbEvent.target.checked)}
-          value={isPatternCycleSyncEnabled}
+          label="set primary eval (ctrl+enter) to updated synced to cycle. (secondary = ctrl+shift+enter) (EXPRIMENTAL)"
+          onChange={(cbEvent) => settingsMap.setKey('isPatternCycleSyncPrimary', cbEvent.target.checked)}
+          value={isPatternCycleSyncPrimary}
         />
       </FormItem>
       <FormItem label="Zen Mode">Try clicking the logo in the top left!</FormItem>

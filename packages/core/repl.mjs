@@ -45,7 +45,7 @@ export function repl({
     started: false,
   };
 
-  let isPatternCycleSyncEnabled = false;
+  let isPatternCycleSyncPrimary = false;
 
   const transpilerOptions = {
     id,
@@ -396,11 +396,15 @@ export function repl({
     });
   };
 
-  const evaluate = async (code, autostart = true) => {
+  const evaluateCycleSync = async (code, autostart = true) => evaluate(code, autostart, true);
+
+  const evaluate = async (code, autostart = true, secondary = false) => {
     if (!code) {
       throw new Error('no code to evaluate');
     }
     try {
+      let cyc = isPatternCycleSyncPrimary;
+      if (secondary) cyc = !cyc;
       let started = scheduler.started;
       updateState({ code, pending: true });
       await injectPatternMethods();
@@ -424,7 +428,7 @@ export function repl({
 
       logger(`[eval] code updated`);
 
-      if (isPatternCycleSyncEnabled && started) {
+      if (cyc && started) {
         let now = scheduler.now();
         // Calculation: Math.ceil(now) = beginning of next cycle
         // - now *1/cps gets seconds until next cycle,
@@ -454,11 +458,13 @@ export function repl({
     }
   };
 
-  const evaluateBlock = async (code, autostart = true, options = {}) => {
+  const evaluateBlock = async (code, autostart = true, options = {}, secondary = false) => {
     if (!code) {
       throw new Error('no code to evaluate');
     }
     try {
+      let cyc = isPatternCycleSyncPrimary;
+      if (secondary) cyc = !cyc;
       let started = scheduler.started;
       updateState({ code, pending: true });
       await injectPatternMethods();
@@ -547,7 +553,7 @@ export function repl({
       pattern = applyPatternTransforms(pattern);
 
       logger(`[eval] code updated`);
-      if (isPatternCycleSyncEnabled && started) {
+      if (cyc && started) {
         let now = scheduler.now();
         // Calculation: Math.ceil(now) = beginning of next cycle
         // - now *1/cps gets seconds until next cycle,
@@ -579,11 +585,12 @@ export function repl({
 
   const setCode = (code) => updateState({ code });
   const setPatternSync = (bool) => {
-    isPatternCycleSyncEnabled = bool;
+    isPatternCycleSyncPrimary = bool;
   };
   return {
     scheduler,
     evaluate,
+    evaluateCycleSync,
     evaluateBlock,
     start,
     stop,

@@ -33,7 +33,7 @@ export function getBlockAt(code, cursor) {
   return null;
 }
 
-export const evalBlock = (strudelMirror) => {
+export const evalBlock = (strudelMirror, secondary = false) => {
   const { state } = strudelMirror.editor;
   const code = state.doc.toString();
   const cursor = state.selection.main.head;
@@ -44,7 +44,7 @@ export const evalBlock = (strudelMirror) => {
     if (block) {
       // Flash the block being evaluated
       strudelMirror.flash(200, { from: a, to: b });
-      strudelMirror.repl.evaluateBlock(block, true, { range });
+      strudelMirror.repl.evaluateBlock(block, true, { range }, secondary);
     }
   }
   return true;

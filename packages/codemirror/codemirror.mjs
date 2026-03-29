@@ -25,6 +25,7 @@ import { getSliderWidgets, sliderPlugin, updateSliderWidgets } from './slider.mj
 import { activateTheme, initTheme, theme } from './themes.mjs';
 import { isTooltipEnabled } from './tooltip.mjs';
 import { getActiveWidgets, updateWidgets, widgetPlugin } from './widget.mjs';
+import { parseBoolean } from '@src/settings.mjs';
 
 export { toggleBlockComment, toggleBlockCommentByLine, toggleComment, toggleLineComment } from '@codemirror/commands';
 
@@ -65,7 +66,7 @@ export const defaultSettings = {
   isTabIndentationEnabled: false,
   isMultiCursorEnabled: false,
   isBlockBasedEvalEnabled: false,
-  isPatternCycleSyncEnabled: false,
+  isPatternCycleSyncPrimary: false,
   theme: 'strudelTheme',
   fontFamily: 'monospace',
   fontSize: 18,
@@ -77,7 +78,16 @@ export const codemirrorSettings = persistentAtom('codemirror-settings', defaultS
 });
 
 // https://codemirror.net/docs/guide/
-export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, root, mondo, strudelMirror }) {
+export function initEditor({
+  initialCode = '',
+  onChange,
+  onEvaluate,
+  onEvaluateCycleSync,
+  onStop,
+  root,
+  mondo,
+  strudelMirror,
+}) {
   const settings = codemirrorSettings.get();
   const initialSettings = Object.keys(compartments).map((key) =>
     compartments[key].of(extensions[key](parseBooleans(settings[key]))),
@@ -114,6 +124,18 @@ export function initEditor({ initialCode = '', onChange, onEvaluate, onStop, roo
                 return true;
               } else {
                 return onEvaluate?.();
+              }
+            },
+          },
+          {
+            key: 'Ctrl-Shift-Enter',
+            run: () => {
+              // issue with referencing settings, this works more reliably
+              if (strudelMirror?.isBlockBasedEvalEnabled) {
+                evalBlock(strudelMirror, true);
+                return true;
+              } else {
+                return onEvaluateCycleSync?.();
               }
             },
           },
@@ -189,7 +211,7 @@ export class StrudelMirror {
     this.id = id || s4();
     this.solo = solo;
     this.isBlockBasedEvalEnabled = false; // Will be updated via updateSettings()
-    this.isPatternCycleSyncEnabled = false;
+    this.isPatternCycleSyncPrimary = false;
 
     this.drawer = new Drawer((haps, time, _, painters) => {
       const currentFrame = haps.filter((hap) => hap.isActive(time));
@@ -263,11 +285,12 @@ export class StrudelMirror {
       onChange: (v) => {
         if (v.docChanged) {
           this.code = v.state.doc.toString();
-          this.repl.setPatternSync(this.isPatternCycleSyncEnabled);
+          this.repl.setPatternSync(this.isPatternCycleSyncPrimary);
           this.repl.setCode?.(this.code);
         }
       },
       onEvaluate: () => this.evaluate(),
+      onEvaluateCycleSync: () => this.evaluateCycleSync(),
       onStop: () => this.stop(),
       mondo: replOptions.mondo,
       strudelMirror: this,
@@ -349,6 +372,11 @@ export class StrudelMirror {
     await this.repl.evaluate(this.code, autostart);
   }
 
+  async evaluateCycleSync(autostart = true) {
+    this.flash();
+    await this.repl.evaluateCycleSync(this.code, autostart);
+  }
+
   async stop() {
     this.repl.stop();
   }
@@ -410,7 +438,7 @@ export class StrudelMirror {
     this.reconfigureExtension('isBlockBasedEvalEnabled', enabled);
   }
 
-  setPatternCycleSyncEnabled(enabled) {
+  setPatternCycleSyncPrimary(enabled) {
     this.reconfigureExtension('isPatternCycleSync', enabled);
   }
 
@@ -440,7 +468,7 @@ export class StrudelMirror {
       this.isBlockBasedEvalEnabled = parseBooleans(settings.isBlockBasedEvalEnabled);
     }
     if (settings.isBlockBasedEvalEnabled !== undefined) {
-      this.isPatternCycleSyncEnabled = parseBooleans(settings.isPatternCycleSyncEnabled);
+      this.isPatternCycleSyncPrimary = parseBooleans(settings.isPatternCycleSyncPrimary);
     }
     const updated = { ...codemirrorSettings.get(), ...settings };
     codemirrorSettings.set(updated);
