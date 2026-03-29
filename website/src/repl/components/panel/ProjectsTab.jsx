@@ -76,7 +76,7 @@ function ProjectButtons({ projects, activeProject, onClick, started }) {
     </div>
   );
 }
-export function PatternLabel({ pattern } /* : { pattern: Tables<'code'> } */) {
+export function PatternLabel({ pattern, includeAuthor } /* : { pattern: Tables<'code'> } */) {
   const meta = useMemo(() => getMetadata(pattern.code), [pattern]);
 
   let title = meta.title;
@@ -90,10 +90,11 @@ export function PatternLabel({ pattern } /* : { pattern: Tables<'code'> } */) {
   }
 
   const author = Array.isArray(meta.by) ? meta.by.join(',') : 'Anonymous';
-  return <>{`${title} by ${author.slice(0, 100)}`.slice(0, 60)}</>;
+  if(includeAuthor) { return <>{`${title} by ${author.slice(0, 100)}`.slice(0, 60)}</> }
+  else { return <>{`${title}`.slice(0, 60)}</>; }
 }
 
-function PatternButton({ showOutline, onClick, pattern, showHiglight }) {
+function PatternButton({ showOutline, onClick, pattern, showHiglight}) {
   return (
     <a
       className={cx(
@@ -103,7 +104,7 @@ function PatternButton({ showOutline, onClick, pattern, showHiglight }) {
       )}
       onClick={onClick}
     >
-      <PatternLabel pattern={pattern} />
+      <PatternLabel pattern={pattern} includeAuthor={true}/>
     </a>
   );
 }
