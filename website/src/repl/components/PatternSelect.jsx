@@ -42,7 +42,7 @@ export function PatternSelect({ context }) {
     <div className="px-2 w-full flex select-none max-w-full h-10 max-h-10 min-h-10 overflow-auto items-center">
       {Object.keys(activeProjectData.patterns).map((key) => {
         //const val = tabNames[key];
-        return <PatternTab key={key} isSelected={key === activeProjectData.activePattern.id} pattern={activeProjectData.patterns[key]} onClick={() => {
+        return <PatternTab key={key} isSelected={key === activeProjectData?.activePattern?.id} pattern={activeProjectData?.patterns[key]} onClick={() => {
           context.saveChanges();
           const { data } = userProject.setActivePattern(activeProject, key);
           handleUpdate(data);

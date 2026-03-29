@@ -144,6 +144,14 @@ export const userProject = {
     return this.update(id, data);
   },
 
+  deletePattern(projectID, patternID) {
+    const project = this.getProjectData(projectID);
+    delete project.patterns[patternID];
+    if(Object.entries(project.patterns).length != 0) { project.activePattern = Object.values(project.patterns)[0]; }
+    else { return this.delete(projectID); }
+    return this.update(projectID, project);
+  },
+
   setActivePattern(projectID, patternID) {
     const project = this.getProjectData(projectID);
     project.activePattern = project.patterns[patternID];

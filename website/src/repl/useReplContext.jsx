@@ -225,7 +225,8 @@ export function useReplContext() {
 
   const handleUpdate = async (projectData, reset = false) => {
     setViewingProjectData(projectData);
-    editorRef.current.setCode(projectData.activePattern.code);
+    if(projectData?.activePattern) editorRef.current.setCode(projectData.activePattern.code);
+    else editorRef.current.setCode("");
     if (reset) {
       await resetEditor();
       handleEvaluate();

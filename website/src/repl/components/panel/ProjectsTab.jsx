@@ -112,8 +112,7 @@ function PatternButton({ showOutline, onClick, pattern, showHiglight}) {
 function PatternButtons({ patterns, activePattern, onClick, started }) {
   const viewingProjectData = useViewingProjectData();
   //console.log(userProject.getAll(useActiveProject()))
-  const viewingPatternID = viewingProjectData.activePattern.id;
-
+  const viewingPatternID = viewingProjectData?.activePattern?.id;
 
   return (
     <div className="p-2">
@@ -234,8 +233,14 @@ export function ProjectsTab({ context }) {
         <ActionButton
           label="delete"
           onClick={() => {
-            const { data } = userProject.delete(viewingProjectID);
-            updateCodeWindow(context, { ...data, collection: userProject.collection });
+            if (activeView == "projects"){
+              const { data } = userProject.delete(viewingProjectID);
+              updateCodeWindow(context, data);
+            }
+            else {
+              const { data } = userProject.deletePattern(activeProject, viewingProjectData?.activePattern?.id);
+              updateCodeWindow(context, data);
+            }
           }}
         />
         <input
@@ -293,7 +298,7 @@ export function ProjectsTab({ context }) {
             }}
             patterns={visiblePatterns}
             started={context.started}
-            activePattern={activeProject.activePattern}
+            activePattern={userProject.getProjectData(activeProject)?.activePattern}
             viewingProjectID={viewingProjectID}
           />
         </div>
