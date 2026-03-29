@@ -1,4 +1,22 @@
-const ALLOW_MANY = ['by', 'url', 'genre', 'license', 'tag'];
+const ALLOW_MANY_PATTERN = ['by', 'url', 'genre', 'license', 'tag'];
+const ALLOW_MANY_PROJECT = ['title', ...ALLOW_MANY_PATTERN];
+
+function addTag(tags, tag, tag_value, allow_many_filter){
+  if (allow_many_filter.includes(tag)) {
+    let tag_list = tag_value;
+    if(!Array.isArray(tag_value)){
+      tag_list = tag_value
+        .split(/[,\n]/)
+        .map((t) => t.trim())
+        .filter((t) => t !== '');
+    }
+    tags[tag] = tag in tags ? tags[tag].concat(tag_list) : tag_list;
+    tags[tag] = [...new Set(tags[tag])];
+  } else {
+    tag_value = tag_value.replaceAll(/\s+/g, ' ');
+    tags[tag] = tag in tags ? tags[tag] + ' ' + tag_value : tag_value;
+  }
+}
 
 export function getMetadata(raw_code) {
   if (raw_code == null) {
@@ -21,16 +39,7 @@ export function getMetadata(raw_code) {
       tag = tag.trim();
       tag_value = (tag_value || '').replaceAll(/ +/g, ' ').trim();
 
-      if (ALLOW_MANY.includes(tag)) {
-        const tag_list = tag_value
-          .split(/[,\n]/)
-          .map((t) => t.trim())
-          .filter((t) => t !== '');
-        tags[tag] = tag in tags ? tags[tag].concat(tag_list) : tag_list;
-      } else {
-        tag_value = tag_value.replaceAll(/\s+/g, ' ');
-        tags[tag] = tag in tags ? tags[tag] + ' ' + tag_value : tag_value;
-      }
+      addTag(tags, tag, tag_value, ALLOW_MANY_PATTERN);
     }
   }
 
@@ -39,10 +48,12 @@ export function getMetadata(raw_code) {
 
 export function getProjectMetadata(project) {
   let tags = {}
-  project.patterns.foreach((pattern) => {
+  Object.values(project.patterns).forEach((pattern) => {
     const newTags = getMetadata(pattern.code);
-    tags = {...tags, newTags}; 
-  })
+    Object.entries(newTags).forEach(([tag, tag_value]) => {
+      addTag(tags, tag, tag_value, ALLOW_MANY_PROJECT);
+    });
+  });
   return tags;
 }
 

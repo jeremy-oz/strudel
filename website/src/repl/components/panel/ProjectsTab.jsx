@@ -21,9 +21,9 @@ import cx from '@src/cx.mjs';
 import { Textbox } from '@src/repl/components/panel/SettingsTab.jsx';
 
 export function ProjectLabel({ project } /* : { pattern: Tables<'code'> } */) {
-  /*const meta = useMemo(() => getProjectMetadata(project), [project]);
+  const meta = useMemo(() => getProjectMetadata(project), [project]);
 
-  let title = meta.title;
+  let title = meta.project;
   if (title == null) {
     const date = new Date(project.created_at);
     if (!isNaN(date)) {
@@ -34,9 +34,7 @@ export function ProjectLabel({ project } /* : { pattern: Tables<'code'> } */) {
   }
 
   const author = Array.isArray(meta.by) ? meta.by.join(',') : 'Anonymous';
-  return <>{`${title} by ${author.slice(0, 100)}`.slice(0, 60)}</>;*/
-  // TODO: use proper labeling
-  return <>{`${project.id}`.slice(0, 60)}</>;
+  return <>{`${title} by ${author.slice(0, 100)}`.slice(0, 60)}</>;
 }
 
 function ProjectButton({ showOutline, onClick, project, showHiglight }) {
