@@ -131,9 +131,13 @@ export function useReplContext() {
           const codeHasChanged = fullBufferCode !== viewingProjectData.code;
           if (codeHasChanged) {
             // fork example
-            const newProject = userProject.duplicate(data);
-            id = newProject.id;
-            setViewingProjectData(newProject.data);
+            const { data: emptyProject } = userProject.createAndAddToDB();
+            updatedPatternData.id = emptyProject.activePattern.id;
+            emptyProject.activePattern = updatedPatternData;
+            emptyProject.patterns = { [updatedPatternData.id]: updatedPatternData };
+            const { data: forkedProject } = userProject.update(emptyProject.id, emptyProject);
+            id = forkedProject.id;
+            setViewingProjectData(forkedProject);
           }
         } else {
           id = userProject.isValidID(id) ? id : createProjectID();
