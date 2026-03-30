@@ -104,8 +104,18 @@ export const userProject = {
     return { id, data };
   },
   duplicate(data) {
-    const newProject = this.create();
-    return this.update(newProject.id, { ...newProject.data, code: data.code });
+    const newProject = this.create().data;
+    newProject.patterns = {};
+    Object.values(data.patterns).forEach((pat) => {
+      let {id: dupID, data: duplicatedPat} = userPattern.duplicate(pat);
+      if(pat.id == "compiled"){
+        dupID = "compiled";
+        duplicatedPat.id = dupID;
+      }
+      newProject.patterns[dupID] = duplicatedPat;
+      if (pat.id == data.activePattern.id) { newProject.activePattern = newProject.patterns[dupID]; }
+    })
+    return this.update(newProject.id, { ...newProject });
   },
   clearAll() {
     confirmDialog(`This will delete all your projects. Are you really sure?`).then((r) => {
