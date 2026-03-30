@@ -147,10 +147,11 @@ export const userProject = {
     return { id: viewingID, data: userProjects[viewingID] };
   },
 
-  addPattern(id) {
+  addPattern(id, setActive=true) {
     const project = this.getProjectData(id);
-    const newPattern = userPattern.create();
-    const data = { ...project, patterns: {...project.patterns, [newPattern.id]: newPattern.data}};
+    const newPattern = userPattern.create().data;
+    const newActivePattern = !setActive ? project.activePattern : newPattern;
+    const data = { ...project, patterns: {...project.patterns, [newPattern.id]: newPattern}, activePattern: newActivePattern };
     return this.update(id, data);
   },
 
