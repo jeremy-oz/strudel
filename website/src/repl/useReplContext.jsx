@@ -175,7 +175,11 @@ export function useReplContext() {
       logger(`Welcome to Strudel! ${msg} Press play or hit ctrl+enter to run it!`, 'highlight');
     });
     editor.evaluate = async (autostart) => { 
-      const builtCode = handleImports(editor.code, getViewingProjectData());
+      saveChanges();
+      const activeProjectData = getViewingProjectData()
+      const { builtCode, data } = handleCompile(editor.code, activeProjectData);
+      editor.setCode(builtCode);
+      handleUpdate(data);
       editor.flash();
       editor.repl.evaluate(builtCode, autostart); 
     }
@@ -223,6 +227,20 @@ export function useReplContext() {
     await prebake(); // declare default samples
   };
 
+  const handleCompile = (code, activeProjectData) => {
+    let builtCode = handleImports(code, activeProjectData);
+    if (!builtCode.startsWith('// @title [compiled code]\n')) {
+      builtCode = '// @title [compiled code]\n' + builtCode;
+    }
+
+    activeProjectData.patterns["compiled"] = { ...activeProjectData.activePattern , id: "compiled"};
+    activeProjectData.patterns["compiled"].code = builtCode;
+
+    userProject.update(activeProjectData.id, activeProjectData);
+    const { data } = userProject.setActivePattern(activeProjectData.id, "compiled");
+
+    return { builtCode, data };
+  }
   const saveChanges = () => {
     let project = getViewingProjectData();
     if(project?.activePattern) {
@@ -299,6 +317,7 @@ export function useReplContext() {
     handleShare,
     handleEvaluate,
     handleExport,
+    handleCompile,
     init,
     error,
     editorRef,

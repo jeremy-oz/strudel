@@ -3,6 +3,7 @@
 //   editorRef:  React.MutableRefObject<HTMLElement | null>,
 //   init: () => void
 // }
+import { useMemo } from 'react';
 import cx from '@src/cx.mjs';
 import {
   exportProjects,
@@ -34,20 +35,32 @@ function PatternTab({ pattern, isSelected, onClick }) {
 
 export function PatternSelect({ context }) {
   //const { isPanelOpen, activeFooter: tab } = useSettings();
-  const { handleUpdate } = context;
+  const { handleUpdate, saveChanges, handleCompile } = context;
   const activeProject = useActiveProject();
-  const activeProjectData = userProject.getProjectData(activeProject);
+  let activeProjectData = userProject.getProjectData(activeProject);
   if (!activeProjectData?.patterns) { return null; }
   return (
     <div className="px-2 w-full flex select-none max-w-full h-10 max-h-10 min-h-10 overflow-auto items-center">
-      {Object.keys(activeProjectData.patterns).map((key) => {
+      {Object.keys(activeProjectData.patterns).filter(key => (key != "compiled")).map((key) => {
         //const val = tabNames[key];
         return <PatternTab key={key} isSelected={key === activeProjectData?.activePattern?.id} pattern={activeProjectData?.patterns[key]} onClick={() => {
-          context.saveChanges();
+          saveChanges();
           const { data } = userProject.setActivePattern(activeProject, key);
           handleUpdate(data);
         }} />;
       })}
+      <PatternTab key={"add"} isSelected={false} pattern={{code: '// @title [+]'}} onClick={() => {
+        const { data } = userProject.addPattern(activeProject);
+        handleUpdate(data);
+      }} />
+      {/* Button always at the far right */}
+      <div className="ml-auto">
+        <PatternTab key={"compiled"} isSelected={activeProjectData?.activePattern?.id == "compiled"} pattern={{code: '// @title [compiled code]'}} onClick={() => {
+          activeProjectData = saveChanges().data;
+          const { data } = handleCompile(activeProjectData.activePattern.code, activeProjectData)
+          handleUpdate(data);
+        }} />
+      </div>
     </div>
   );
 }
