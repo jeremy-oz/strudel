@@ -4,7 +4,7 @@ Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { code2hash, getPerformanceTimeSeconds, logger, silence } from '@strudel/core';
+import { getPerformanceTimeSeconds, logger, project2hash, silence } from '@strudel/core';
 import { getDrawContext } from '@strudel/draw';
 import { transpiler, evaluate } from '@strudel/transpiler';
 import {
@@ -115,11 +115,6 @@ export function useReplContext() {
         const fullBufferCode = editorRef.current?.code || code;
         setLatestCode(fullBufferCode);
 
-        try {
-          window.location.hash = '#' + code2hash(fullBufferCode);
-        } catch (e) {
-          console.warn('[useReplContext] Failed to update hash:', e.message);
-        }
         setDocumentTitle(fullBufferCode);
         const viewingProjectData = getViewingProjectData();
         setVersionDefaultsFrom(fullBufferCode);
@@ -147,6 +142,12 @@ export function useReplContext() {
           viewingProjectData.patterns[activePattern.id] = updatedPatternData;
           setViewingProjectData(userProject.update(id, updatedProjectData).data);
         }
+
+        try {
+          window.location.hash = '#' + project2hash(viewingProjectData);
+        } catch (e) {
+          console.warn('[useReplContext] Failed to update hash:', e.message);
+        }
         setActiveProject(id);
       },
       bgFill: false,
@@ -156,21 +157,31 @@ export function useReplContext() {
 
     // init settings
     initCode().then(async (decoded) => {
-      let code, msg;
-      if (decoded) {
-        code = decoded;
+      let project, msg;
+      /*const activeProjectData = getViewingProjectData();
+      if(activeProjectData?.activePattern){
+        code = activeProjectData.activePattern.code;
         msg = `I have loaded the code from the URL.`;
-      } else if (latestCode) {
-        code = latestCode;
+      }*/
+      if (decoded) {
+        project = decoded;
+        msg = `I have loaded the code from the URL.`;
+      } else if (latestCode) { // TODO: convert to latestProject
+        //code = latestCode;
         msg = `Your last session has been loaded!`;
       } else {
         /* const { code: randomTune, name } = await getRandomTune();
         code = randomTune; */
-        code = '$: s("[bd <hh oh>]*2").bank("tr909").dec(.4)';
+        //code = '$: s("[bd <hh oh>]*2").bank("tr909").dec(.4)';
+        project = userProject.createAndAddToDB().data;
         msg = `Default code has been loaded`;
       }
-      editor.setCode(code);
-      setDocumentTitle(code);
+      if(!userProject.exists(project.id)){
+        project = userProject.duplicate(project).data;
+      }
+      setViewingProjectData(project);
+      editor.setCode(project.activePattern.code);
+      setDocumentTitle(project.activePattern.code);
 
       logger(`Welcome to Strudel! ${msg} Press play or hit ctrl+enter to run it!`, 'highlight');
     });

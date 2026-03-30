@@ -1,4 +1,4 @@
-import { code2hash, errorLogger, evalScope, hash2code, logger } from '@strudel/core';
+import { code2hash, errorLogger, evalScope, project2hash, hash2project, logger } from '@strudel/core';
 import { settingPatterns } from '../settings.mjs';
 import { setVersionDefaults } from '@strudel/webaudio';
 import { getMetadata } from '../metadata_parser';
@@ -20,16 +20,18 @@ let dbLoaded;
 } */
 
 export async function initCode() {
+  // TODO: implement backwards compatability to allow code hashes
   // load code from url hash (either short hash from database or decode long hash)
   try {
     const initialUrl = window.location.href;
     const hash = initialUrl.split('?')[1]?.split('#')?.[0]?.split('&')[0];
-    const codeParam = window.location.href.split('#')[1] || '';
-    if (codeParam) {
+    const projectParam = window.location.href.split('#')[1] || '';
+    if (projectParam) {
       // looking like https://strudel.cc/#ImMzIGUzIg%3D%3D (hash length depends on code length)
-      return hash2code(codeParam);
+      return hash2project(projectParam);
     } else if (hash) {
       // looking like https://strudel.cc/?J01s5i1J0200 (fixed hash length)
+      // TODO: convert to project, currently will not work
       return supabase
         .from('code_v1')
         .select('code')

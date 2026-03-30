@@ -358,6 +358,15 @@ export function base64ToUnicode(base64String) {
   return decodedText;
 }
 
+export function project2hash(project) {
+  return encodeURIComponent(unicodeToBase64(JSON.stringify(project)));
+  //return '#' + encodeURIComponent(btoa(code));
+}
+export function hash2project(hash) {
+  return JSON.parse(base64ToUnicode(decodeURIComponent(hash)));
+  //return atob(decodeURIComponent(codeParam || ''));
+}
+
 export function code2hash(code) {
   return encodeURIComponent(unicodeToBase64(code));
   //return '#' + encodeURIComponent(btoa(code));
