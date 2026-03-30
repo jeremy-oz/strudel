@@ -265,7 +265,10 @@ export function useReplContext() {
 
   const handleUpdate = async (projectData, reset = false) => {
     setViewingProjectData(projectData);
-    if(projectData?.activePattern) editorRef.current.setCode(projectData.activePattern.code);
+    if(projectData?.activePattern) {
+      editorRef.current.setCode(projectData.activePattern.code);
+      settingsMap.setKey("isReadOnly", projectData.activePattern.id == "compiled");
+    }
     else editorRef.current.setCode("");
     if (reset) {
       await resetEditor();

@@ -48,6 +48,7 @@ export const extensions = {
           EditorView.clickAddsSelectionRange.of((ev) => ev.metaKey || ev.ctrlKey),
         ]
       : [],
+  isReadOnly: (on) => (on ? [EditorState.readOnly.of(true)]: [EditorState.readOnly.of(false)]),
 };
 export const compartments = Object.fromEntries(Object.keys(extensions).map((key) => [key, new Compartment()]));
 
@@ -65,6 +66,7 @@ export const defaultSettings = {
   isTabIndentationEnabled: false,
   isMultiCursorEnabled: false,
   isBlockBasedEvalEnabled: false,
+  isReadOnly: false,
   theme: 'strudelTheme',
   fontFamily: 'monospace',
   fontSize: 18,

@@ -70,6 +70,7 @@ export const defaultSettings = {
   multiChannelOrbits: false,
   includePrebakeScriptInShare: true,
   settingsTab: 'settings',
+  isReadOnly: true,
 };
 
 let search = null;
@@ -128,6 +129,7 @@ export const $settings = computed(settingsMap, (state) => {
       : state.patternAutoStart === undefined
         ? true
         : parseBoolean(state.patternAutoStart),
+    isReadOnly: parseBoolean(state.isReadOnly)
   };
 });
 
