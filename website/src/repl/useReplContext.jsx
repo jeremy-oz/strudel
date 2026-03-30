@@ -166,10 +166,11 @@ export function useReplContext() {
       if (decoded) {
         project = decoded;
         msg = `I have loaded the code from the URL.`;
-      } else if (latestCode) { // TODO: convert to latestProject
+      } /*else if (latestCode) { // TODO: convert to latestProject
         //code = latestCode;
         msg = `Your last session has been loaded!`;
-      } else {
+      } */
+     else {
         /* const { code: randomTune, name } = await getRandomTune();
         code = randomTune; */
         //code = '$: s("[bd <hh oh>]*2").bank("tr909").dec(.4)';
