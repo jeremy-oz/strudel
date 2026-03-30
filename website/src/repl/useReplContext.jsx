@@ -180,6 +180,7 @@ export function useReplContext() {
         project = userProject.duplicate(project).data;
       }
       setViewingProjectData(project);
+      setActiveProject(project.id);
       editor.setCode(project.activePattern.code);
       setDocumentTitle(project.activePattern.code);
 
