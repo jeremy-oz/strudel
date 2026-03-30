@@ -21,6 +21,14 @@ const octavesInterval = (octaves) => (octaves <= 0 ? -1 : 1) + octaves * 7 + 'P'
 
 function getScale(scaleName) {
   scaleName = scaleName.replaceAll(':', ' ');
+  let names = Scale.names();
+  for (let name of names) {
+    let m = scaleName.match(name.replace(/'/, ''));
+    if (m) {
+      scaleName = scaleName.replace(m[0], name);
+    }
+  }
+
   const scale = Scale.get(scaleName);
   const { tonic, empty } = scale;
   if ((empty && isNote(scaleName)) || (empty && !tonic)) {
