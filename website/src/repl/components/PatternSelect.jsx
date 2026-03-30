@@ -50,6 +50,7 @@ export function PatternSelect({ context }) {
         }} />;
       })}
       <PatternTab key={"add"} isSelected={false} pattern={{code: '// @title [+]'}} onClick={() => {
+        saveChanges();
         const { data } = userProject.addPattern(activeProject);
         handleUpdate(data);
       }} />
