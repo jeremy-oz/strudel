@@ -42,6 +42,7 @@ import { setInterval, clearInterval } from 'worker-timers';
 import { getMetadata } from '../metadata_parser';
 import { debugAudiograph } from './audiograph';
 import { getViewingPatternData } from '@src/user_pattern_utils.mjs';
+import { handleImports } from './importHandler';
 
 const { latestCode, maxPolyphony, audioDeviceName, multiChannelOrbits } = settingsMap.get();
 let modulesLoading, presets, drawContext, clearCanvas, audioReady;
@@ -173,7 +174,11 @@ export function useReplContext() {
 
       logger(`Welcome to Strudel! ${msg} Press play or hit ctrl+enter to run it!`, 'highlight');
     });
-
+    editor.evaluate = async (autostart) => { 
+      const builtCode = handleImports(editor.code, getViewingProjectData());
+      editor.flash();
+      editor.repl.evaluate(builtCode, autostart); 
+    }
     editorRef.current = editor;
   }, []);
 
@@ -245,7 +250,7 @@ export function useReplContext() {
     await editorRef.current.evaluate(false);
     editorRef.current.repl.scheduler.stop();
     await renderPatternAudio(
-      editorRef.current.repl.state.project.activePattern,
+      editorRef.current.repl.state.pattern,
       editorRef.current.repl.scheduler.cps,
       begin,
       end,
