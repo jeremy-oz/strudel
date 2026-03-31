@@ -197,6 +197,7 @@ let defaultDefaultValues = {
   byteBeatExpression: '0',
   delayfeedback: 0.5,
   delaysync: 3 / 16,
+  delaymodrate: 1,
   orbit: 1,
   i: 1,
   velocity: 1,
@@ -504,6 +505,12 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     delayfeedback = getDefaultValue('delayfeedback'),
     delaysync = getDefaultValue('delaysync'),
     delaytime,
+    delaymod,
+    delaymodrate = getDefaultValue('delaymodrate'),
+    delaylpf,
+    delayhpf,
+    delaydrive,
+    pingpong,
     orbit = getDefaultValue('orbit'),
     bus,
     busgain = getDefaultValue('busgain'),
@@ -620,9 +627,15 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
       tremolodepth = getDefaultValue('tremolodepth'),
       phaserdepth = getDefaultValue('phaserdepth'),
       delay = getDefaultValue('delay'),
-      delayfeedback = getDefaultValue('delayfeedback'),
+      delayfeedback,
       delaysync = getDefaultValue('delaysync'),
       delaytime,
+      delaymod,
+      delaymodrate = getDefaultValue('delaymodrate'),
+      delaylpf,
+      delayhpf,
+      delaydrive,
+      pingpong,
       i = getDefaultValue('i'),
     } = fx;
     gain = applyGainCurve(nanFallback(gain, 1));
@@ -886,8 +899,16 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
     // delay
     if (key !== 'main' && delay > 0 && delaytime > 0 && delayfeedback > 0) {
       const dry = gainNode(1);
-      delayfeedback = clamp(delayfeedback, 0, 0.98);
-      const delayNode = ac.createFeedbackDelay(1, delaytime, delayfeedback);
+      const delayNode = ac.createFeedbackDelay({
+        time: delaytime,
+        feedback: delayfeedback,
+        modDepth: delaymod,
+        modRate: delaymodrate,
+        lpFreq: delaylpf,
+        hpFreq: delayhpf,
+        drive: delaydrive,
+        pingpong,
+      });
       const wetDelay = gainNode(delay);
       const dryDelay = gainNode(fx.dry ?? 1);
       const sum = new GainNode(ac, { gain: 1, channelCount: 2, channelCountMode: 'explicit' });
@@ -896,7 +917,6 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
         .connect(dryDelay, delayNode)
         .connectOne(1, wetDelay) // connect delayNode -> wetDelay
         .connect(sum);
-      chain.audioNodes.push(delayNode.feedbackGain, delayNode.delayGain);
       fxNodes['delay'] = [delayNode];
       fxNodes['delay_mix'] = [wetDelay];
     }
@@ -950,7 +970,19 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
 
   // delay
   if (delay > 0 && delaytime > 0 && delayfeedback > 0) {
-    const delayNode = orbitBus.getDelay(delaytime, delayfeedback, t);
+    const delayNode = orbitBus.getDelay(
+      {
+        time: delaytime,
+        feedback: delayfeedback,
+        modDepth: delaymod,
+        modRate: delaymodrate,
+        lpFreq: delaylpf,
+        hpFreq: delayhpf,
+        drive: delaydrive,
+        pingpong,
+      },
+      t,
+    );
     nodes.main['delay'] = [delayNode];
     const delaySend = orbitBus.sendDelay(post, delay);
     nodes.main['delay_mix'] = [delaySend];

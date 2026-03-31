@@ -1090,6 +1090,101 @@ class EnvelopeProcessor extends AudioWorkletProcessor {
 
 registerProcessor('envelope-processor', EnvelopeProcessor);
 
+const DELAY_MAX_SECONDS = 1;
+
+class FeedbackDelayProcessor extends AudioWorkletProcessor {
+  static get parameterDescriptors() {
+    return [
+      { name: 'time', defaultValue: 0.3, minValue: 0.001, maxValue: DELAY_MAX_SECONDS, automationRate: 'a-rate' },
+      { name: 'feedback', defaultValue: 0, minValue: 0, maxValue: 0.995, automationRate: 'k-rate' },
+      { name: 'lpFreq', defaultValue: 20000, minValue: 20, maxValue: 20000, automationRate: 'k-rate' },
+      { name: 'hpFreq', defaultValue: 20, minValue: 20, maxValue: 20000, automationRate: 'k-rate' },
+      { name: 'drive', defaultValue: 0, minValue: 0, maxValue: 10, automationRate: 'k-rate' },
+      { name: 'pingpong', defaultValue: 0.5, minValue: 0, maxValue: 1, automationRate: 'k-rate' },
+      { name: 'usePingpong', defaultValue: 0, minValue: 0, maxValue: 1, automationRate: 'k-rate' },
+    ];
+  }
+
+  constructor() {
+    super();
+    const maxSamples = Math.ceil(DELAY_MAX_SECONDS * sampleRate) + 2;
+    this._bufL = new Float32Array(maxSamples);
+    this._bufR = new Float32Array(maxSamples);
+    this._size = maxSamples;
+    this._write = 0;
+    this._lp = [0, 0];
+    this._hp = [0, 0];
+  }
+
+  process(inputs, outputs, parameters) {
+    const inL = inputs[0]?.[0];
+    const inR = inputs[0]?.[1] ?? inL;
+    const outL = outputs[0][0];
+    const outR = outputs[0][1] ?? null;
+
+    const time = parameters.time;
+    const feedback = parameters.feedback[0];
+    const pingpong = parameters.pingpong[0];
+    const usePingpong = parameters.usePingpong[0] >= 0.5;
+
+    const lpfc = clamp(parameters.lpFreq[0], 20, sampleRate / 2 - 1);
+    const hpfc = clamp(parameters.hpFreq[0], 20, sampleRate / 2 - 1);
+    const lpc = Math.min(2 * Math.sin(lpfc * PI * INVSR), 1);
+    const hpc = Math.min(2 * Math.sin(hpfc * PI * INVSR), 1);
+    const drive = Math.expm1(parameters.drive[0]);
+
+    const preGain = 1 + drive;
+    const panGainL = usePingpong ? Math.cos(pingpong * PI * 0.5) : 1;
+    const panGainR = usePingpong ? Math.sin(pingpong * PI * 0.5) : 1;
+
+    let lpL = this._lp[0];
+    let lpR = this._lp[1];
+    let hpL = this._hp[0];
+    let hpR = this._hp[1];
+
+    for (let i = 0; i < blockSize; i++) {
+      const delaySamples = clamp(pv(time, i) * sampleRate, 1, this._size - 2);
+
+      const readF = (this._write - delaySamples + this._size * 2) % this._size;
+      const r0 = Math.floor(readF);
+      const r1 = (r0 + 1) % this._size;
+      const t = readF - r0;
+
+      const rawL = this._bufL[r0] + t * (this._bufL[r1] - this._bufL[r0]);
+      const rawR = this._bufR[r0] + t * (this._bufR[r1] - this._bufR[r0]);
+
+      lpL += ((usePingpong ? rawR : rawL) - lpL) * lpc;
+      hpL += (lpL - hpL) * hpc;
+      const filtL = lpL - hpL;
+
+      lpR += ((usePingpong ? rawL : rawR) - lpR) * lpc;
+      hpR += (lpR - hpR) * hpc;
+      const filtR = lpR - hpR;
+
+      // saturation
+      const satL = fast_tanh(filtL);
+      const satR = fast_tanh(filtR);
+
+      this._bufL[this._write] = (inL?.[i] ?? 0) * preGain * panGainL + satL * feedback;
+      this._bufR[this._write] = (inR?.[i] ?? 0) * preGain * panGainR + satR * feedback;
+
+      outL[i] = satL;
+      if (outR) outR[i] = satR;
+
+      this._write = (this._write + 1) % this._size;
+    }
+
+    this._lp[0] = lpL;
+    this._lp[1] = lpR;
+    this._hp[0] = hpL;
+    this._hp[1] = hpR;
+
+    return true;
+  }
+}
+
+registerProcessor('feedback-delay-processor', FeedbackDelayProcessor);
+
 export const WarpMode = Object.freeze({
   NONE: 0,
   ASYM: 1,

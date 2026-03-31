@@ -94,9 +94,15 @@ const CONTROL_TARGETS = {
 
   // ORBIT EFFECTS
   delay: { node: 'delay_mix', param: 'gain' },
-  delaytime: { node: 'delay', param: 'delayTime' },
+  delaytime: { node: 'delay', param: 'time' },
   delayfeedback: { node: 'delay', param: 'feedback' },
-  delaysync: { node: 'delay', param: 'delayTime' },
+  delaysync: { node: 'delay', param: 'time' },
+  delaymod: { node: 'delay', param: 'modDepth' },
+  delaymodrate: { node: 'delay', param: 'modRate' },
+  delaylpf: { node: 'delay', param: 'lpFreq' },
+  delayhpf: { node: 'delay', param: 'hpFreq' },
+  delaydrive: { node: 'delay', param: 'drive' },
+  pingpong: { node: 'delay', param: 'pingpong' },
   dry: { node: 'dry', param: 'gain' },
   room: { node: 'room_mix', param: 'gain' },
   djf: { node: 'djf', param: 'value' },

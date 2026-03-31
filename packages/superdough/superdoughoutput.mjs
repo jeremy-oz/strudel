@@ -50,19 +50,14 @@ export class Orbit {
     return this.djfNode;
   }
 
-  getDelay(delaytime = 0, feedback = 0.5, t) {
-    const maxfeedback = 0.98;
-    if (feedback > maxfeedback) {
-      //logger(`feedback was clamped to ${maxfeedback} to save your ears`);
-    }
-    feedback = clamp(feedback, 0, 0.98);
+  getDelay(params, t) {
     if (this.delayNode == null) {
-      this.delayNode = this.audioContext.createFeedbackDelay(1, delaytime, feedback);
+      this.delayNode = this.audioContext.createFeedbackDelay(params);
       this.delayNode.connect(this.summingNode);
-      this.delayNode.start?.(t); // for some reason, this throws when audion extension is installed..
+    //   this.delayNode.start?.(t); // for some reason, this throws when audion extension is installed..
+    } else {
+        this.delayNode.update(params, t);
     }
-    this.delayNode.delayTime.value !== delaytime && this.delayNode.delayTime.setValueAtTime(delaytime, t);
-    this.delayNode.feedback.value !== feedback && this.delayNode.feedback.setValueAtTime(feedback, t);
     return this.delayNode;
   }
 
