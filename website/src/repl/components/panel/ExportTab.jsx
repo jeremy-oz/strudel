@@ -29,6 +29,7 @@ export default function ExportTab(Props) {
   const [endCycle, setEndCycle] = useState(1);
   const [sampleRate, setSampleRate] = useState(48000);
   const [multiChannelOrbits, setMultiChannelOrbits] = useState(true);
+  const [preloading, setPreloading] = useState(false);
   const [maxPolyphony, setMaxPolyphony] = useState(1024);
   const [exporting, setExporting] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -155,6 +156,17 @@ export default function ExportTab(Props) {
             value={multiChannelOrbits}
           />
         </div>
+        <div>
+          <Checkbox
+            label="Preload"
+            onChange={(cbEvent) => {
+              const val = cbEvent.target.checked;
+              setPreloading(val);
+            }}
+            disabled={exporting}
+            value={preloading}
+          />
+        </div>
         <button
           className={cx('bg-background p-2 w-full rounded-md hover:opacity-75 relative', exporting && 'opacity-50')}
           disabled={exporting}
@@ -163,7 +175,7 @@ export default function ExportTab(Props) {
             setTimeout(refreshProgress, 2000);
             const modal = document.getElementById('exportProgressModal');
             modal.showModal();
-            await handleExport(startCycle, endCycle, sampleRate, maxPolyphony, multiChannelOrbits, downloadName)
+            await handleExport(startCycle, endCycle, sampleRate, maxPolyphony, multiChannelOrbits, downloadName, preloading)
               .then(() => {
                 const modal = document.getElementById('exportProgressModal');
                 modal.close();

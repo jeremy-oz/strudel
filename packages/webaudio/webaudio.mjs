@@ -46,6 +46,7 @@ export async function renderPatternAudio(
   maxPolyphony,
   multiChannelOrbits,
   downloadName = undefined,
+  preloading = false
 ) {
   let audioContext = getAudioContext();
   await audioContext.close();
@@ -80,26 +81,32 @@ export async function renderPatternAudio(
   }
   logger('[webaudio] start rendering');
 
-  return audioContext
-    .startRendering()
-    .then((renderedBuffer) => {
-      const wavBuffer = audioBufferToWav(renderedBuffer);
-      const blob = new Blob([wavBuffer], { type: 'audio/wav' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      downloadName = downloadName ? `${downloadName}.wav` : `${new Date().toISOString()}.wav`;
-      a.download = `${downloadName}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    })
-    .finally(async () => {
+  if (!preloading) {
+    return audioContext
+      .startRendering()
+      .then((renderedBuffer) => {
+        const wavBuffer = audioBufferToWav(renderedBuffer);
+        const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        downloadName = downloadName ? `${downloadName}.wav` : `${new Date().toISOString()}.wav`;
+        a.download = `${downloadName}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      })
+      .finally(async () => {
+        setAudioContext(null);
+        setSuperdoughAudioController(null);
+        resetGlobalEffects();
+      });
+    } else {
       setAudioContext(null);
       setSuperdoughAudioController(null);
       resetGlobalEffects();
-    });
+  }
 }
 
 export function webaudioRepl(options = {}) {

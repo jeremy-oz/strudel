@@ -219,7 +219,7 @@ export function useReplContext() {
     editorRef.current.evaluate();
   };
 
-  const handleExport = async (begin, end, sampleRate, maxPolyphony, multiChannelOrbits, downloadName = undefined) => {
+  const handleExport = async (begin, end, sampleRate, maxPolyphony, multiChannelOrbits, downloadName = undefined, preloading = false) => {
     await editorRef.current.evaluate(false);
     editorRef.current.repl.scheduler.stop();
     await renderPatternAudio(
@@ -231,6 +231,7 @@ export function useReplContext() {
       maxPolyphony,
       multiChannelOrbits,
       downloadName,
+      preloading
     ).finally(async () => {
       const { latestCode, maxPolyphony, audioDeviceName, multiChannelOrbits } = settingsMap.get();
       await initAudio({
