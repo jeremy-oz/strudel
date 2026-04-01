@@ -343,6 +343,20 @@ export function repl({
     return silence;
   };
 
+  /** Preloads any samples present in the pattern. By default it will only run on initial evaluation.
+   * You can change this by passing in `{ onUpdate: false }`
+   *
+   * It will run the pattern for `end` cycles, so any samples present beyond `end` cycles will not be loaded.
+   *
+   * @name preload
+   * @param {boolean} [onUpdate=false] (default: false)
+   * @param {integer} [end=16] (default: 16)
+   * @tags samples
+   * @example
+   * $: n(run(34)).pace(8).s("conga")
+   *
+   * preload({onUpdate: true, end: 5})
+   */
   const preload = ({ onUpdate = false, end = 16 }) => {
     preloading = {
       onUpdate,
