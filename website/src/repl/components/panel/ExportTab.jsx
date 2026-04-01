@@ -175,7 +175,7 @@ export default function ExportTab(Props) {
             setTimeout(refreshProgress, 2000);
             const modal = document.getElementById('exportProgressModal');
             modal.showModal();
-            await handleExport(startCycle, endCycle, sampleRate, maxPolyphony, multiChannelOrbits, downloadName, preloading)
+            await handleExport(startCycle, endCycle, sampleRate, maxPolyphony, multiChannelOrbits, downloadName)
               .then(() => {
                 const modal = document.getElementById('exportProgressModal');
                 modal.close();

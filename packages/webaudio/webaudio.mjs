@@ -46,7 +46,6 @@ export async function renderPatternAudio(
   maxPolyphony,
   multiChannelOrbits,
   downloadName = undefined,
-  preloading = false
 ) {
   let audioContext = getAudioContext();
   await audioContext.close();
@@ -102,10 +101,10 @@ export async function renderPatternAudio(
         setSuperdoughAudioController(null);
         resetGlobalEffects();
       });
-    } else {
-      setAudioContext(null);
-      setSuperdoughAudioController(null);
-      resetGlobalEffects();
+  } else {
+    setAudioContext(null);
+    setSuperdoughAudioController(null);
+    resetGlobalEffects();
   }
 }
 
