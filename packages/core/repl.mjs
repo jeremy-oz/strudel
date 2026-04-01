@@ -12,6 +12,8 @@ import {
 import { evalScope } from './evaluate.mjs';
 import { register, Pattern, isPattern, silence, stack } from './pattern.mjs';
 import { reset_state } from './impure.mjs';
+import { webaudioPreload } from '../webaudio/webaudio.mjs';
+import { cleanupDraw } from '../draw/draw.mjs';
 
 export function repl({
   defaultOutput,
@@ -306,6 +308,7 @@ export function repl({
   // TODO - not documented as jsdoc examples as the test framework doesn't simulate enough context for `each` and `all`..
 
   let allTransforms = [];
+  let preloading;
   /**
    * Applies a function to all the running patterns. Note that the patterns are groups together into a single `stack` before the function is applied. This is probably what you want, but see `each` for
    * a version that applies the function to each pattern separately.
@@ -338,6 +341,13 @@ export function repl({
   const each = function (transform) {
     eachTransform = transform;
     return silence;
+  };
+
+  const preload = ({ onUpdate = false, end = 16 }) => {
+    preloading = {
+      onUpdate,
+      end,
+    };
   };
 
   // set pattern methods that use this repl via closure
@@ -383,6 +393,7 @@ export function repl({
     return evalScope({
       all,
       each,
+      preload,
       hush,
       cpm,
       setCps,
@@ -397,6 +408,7 @@ export function repl({
       throw new Error('no code to evaluate');
     }
     try {
+      let started = scheduler.started;
       updateState({ code, pending: true });
       await injectPatternMethods();
       setTime(() => scheduler.now()); // TODO: refactor?
@@ -413,6 +425,19 @@ export function repl({
       let { pattern, meta } = await _evaluate(code, transpiler, transpilerOptions);
 
       pattern = applyPatternTransforms(pattern);
+
+      // is there a way to display "preloading" to the user?
+      if (preloading) {
+        if (!started || preloading.onUpdate) {
+          console.log('preloading');
+          cleanupDraw();
+          await webaudioPreload(pattern, preloading.end);
+          let k = await _evaluate(code, transpiler, transpilerOptions);
+          console.log(k);
+          pattern = applyPatternTransforms(k.pattern);
+          meta = k.meta;
+        }
+      }
 
       logger(`[eval] code updated`);
       pattern = await setPattern(pattern, autostart);

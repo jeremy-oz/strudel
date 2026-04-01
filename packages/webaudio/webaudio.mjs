@@ -16,6 +16,9 @@ import {
   setSuperdoughAudioController,
   resetGlobalEffects,
   errorLogger,
+  setDefaultAudioContext,
+  getSuperdoughAudioController,
+  multiChannelOrbits,
 } from 'superdough';
 import './supradough.mjs';
 import { workletUrl } from 'supradough';
@@ -35,6 +38,47 @@ const hap2value = (hap) => {
 // TODO: refactor output callbacks to eliminate deadline
 export const webaudioOutput = (hap, _deadline, hapDuration, cps, t) => {
   return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
+};
+
+export const webaudioPreload = async (pattern, end) => {
+  let audioContext = getAudioContext();
+  let o = getSuperdoughAudioController();
+  // await audioContext.close();
+  const begin = 0;
+  const cps = strudel.getCps();
+  let audioContext2 = new OfflineAudioContext(2, ((end - begin) / cps) * 48000, 48000);
+  setAudioContext(audioContext2);
+  setSuperdoughAudioController(new SuperdoughAudioController(audioContext2));
+  await initAudio({ multiChannelOrbits: true });
+  logger('[webaudio] preloading');
+
+  // Calling superdough(...) in ascending onset time order is important
+  // for controls that depend on the audio graph state like `cut`
+  let haps = pattern
+    .queryArc(begin, end, { _cps: cps })
+    .sort((a, b) => a.whole.begin.valueOf() - b.whole.begin.valueOf());
+  for (const hap of haps) {
+    if (hap.hasOnset()) {
+      try {
+        await superdough(
+          hap2value(hap),
+          (hap.whole.begin.valueOf() - begin) / cps,
+          hap.duration / cps,
+          cps,
+          (hap.whole?.begin.valueOf() - begin) / cps,
+        );
+      } catch (err) {
+        errorLogger(err, 'webaudio');
+      }
+    }
+  }
+  resetGlobalEffects();
+  logger('[webaudio] finished preloading');
+  setAudioContext(audioContext);
+  setSuperdoughAudioController(o);
+  await initAudio({ multiChannelOrbits: true });
+
+  return pattern;
 };
 
 export async function renderPatternAudio(
@@ -80,32 +124,26 @@ export async function renderPatternAudio(
   }
   logger('[webaudio] start rendering');
 
-  if (!preloading) {
-    return audioContext
-      .startRendering()
-      .then((renderedBuffer) => {
-        const wavBuffer = audioBufferToWav(renderedBuffer);
-        const blob = new Blob([wavBuffer], { type: 'audio/wav' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        downloadName = downloadName ? `${downloadName}.wav` : `${new Date().toISOString()}.wav`;
-        a.download = `${downloadName}`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      })
-      .finally(async () => {
-        setAudioContext(null);
-        setSuperdoughAudioController(null);
-        resetGlobalEffects();
-      });
-  } else {
-    setAudioContext(null);
-    setSuperdoughAudioController(null);
-    resetGlobalEffects();
-  }
+  return audioContext
+    .startRendering()
+    .then((renderedBuffer) => {
+      const wavBuffer = audioBufferToWav(renderedBuffer);
+      const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      downloadName = downloadName ? `${downloadName}.wav` : `${new Date().toISOString()}.wav`;
+      a.download = `${downloadName}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    })
+    .finally(async () => {
+      setAudioContext(null);
+      setSuperdoughAudioController(null);
+      resetGlobalEffects();
+    });
 }
 
 export function webaudioRepl(options = {}) {
