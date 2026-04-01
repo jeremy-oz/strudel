@@ -48,7 +48,7 @@ export function getMetadata(raw_code) {
 
 export function getProjectMetadata(project) {
   let tags = {}
-  Object.values(project.patterns).forEach((pattern) => {
+  Object.values(project.patterns).filter((pat) => pat.id != "compiled").forEach((pattern) => {
     const newTags = getMetadata(pattern.code);
     Object.entries(newTags).forEach(([tag, tag_value]) => {
       addTag(tags, tag, tag_value, ALLOW_MANY_PROJECT);
