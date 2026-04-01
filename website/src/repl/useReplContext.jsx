@@ -242,6 +242,10 @@ export function useReplContext() {
 
   const handleCompile = (code, activeProjectData) => {
     let builtCode = handleImports(code, activeProjectData);
+    if (builtCode == code){ 
+      const { data } = userProject.update(activeProjectData.id, activeProjectData);
+      return { builtCode, data }; 
+    }
     if (!builtCode.startsWith('// @title [compiled code]\n')) {
       builtCode = '// @title [compiled code]\n' + builtCode;
     }
