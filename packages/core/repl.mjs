@@ -348,6 +348,8 @@ export function repl({
    *
    * It will run the pattern for `end` cycles, so any samples present beyond `end` cycles will not be loaded.
    *
+   * **Note:** As with `all`, pattern cannot be inline, it has to have $: or a label: declaration
+   * 
    * @name preload
    * @param {boolean} [onUpdate=false] (default: false)
    * @param {integer} [end=16] (default: 16)
@@ -357,7 +359,7 @@ export function repl({
    *
    * preload({onUpdate: true, end: 5})
    */
-  const preload = ({ onUpdate = false, end = 16 }) => {
+  const preload = ({ onUpdate = false, end = 16 } = {}) => {
     preloading = {
       onUpdate,
       end,
