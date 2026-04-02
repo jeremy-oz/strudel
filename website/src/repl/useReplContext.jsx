@@ -231,7 +231,6 @@ export function useReplContext() {
       maxPolyphony,
       multiChannelOrbits,
       downloadName,
-      preloading,
     ).finally(async () => {
       const { latestCode, maxPolyphony, audioDeviceName, multiChannelOrbits } = settingsMap.get();
       await initAudio({

@@ -29,7 +29,6 @@ export default function ExportTab(Props) {
   const [endCycle, setEndCycle] = useState(1);
   const [sampleRate, setSampleRate] = useState(48000);
   const [multiChannelOrbits, setMultiChannelOrbits] = useState(true);
-  const [preloading, setPreloading] = useState(false);
   const [maxPolyphony, setMaxPolyphony] = useState(1024);
   const [exporting, setExporting] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -154,17 +153,6 @@ export default function ExportTab(Props) {
             }}
             disabled={exporting}
             value={multiChannelOrbits}
-          />
-        </div>
-        <div>
-          <Checkbox
-            label="Preload"
-            onChange={(cbEvent) => {
-              const val = cbEvent.target.checked;
-              setPreloading(val);
-            }}
-            disabled={exporting}
-            value={preloading}
           />
         </div>
         <button
