@@ -5,42 +5,21 @@ class FeedbackDelayNode extends AudioWorkletNode {
       numberOfOutputs: 1,
       outputChannelCount: [2],
     });
-
-    this._modOsc = ac.createOscillator();
-    this._modGain = ac.createGain();
-    this._modOsc.connect(this._modGain).connect(this.parameters.get('time'));
-    this._modOsc.start();
-
     this.update(params);
   }
 
-  _updateWorkletParams(params, t) {
-    for (const key in params) {
-      const value = params[key];
-      const param = this.parameters.get(key);
+  update(params, t = 0) {
+    for (const name in params) {
+      const value = params[name];
+      if (name === 'pingpong') {
+        const usePingpong = Number(value !== undefined);
+        const param = this.parameters.get('usePingpong');
+        if (param.value !== usePingpong) param.setValueAtTime(usePingpong, t);
+        if (!usePingpong) continue;
+      }
+      const param = this.parameters.get(name);
       if (param && param.value !== value) param.setValueAtTime(value ?? param.defaultValue, t);
     }
-  }
-
-  update(params, t = 0) {
-    let { modRate, modDepth, pingpong, ...workletParams } = params;
-    modDepth = modDepth ?? 0;
-    console.log(modDepth)
-    const usePingpong = Number(pingpong !== undefined);
-    const usePingpongParam = this.parameters.get('usePingpong');
-    const pingpongParam = this.parameters.get('pingpong');
-    if (this._modGain.gain.value !== modDepth) this._modGain.gain.setValueAtTime(modDepth, t);
-    if (modDepth > 0 && this._modOsc.frequency.value !== modRate) this._modOsc.frequency.setValueAtTime(modRate, t);
-    if (usePingpongParam.value !== usePingpong) usePingpongParam.setValueAtTime(usePingpong, t);
-    if (usePingpong && pingpongParam.value !== pingpong) pingpongParam.setValueAtTime(pingpong, t);
-    this._updateWorkletParams(workletParams, t);
-  }
-
-  disconnect() {
-    super.disconnect();
-    this._modOsc.stop();
-    this._modOsc.disconnect();
-    this._modGain.disconnect();
   }
 }
 

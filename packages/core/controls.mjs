@@ -1952,12 +1952,6 @@ export const { delaylpf, delaylp, dlpf, dlp } = registerControl('delaylpf', 'del
 
 export const { delayhpf, delayhp, dhpf, dhp } = registerControl('delayhpf', 'delayhp', 'dhpf', 'dhp');
 
-export const { delaydrive, ddrv } = registerControl('delaydrive', 'ddrv');
-
-export const { delaymod, dmod } = registerControl(['delaymod', 'delaymodrate'], 'dmod');
-
-export const { delaymodrate, dmrt } = registerControl('delaymodrate', 'dmrt');
-
 export const { pingpong, pp } = registerControl('pingpong', 'pp');
 
 export const { lock } = registerControl('lock');

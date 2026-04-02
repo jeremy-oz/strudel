@@ -54,9 +54,8 @@ export class Orbit {
     if (this.delayNode == null) {
       this.delayNode = this.audioContext.createFeedbackDelay(params);
       this.delayNode.connect(this.summingNode);
-    //   this.delayNode.start?.(t); // for some reason, this throws when audion extension is installed..
     } else {
-        this.delayNode.update(params, t);
+      this.delayNode.update(params, t);
     }
     return this.delayNode;
   }

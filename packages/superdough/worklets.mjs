@@ -1095,12 +1095,11 @@ const DELAY_MAX_SECONDS = 1;
 class FeedbackDelayProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors() {
     return [
-      { name: 'time', defaultValue: 0.3, minValue: 0.001, maxValue: DELAY_MAX_SECONDS, automationRate: 'a-rate' },
-      { name: 'feedback', defaultValue: 0, minValue: 0, maxValue: 0.995, automationRate: 'k-rate' },
-      { name: 'lpFreq', defaultValue: 20000, minValue: 20, maxValue: 20000, automationRate: 'k-rate' },
-      { name: 'hpFreq', defaultValue: 20, minValue: 20, maxValue: 20000, automationRate: 'k-rate' },
-      { name: 'drive', defaultValue: 0, minValue: 0, maxValue: 10, automationRate: 'k-rate' },
-      { name: 'pingpong', defaultValue: 0.5, minValue: 0, maxValue: 1, automationRate: 'k-rate' },
+      { name: 'time', defaultValue: 0.25, minValue: 0.001, maxValue: DELAY_MAX_SECONDS },
+      { name: 'feedback', defaultValue: 0, minValue: 0, maxValue: 0.98 },
+      { name: 'lpFreq', defaultValue: 20000, minValue: 20, maxValue: 20000 },
+      { name: 'hpFreq', defaultValue: 20, minValue: 20, maxValue: 20000 },
+      { name: 'pingpong', defaultValue: 0.5, minValue: 0, maxValue: 1 },
       { name: 'usePingpong', defaultValue: 0, minValue: 0, maxValue: 1, automationRate: 'k-rate' },
     ];
   }
@@ -1122,20 +1121,7 @@ class FeedbackDelayProcessor extends AudioWorkletProcessor {
     const outL = outputs[0][0];
     const outR = outputs[0][1] ?? null;
 
-    const time = parameters.time;
-    const feedback = parameters.feedback[0];
-    const pingpong = parameters.pingpong[0];
     const usePingpong = parameters.usePingpong[0] >= 0.5;
-
-    const lpfc = clamp(parameters.lpFreq[0], 20, sampleRate / 2 - 1);
-    const hpfc = clamp(parameters.hpFreq[0], 20, sampleRate / 2 - 1);
-    const lpc = Math.min(2 * Math.sin(lpfc * PI * INVSR), 1);
-    const hpc = Math.min(2 * Math.sin(hpfc * PI * INVSR), 1);
-    const drive = Math.expm1(parameters.drive[0]);
-
-    const preGain = 1 + drive;
-    const panGainL = usePingpong ? Math.cos(pingpong * PI * 0.5) : 1;
-    const panGainR = usePingpong ? Math.sin(pingpong * PI * 0.5) : 1;
 
     let lpL = this._lp[0];
     let lpR = this._lp[1];
@@ -1143,7 +1129,16 @@ class FeedbackDelayProcessor extends AudioWorkletProcessor {
     let hpR = this._hp[1];
 
     for (let i = 0; i < blockSize; i++) {
-      const delaySamples = clamp(pv(time, i) * sampleRate, 1, this._size - 2);
+      const lpfc = clamp(pv(parameters.lpFreq, i), 20, sampleRate / 2 - 1);
+      const hpfc = clamp(pv(parameters.hpFreq, i), 20, sampleRate / 2 - 1);
+      const lpc = Math.min(2 * Math.sin(lpfc * PI * INVSR), 1);
+      const hpc = Math.min(2 * Math.sin(hpfc * PI * INVSR), 1);
+      const fb = pv(parameters.feedback, i);
+      const pp = pv(parameters.pingpong, i);
+      const panGainL = usePingpong ? Math.cos(pp * PI * 0.5) : 1;
+      const panGainR = usePingpong ? Math.sin(pp * PI * 0.5) : 1;
+
+      const delaySamples = clamp(pv(parameters.time, i) * sampleRate, 1, this._size - 2);
 
       const readF = (this._write - delaySamples + this._size * 2) % this._size;
       const r0 = Math.floor(readF);
@@ -1161,15 +1156,11 @@ class FeedbackDelayProcessor extends AudioWorkletProcessor {
       hpR += (lpR - hpR) * hpc;
       const filtR = lpR - hpR;
 
-      // saturation
-      const satL = fast_tanh(filtL);
-      const satR = fast_tanh(filtR);
+      this._bufL[this._write] = (inL?.[i] ?? 0) * panGainL + filtL * fb;
+      this._bufR[this._write] = (inR?.[i] ?? 0) * panGainR + filtR * fb;
 
-      this._bufL[this._write] = (inL?.[i] ?? 0) * preGain * panGainL + satL * feedback;
-      this._bufR[this._write] = (inR?.[i] ?? 0) * preGain * panGainR + satR * feedback;
-
-      outL[i] = satL;
-      if (outR) outR[i] = satR;
+      outL[i] = filtL;
+      if (outR) outR[i] = filtR;
 
       this._write = (this._write + 1) % this._size;
     }
