@@ -99,7 +99,7 @@ const midiOffsetFromC = {
   'A#': 10,
   Bb: 10,
   B: 11,
-}
+};
 
 // make these global variables so they can be easily referenced
 const midiNoteToFreq = {
@@ -282,7 +282,7 @@ export function pitchwheel({
   exponential = false,
   glow = 0,
   autonote = true,
-  dotalpha = 1,
+  dotalpha = 1/3,
   hapradiusx = 1,
   activedotrx = 1,
   clearrect = false,
@@ -309,7 +309,7 @@ export function pitchwheel({
     margin = padding;
   }
   if (margin === 'auto') {
-    margin = ctx.canvas.width / 12;
+    margin = ctx.canvas.width / 16;
   }
   if (divisions || div) {
     edo = divisions || div;
@@ -385,7 +385,7 @@ export function pitchwheel({
         const degree = degreeIndexes.indexOf(i);
         let intDegLabel = intLabels[degree];
         if (intDegLabel && degreelabel) {
-          ctx.globalAlpha = dotalpha;
+          ctx.globalAlpha = dotalpha*3;
           ctx.font = fontsize * 0.8 + 'px ' + font;
           fillText(ctx, intDegLabel, xl, yl, clearrect);
         }
@@ -438,11 +438,11 @@ export function pitchwheel({
       }
       ctx.lineWidth = thickness;
       if (lineoctavediv !== 0 && edo === 12) {
-        const midi = valueToMidi({freq, noteName})
-        const offFromC = midiOffsetFromC[root] || 0
-        let octave = (midi - offFromC) / 12
-        octave = (octave < 1) ? 1 : octave
-        ctx.lineWidth = thickness / (octave * lineoctavediv)
+        const midi = valueToMidi({ freq, noteName });
+        const offFromC = midiOffsetFromC[root] || 0;
+        let octave = (midi - offFromC) / 12;
+        octave = octave < 1 ? 1 : octave;
+        ctx.lineWidth = thickness / (octave * lineoctavediv);
       }
       ctx.moveTo(centerX, centerY);
       ctx.lineTo(x, y);
@@ -529,11 +529,11 @@ export function pitchwheel({
           ctx.lineWidth = thickness;
 
           if (lineoctavediv !== 0 && edo === 12) {
-            const midi = valueToMidi({freq, noteName})
-            const offFromC = midiOffsetFromC[root] || 0
-            let octave = (midi - offFromC) / 12
-            octave = (octave < 1) ? 1 : octave
-            ctx.lineWidth = thickness / (octave * lineoctavediv)
+            const midi = valueToMidi({ freq, noteName });
+            const offFromC = midiOffsetFromC[root] || 0;
+            let octave = (midi - offFromC) / 12;
+            octave = octave < 1 ? 1 : octave;
+            ctx.lineWidth = thickness / (octave * lineoctavediv);
           }
           ctx.globalAlpha = alpha;
           ctx.lineTo(x, y);
@@ -575,7 +575,7 @@ export function pitchwheel({
  * @param {bool} exponential: controls whether the next interval angle is based on actual frequency value (defaults to false -> equal division of intervals)
  * if set to true, the major 3rd will be exactly 90 deg and major 5th exactly 180 deg
  * @param {number/bool} glow: line shadow blur amount, default: 0
- * @param {number} dotalpha: transparency of dots from 0-1 (default 1)
+ * @param {number} dotalpha: transparency of dots from 0-1 (default 1/3 - edo degree labels will be 3x more opaque)
  * @param {number} hapradiusx/activedotrx: adjusts radius multiplier of active hap dots
  * @param {bool} clearrect: set to false to disable labels from clearing rectangle area before drawing (default: true)
  * @param {number/bool} notelabel: sets the alpha of static notation-based labels in addition to edolabels (default: 0)
