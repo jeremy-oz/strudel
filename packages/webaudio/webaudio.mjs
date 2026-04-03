@@ -1,4 +1,4 @@
-/*
+  /*
 webaudio.mjs - <short description TODO>
 Copyright (C) 2022 Strudel contributors - see <https://codeberg.org/uzu/strudel/src/branch/main/packages/webaudio/webaudio.mjs>
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details. You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
@@ -40,7 +40,7 @@ export const webaudioOutput = (hap, _deadline, hapDuration, cps, t) => {
   return superdough(hap2value(hap), t, hapDuration, cps, hap.whole?.begin.valueOf());
 };
 
-export const webaudioPreload = async (pattern, end) => {
+export const webaudioPreload = async (pattern, end, precise = false) => {
   let audioContext = getAudioContext();
   let o = getSuperdoughAudioController();
   // await audioContext.close();
@@ -55,38 +55,58 @@ export const webaudioPreload = async (pattern, end) => {
   // Calling superdough(...) in ascending onset time order is important
   // for controls that depend on the audio graph state like `cut`
 
- // precision for queries in zyklus is 1/0.025 or 40 ticks per cycle.
-  let haps = []
+  let t = Date.now()
 
-  for (let i = 0.025, j = 0; i <= end; j=i, i+=0.025) {
-    let temphaps = pattern
-    .queryArc(j, i, { _cps: cps })
-    
-    haps.push(...temphaps)
-  }
+  if (precise) {
+    for (let i = 0.025, j = 0; i <= end; j=i, i+=0.025) {
+      let haps = pattern.onsetsOnly()
+      .queryArc(j, i, { _cps: cps })
   
-  haps.sort((a, b) => a.whole.begin.valueOf() - b.whole.begin.valueOf());
-  
-  for (const hap of haps) {
-    if (hap.hasOnset()) {
-      try {
-        await superdough(
-          hap2value(hap),
-          (hap.whole.begin.valueOf() - begin) / cps,
-          hap.duration / cps,
-          cps,
-          (hap.whole?.begin.valueOf() - begin) / cps,
-        );
-      } catch (err) {
-        errorLogger(err, 'webaudio');
+      for (const hap of haps) {
+        if (hap.hasOnset()) {
+          try {
+            await superdough(
+              hap2value(hap),
+              (hap.whole.begin.valueOf() - begin) / cps,
+              hap.duration / cps,
+              cps,
+              (hap.whole?.begin.valueOf() - begin) / cps,
+            );
+          } catch (err) {
+            errorLogger(err, 'webaudio');
+          }
+        }
+      }
+    }
+  } else {
+    let haps = pattern
+    .queryArc(begin, end, { _cps: cps })
+    .sort((a, b) => a.whole.begin.valueOf() - b.whole.begin.valueOf());
+    for (const hap of haps) {
+      if (hap.hasOnset()) {
+        try {
+          await superdough(
+            hap2value(hap),
+            (hap.whole.begin.valueOf() - begin) / cps,
+            hap.duration / cps,
+            cps,
+            (hap.whole?.begin.valueOf() - begin) / cps,
+          );
+        } catch (err) {
+          errorLogger(err, 'webaudio');
+        }
       }
     }
   }
+
+  
   resetGlobalEffects();
   logger('[webaudio] finished preloading');
   setAudioContext(audioContext);
   setSuperdoughAudioController(o);
   await initAudio({ multiChannelOrbits: true });
+
+  console.log(new Date(Date.now() - t).getMilliseconds())
 
   return pattern;
 };
@@ -100,6 +120,7 @@ export async function renderPatternAudio(
   maxPolyphony,
   multiChannelOrbits,
   downloadName = undefined,
+  precise = false
 ) {
   let audioContext = getAudioContext();
   await audioContext.close();
@@ -115,30 +136,46 @@ export async function renderPatternAudio(
   // Calling superdough(...) in ascending onset time order is important
   // for controls that depend on the audio graph state like `cut`
 
-  // precision for queries in zyklus is 1/0.025 or 40 ticks per cycle.
-  let haps = []
+  let t = Date.now()
 
-  for (let i = 0.025, j = 0; i <= end; j=i, i+=0.025) {
-    let temphaps = pattern
-    .queryArc(j, i, { _cps: cps })
-    
-    haps.push(...temphaps)
-  }
+  if (precise) {
+    for (let i = 0.025, j = 0; i <= end; j=i, i+=0.025) {
+      let haps = pattern.onsetsOnly()
+      .queryArc(j, i, { _cps: cps })
   
-  haps.sort((a, b) => a.whole.begin.valueOf() - b.whole.begin.valueOf());
-  
-  for (const hap of haps) {
-    if (hap.hasOnset()) {
-      try {
-        await superdough(
-          hap2value(hap),
-          (hap.whole.begin.valueOf() - begin) / cps,
-          hap.duration / cps,
-          cps,
-          (hap.whole?.begin.valueOf() - begin) / cps,
-        );
-      } catch (err) {
-        errorLogger(err, 'webaudio');
+      for (const hap of haps) {
+        if (hap.hasOnset()) {
+          try {
+            await superdough(
+              hap2value(hap),
+              (hap.whole.begin.valueOf() - begin) / cps,
+              hap.duration / cps,
+              cps,
+              (hap.whole?.begin.valueOf() - begin) / cps,
+            );
+          } catch (err) {
+            errorLogger(err, 'webaudio');
+          }
+        }
+      }
+    }
+  } else {
+    let haps = pattern
+    .queryArc(begin, end, { _cps: cps })
+    .sort((a, b) => a.whole.begin.valueOf() - b.whole.begin.valueOf());
+    for (const hap of haps) {
+      if (hap.hasOnset()) {
+        try {
+          await superdough(
+            hap2value(hap),
+            (hap.whole.begin.valueOf() - begin) / cps,
+            hap.duration / cps,
+            cps,
+            (hap.whole?.begin.valueOf() - begin) / cps,
+          );
+        } catch (err) {
+          errorLogger(err, 'webaudio');
+        }
       }
     }
   }
@@ -163,6 +200,7 @@ export async function renderPatternAudio(
       setAudioContext(null);
       setSuperdoughAudioController(null);
       resetGlobalEffects();
+      console.log(new Date(Date.now() - t).getMilliseconds())
     });
 }
 

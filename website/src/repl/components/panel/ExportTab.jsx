@@ -29,6 +29,7 @@ export default function ExportTab(Props) {
   const [endCycle, setEndCycle] = useState(1);
   const [sampleRate, setSampleRate] = useState(48000);
   const [multiChannelOrbits, setMultiChannelOrbits] = useState(true);
+  const [precise, setPrecise] = useState(false);
   const [maxPolyphony, setMaxPolyphony] = useState(1024);
   const [exporting, setExporting] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -155,6 +156,17 @@ export default function ExportTab(Props) {
             value={multiChannelOrbits}
           />
         </div>
+        <div>
+          <Checkbox
+            label="Precise (evaluation is closer to repl eval, polling the pattern at 0.025 cycle intervals, rarely needed, takes exponentially longer)"
+            onChange={(cbEvent) => {
+              const val = cbEvent.target.checked;
+              setPrecise(val);
+            }}
+            disabled={exporting}
+            value={precise}
+          />
+        </div>
         <button
           className={cx('bg-background p-2 w-full rounded-md hover:opacity-75 relative', exporting && 'opacity-50')}
           disabled={exporting}
@@ -163,7 +175,7 @@ export default function ExportTab(Props) {
             setTimeout(refreshProgress, 2000);
             const modal = document.getElementById('exportProgressModal');
             modal.showModal();
-            await handleExport(startCycle, endCycle, sampleRate, maxPolyphony, multiChannelOrbits, downloadName)
+            await handleExport(startCycle, endCycle, sampleRate, maxPolyphony, multiChannelOrbits, downloadName, precise)
               .then(() => {
                 const modal = document.getElementById('exportProgressModal');
                 modal.close();

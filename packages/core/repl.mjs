@@ -359,10 +359,11 @@ export function repl({
    *
    * preload({onUpdate: true, end: 5})
    */
-  const preload = ({ onUpdate = false, end = 16 } = {}) => {
+  const preload = ({ onUpdate = false, end = 16, precise = false } = {}) => {
     preloading = {
       onUpdate,
       end,
+      precise
     };
   };
 
@@ -447,9 +448,8 @@ export function repl({
         if (!started || preloading.onUpdate) {
           console.log('preloading');
           cleanupDraw();
-          await webaudioPreload(pattern, preloading.end);
+          await webaudioPreload(pattern, preloading.end, preloading.precise);
           let k = await _evaluate(code, transpiler, transpilerOptions);
-          console.log(k);
           pattern = applyPatternTransforms(k.pattern);
           meta = k.meta;
         }
