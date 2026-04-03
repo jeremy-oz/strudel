@@ -350,13 +350,13 @@ export function repl({
    * It will run the pattern for `end` cycles, so any samples present beyond `end` cycles will not be loaded.
    *
    * **Note:** As with `all`, pattern cannot be inline, it has to have $: or a label: declaration
-   * 
+   *
    * If `precise` is set to true, then preload will poll the pattern at 0.025 cycle intervals, which can resolve some edgecases with the time signal. Usually unneeded.
    *
    * @name preload
    * @param {boolean} [onUpdate=false] (default: false)
    * @param {integer} [end=16] (default: 16)
-   * @param {boolean} [precise=false] (default: false) 
+   * @param {boolean} [precise=false] (default: false)
    * @tags samples
    * @example
    * $: n(run(34)).pace(8).s("conga")
