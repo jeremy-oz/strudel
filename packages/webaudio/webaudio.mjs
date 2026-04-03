@@ -54,9 +54,19 @@ export const webaudioPreload = async (pattern, end) => {
 
   // Calling superdough(...) in ascending onset time order is important
   // for controls that depend on the audio graph state like `cut`
-  let haps = pattern
-    .queryArc(begin, end, { _cps: cps })
-    .sort((a, b) => a.whole.begin.valueOf() - b.whole.begin.valueOf());
+
+ // precision for queries in zyklus is 1/0.025 or 40 ticks per cycle.
+  let haps = []
+
+  for (let i = 0.025, j = 0; i <= end; j=i, i+=0.025) {
+    let temphaps = pattern
+    .queryArc(j, i, { _cps: cps })
+    
+    haps.push(...temphaps)
+  }
+  
+  haps.sort((a, b) => a.whole.begin.valueOf() - b.whole.begin.valueOf());
+  
   for (const hap of haps) {
     if (hap.hasOnset()) {
       try {
@@ -104,9 +114,19 @@ export async function renderPatternAudio(
 
   // Calling superdough(...) in ascending onset time order is important
   // for controls that depend on the audio graph state like `cut`
-  let haps = pattern
-    .queryArc(begin, end, { _cps: cps })
-    .sort((a, b) => a.whole.begin.valueOf() - b.whole.begin.valueOf());
+
+  // precision for queries in zyklus is 1/0.025 or 40 ticks per cycle.
+  let haps = []
+
+  for (let i = 0.025, j = 0; i <= end; j=i, i+=0.025) {
+    let temphaps = pattern
+    .queryArc(j, i, { _cps: cps })
+    
+    haps.push(...temphaps)
+  }
+  
+  haps.sort((a, b) => a.whole.begin.valueOf() - b.whole.begin.valueOf());
+  
   for (const hap of haps) {
     if (hap.hasOnset()) {
       try {
