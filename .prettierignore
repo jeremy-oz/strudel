@@ -9,6 +9,7 @@ packages/xen/tunejs.js
 paper
 pnpm-lock.yaml
 pnpm-workspace.yaml
+samples/
 **/dev-dist
 website/.astro
 !tidal-drum-machines.json

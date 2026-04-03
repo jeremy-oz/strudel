@@ -282,7 +282,7 @@ export function pitchwheel({
   exponential = false,
   glow = 0,
   autonote = true,
-  dotalpha = 1/3,
+  dotalpha = 1 / 3,
   hapradiusx = 1,
   activedotrx = 1,
   clearrect = false,
@@ -385,7 +385,7 @@ export function pitchwheel({
         const degree = degreeIndexes.indexOf(i);
         let intDegLabel = intLabels[degree];
         if (intDegLabel && degreelabel) {
-          ctx.globalAlpha = dotalpha*3;
+          ctx.globalAlpha = dotalpha * 3;
           ctx.font = fontsize * 0.8 + 'px ' + font;
           fillText(ctx, intDegLabel, xl, yl, clearrect);
         }
