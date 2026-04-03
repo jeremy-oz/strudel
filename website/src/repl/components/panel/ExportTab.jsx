@@ -158,7 +158,7 @@ export default function ExportTab(Props) {
         </div>
         <div>
           <Checkbox
-            label="Precise (evaluation is closer to repl eval, polling the pattern at 0.025 cycle intervals, rarely needed, takes exponentially longer)"
+            label="Precise (evaluation polls the pattern at 0.025 cycle intervals, rarely needed, more memory intense, solves rare edgecases esp. with time signal)"
             onChange={(cbEvent) => {
               const val = cbEvent.target.checked;
               setPrecise(val);
@@ -175,7 +175,15 @@ export default function ExportTab(Props) {
             setTimeout(refreshProgress, 2000);
             const modal = document.getElementById('exportProgressModal');
             modal.showModal();
-            await handleExport(startCycle, endCycle, sampleRate, maxPolyphony, multiChannelOrbits, downloadName, precise)
+            await handleExport(
+              startCycle,
+              endCycle,
+              sampleRate,
+              maxPolyphony,
+              multiChannelOrbits,
+              downloadName,
+              precise,
+            )
               .then(() => {
                 const modal = document.getElementById('exportProgressModal');
                 modal.close();

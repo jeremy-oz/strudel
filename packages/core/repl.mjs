@@ -43,6 +43,7 @@ export function repl({
     sliders: [],
     pending: false,
     started: false,
+    exporting: false,
   };
 
   const transpilerOptions = {
@@ -349,7 +350,7 @@ export function repl({
    * It will run the pattern for `end` cycles, so any samples present beyond `end` cycles will not be loaded.
    *
    * **Note:** As with `all`, pattern cannot be inline, it has to have $: or a label: declaration
-   * 
+   *
    * @name preload
    * @param {boolean} [onUpdate=false] (default: false)
    * @param {integer} [end=16] (default: 16)
@@ -363,7 +364,7 @@ export function repl({
     preloading = {
       onUpdate,
       end,
-      precise
+      precise,
     };
   };
 
@@ -444,7 +445,7 @@ export function repl({
       pattern = applyPatternTransforms(pattern);
 
       // is there a way to display "preloading" to the user?
-      if (preloading) {
+      if (preloading && !state.exporting) {
         if (!started || preloading.onUpdate) {
           console.log('preloading');
           cleanupDraw();
