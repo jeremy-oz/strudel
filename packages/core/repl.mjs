@@ -276,23 +276,45 @@ export function repl({
       miniLocations: [],
       widgets: [],
       sliders: [],
+      paused: false,
     });
     scheduler.stop();
+    scheduler.setCycle(0);
   };
-  const start = () => scheduler.start();
-  const pause = () => {
-    scheduler.pause()
+  const start = () => {
+    scheduler.setCycle(0);
+    scheduler.start();
     updateState({
-      paused: true
-    })
+      paused: false,
+    });
+  };
+  const pause = () => {
+    scheduler.pause();
+    updateState({
+      paused: true,
+    });
   };
   const unpause = () => {
-    scheduler.unpause()
+    scheduler.unpause();
     updateState({
-      paused: false
-    })
+      paused: false,
+    });
+  };
+  const setPause = (paused) => {
+    updateState({
+      paused,
+    });
+  };
+  const toggle = () => {
+    scheduler.setCycle(0);
+    updateState({
+      paused: false,
+    });
+    scheduler.toggle();
+  };
+  const setCycle = (cycle) => {
+    scheduler.setCycle(cycle)
   }
-  const toggle = () => scheduler.toggle();
   const setCps = (cps) => {
     scheduler.setCps(unpure(cps));
     return silence;
@@ -393,8 +415,7 @@ export function repl({
     });
     return evalScope({
       scheduler,
-      pause,
-      unpause,
+      setCycle,
       start,
       toggle,
       all,
@@ -566,7 +587,21 @@ export function repl({
   };
 
   const setCode = (code) => updateState({ code });
-  return { scheduler, evaluate, evaluateBlock, start, stop, pause, unpause, setCps, setPattern, setCode, toggle, state };
+  return {
+    scheduler,
+    evaluate,
+    evaluateBlock,
+    start,
+    stop,
+    pause,
+    unpause,
+    setPause,
+    setCps,
+    setPattern,
+    setCode,
+    toggle,
+    state,
+  };
 }
 
 export const getTrigger =

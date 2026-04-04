@@ -96,7 +96,17 @@ export function Footer({ context, isEmbedded = false }) {
 }
 
 function MainMenu({ context, isEmbedded = false, className }) {
-  const { started, paused, pending, isDirty, activeCode, handleTogglePlay, handleTogglePause, handleEvaluate, handleShare } = context;
+  const {
+    started,
+    paused,
+    pending,
+    isDirty,
+    activeCode,
+    handleTogglePlay,
+    handleTogglePause,
+    handleEvaluate,
+    handleShare,
+  } = context;
   const { isCSSAnimationDisabled } = useSettings();
   return (
     <div className={cx('flex text-sm max-w-full shrink-0 overflow-hidden text-foreground px-2 h-10', className)}>

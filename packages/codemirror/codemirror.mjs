@@ -180,7 +180,7 @@ export class StrudelMirror {
     } = options;
     this.code = initialCode;
     this.root = root;
-    this.paused = false
+    this.paused = false;
     this.miniLocations = [];
     this.widgets = [];
     this.drawTime = drawTime;
@@ -364,6 +364,11 @@ export class StrudelMirror {
     }
   };
   async toggle() {
+    if (this.paused) {
+      this.repl.setPause(false);
+      this.paused = false;
+      this.repl.stop();
+    }
     if (this.repl.scheduler.started) {
       this.repl.stop();
     } else {
@@ -373,12 +378,12 @@ export class StrudelMirror {
   async togglePause() {
     if (this.paused) {
       this.repl.unpause();
-      this.evaluate()
-      this.paused = false
+      this.evaluate();
+      this.paused = false;
     } else {
-      this.repl.pause()
+      this.repl.pause();
       // this.repl.scheduler.pause()
-      this.paused = true
+      this.paused = true;
     }
   }
   flash(ms, range) {

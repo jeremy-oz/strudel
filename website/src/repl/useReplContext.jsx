@@ -166,7 +166,7 @@ export function useReplContext() {
   }, []);
 
   const [replState, setReplState] = useState({});
-  const { started,paused,isDirty, error, activeCode, pending } = replState;
+  const { started, paused, isDirty, error, activeCode, pending } = replState;
   const editorRef = useRef();
   const containerRef = useRef();
 
@@ -196,7 +196,7 @@ export function useReplContext() {
   };
 
   const handleTogglePause = async () => {
-    editorRef.current?.togglePause()
+    editorRef.current?.togglePause();
   };
 
   const resetEditor = async () => {
