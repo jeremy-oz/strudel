@@ -280,7 +280,18 @@ export function repl({
     scheduler.stop();
   };
   const start = () => scheduler.start();
-  const pause = () => scheduler.pause();
+  const pause = () => {
+    scheduler.pause()
+    updateState({
+      paused: true
+    })
+  };
+  const unpause = () => {
+    scheduler.unpause()
+    updateState({
+      paused: false
+    })
+  }
   const toggle = () => scheduler.toggle();
   const setCps = (cps) => {
     scheduler.setCps(unpure(cps));
@@ -381,6 +392,11 @@ export function repl({
       return pat._fast(cpm / 60 / scheduler.cps);
     });
     return evalScope({
+      scheduler,
+      pause,
+      unpause,
+      start,
+      toggle,
       all,
       each,
       hush,
@@ -550,7 +566,7 @@ export function repl({
   };
 
   const setCode = (code) => updateState({ code });
-  return { scheduler, evaluate, evaluateBlock, start, stop, pause, setCps, setPattern, setCode, toggle, state };
+  return { scheduler, evaluate, evaluateBlock, start, stop, pause, unpause, setCps, setPattern, setCode, toggle, state };
 }
 
 export const getTrigger =

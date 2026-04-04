@@ -96,7 +96,7 @@ export function Footer({ context, isEmbedded = false }) {
 }
 
 function MainMenu({ context, isEmbedded = false, className }) {
-  const { started, pending, isDirty, activeCode, handleTogglePlay, handleEvaluate, handleShare } = context;
+  const { started, paused, pending, isDirty, activeCode, handleTogglePlay, handleTogglePause, handleEvaluate, handleShare } = context;
   const { isCSSAnimationDisabled } = useSettings();
   return (
     <div className={cx('flex text-sm max-w-full shrink-0 overflow-hidden text-foreground px-2 h-10', className)}>
@@ -116,6 +116,13 @@ function MainMenu({ context, isEmbedded = false, className }) {
         className={cx('flex items-center space-x-1 px-2', !isDirty || !activeCode ? 'opacity-50' : 'hover:opacity-50')}
       >
         {!isEmbedded && <span>update</span>}
+      </button>
+      <button
+        onClick={handleTogglePause}
+        title={paused ? 'unpause' : 'pause'}
+        className={cx('flex items-center space-x-1 px-2', !isDirty || !activeCode ? 'opacity-50' : 'hover:opacity-50')}
+      >
+        {!isEmbedded && <span>{paused ? 'unpause' : 'pause'}</span>}
       </button>
       {!isEmbedded && (
         <button

@@ -114,6 +114,11 @@ export class Cyclist {
     this.clock.pause();
     this.setStarted(false);
   }
+  async unpause() {
+    let store = this.lastEnd
+    await this.start();
+    this.setCycle(Math.floor(store))
+  }
   stop() {
     logger('[cyclist] stop');
     this.clock.stop();
@@ -132,6 +137,10 @@ export class Cyclist {
     }
     this.cps = cps;
     this.num_ticks_since_cps_change = 0;
+  }
+  setCycle(c) {
+    this.num_ticks_since_cps_change = 0;
+    this.lastEnd = c
   }
   log(begin, end, haps) {
     const onsets = haps.filter((h) => h.hasOnset());
