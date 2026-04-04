@@ -31,7 +31,7 @@ const applyOptions = (parent, enter) => (pat, i) => {
           // figure out how to attach correct weight without causing issues. Maybe needs to be done in patternifyAST
           const { amount } = op.arguments_;
           pat = strudel.reify(pat);
-          if (Number.isInteger(amount)) {
+          if (!Number.isNaN(amount)) {
             pat = pat._repeatCycles(amount)._fast(amount);
           } else {
             pat = pat.replicate(enter(amount));
