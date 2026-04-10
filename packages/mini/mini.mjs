@@ -29,11 +29,12 @@ const applyOptions = (parent, enter) => (pat, i) => {
         }
         case 'replicate': {
           // figure out how to attach correct weight without causing issues. Maybe needs to be done in patternifyAST
-          const { amount } = op.arguments_;
+          const { amount, stepped } = op.arguments_;
           pat = strudel.reify(pat);
-          if (!Number.isNaN(amount)) {
+          if (!Number.isNaN(Number.parseFloat(amount)) && !stepped) {
             pat = pat._repeatCycles(amount)._fast(amount);
           } else {
+
             pat = pat.replicate(enter(amount));
           }
           break;
