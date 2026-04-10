@@ -34,7 +34,6 @@ const applyOptions = (parent, enter) => (pat, i) => {
           if (!Number.isNaN(Number.parseFloat(amount)) && !stepped) {
             pat = pat._repeatCycles(amount)._fast(amount);
           } else {
-
             pat = pat.replicate(enter(amount));
           }
           break;
