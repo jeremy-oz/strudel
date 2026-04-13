@@ -80,7 +80,6 @@ export async function renderPatternAudio(
     }
   }
   logger('[webaudio] start rendering');
-  console.log(audioContext);
 
   return audioContext
     .startRendering()
