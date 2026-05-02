@@ -29,6 +29,26 @@ import { MidiInput } from './input.mjs';
 // if you use WebMidi from outside of this package, make sure to import that instance:
 export const { WebMidi } = _WebMidi;
 
+// Convert an audio-context time (seconds) to a performance.now() time (ms),
+// suitable for WebMidi.js's `time` option. Letting Web MIDI dispatch on a
+// hardware-stamped time avoids the audio-buffer-aligned jitter introduced by
+// scheduleAtTime → ConstantSourceNode.onended → JS event loop.
+//
+// Uses AudioContext.getOutputTimestamp() when available — it returns both the
+// audio-context time and the performance.now() time sampled atomically by the
+// audio driver, so the offset between the two clocks has no read-skew. Falls
+// back to two separate clock reads on older browsers.
+function audioTimeToMidiTime(audioTime) {
+  const ctx = getAudioContext();
+  if (typeof ctx.getOutputTimestamp === 'function') {
+    const ts = ctx.getOutputTimestamp();
+    if (ts.performanceTime != null && ts.contextTime != null) {
+      return ts.performanceTime + (audioTime - ts.contextTime) * 1000;
+    }
+  }
+  return performance.now() + (audioTime - ctx.currentTime) * 1000;
+}
+
 function supportsMidi() {
   return typeof navigator.requestMIDIAccess === 'function';
 }
@@ -429,29 +449,22 @@ Pattern.prototype.midi = function (midiport, options = {}) {
       sendAftertouch(miditouch, device, midichan, targetTime);
     }
 
-    // Handle midicmd
+    // Handle midicmd. Real-time messages dispatch via timestamped Web MIDI so
+    // CoreMIDI/the OS places them precisely instead of waiting for the next
+    // audio-buffer callback (see audioTimeToMidiTime above).
+    const midiTime = audioTimeToMidiTime(targetTime);
     if (hap.whole.begin + 0 === 0) {
       // we need to start here because we have the timing info
-      scheduleAtTime(() => {
-        device.sendStart();
-      }, targetTime);
+      device.sendStart({ time: midiTime });
     }
     if (['clock', 'midiClock'].includes(midicmd)) {
-      scheduleAtTime(() => {
-        device.sendClock();
-      }, targetTime);
+      device.sendClock({ time: midiTime });
     } else if (['start'].includes(midicmd)) {
-      scheduleAtTime(() => {
-        device.sendStart();
-      }, targetTime);
+      device.sendStart({ time: midiTime });
     } else if (['stop'].includes(midicmd)) {
-      scheduleAtTime(() => {
-        device.sendStop();
-      }, targetTime);
+      device.sendStop({ time: midiTime });
     } else if (['continue'].includes(midicmd)) {
-      scheduleAtTime(() => {
-        device.sendContinue();
-      }, targetTime);
+      device.sendContinue({ time: midiTime });
     } else if (Array.isArray(midicmd)) {
       if (midicmd[0] === 'progNum') {
         sendProgramChange(midicmd[1], device, midichan, targetTime);
