@@ -1,5 +1,6 @@
 import { Pattern, midiToFreq, getFrequency, getPlayableNoteValue } from '@strudel/core';
 import { getTheme, getDrawContext } from './draw.mjs';
+
 const circlePos = (cx, cy, radius, angle) => {
   angle = angle * Math.PI * 2;
   const x = Math.sin(angle) * radius + cx;
@@ -260,24 +261,13 @@ const freq2angle = (freq, root, equalDivisionOfAngle = true) => {
   if (equalDivisionOfAngle) {
     return 0.5 - (Math.log2(freq / root) % 1);
   } else {
-    let normalizer = 1;
-    if (freq < root) {
-      normalizer = 0.5;
-    } else if (freq > root * 2) {
-      normalizer = 2;
-    } else if (freq > root * 4) {
-      normalizer = 4;
-    } else if (freq > root * 8) {
-      normalizer = 8;
-    } else if (freq > root * 16) {
-      normalizer = 16;
-    } else if (freq > root * 32) {
-      normalizer = 32;
-    } else if (freq > root * 64) {
-      normalizer = 64;
+    while (freq < root) {
+      root /= 2;
     }
-    freq = freq / normalizer;
-    return 0.5 - ((freq / root) % 1);
+    while (freq > root * 2) {
+      root *= 2;
+    }
+    return 0.5 - freq / root;
   }
 };
 
@@ -596,54 +586,23 @@ function pitchwheel({
   }
   return;
 }
-
 /**
  * Renders a pitch circle to visualize frequencies within one octave
  * @name pitchwheel
  * @tags visualization
- *
- * @param {number} root: frequency (in Hz) of root note (if edoScale() is set, this is automatically set to the root note)
- * @param {string} root: string value of root note (e.g 'C2'/'G'/'F4', defaults to 'C')
- * @param {int} edo: dots will be draw at intervals of equal division of octave (defaults to 12)
- * @param {number/bool} label/labels: `'letters'` (show active note letter) or `'numbers'` (show n or i value of hap)
- * @param {number/bool} edolabel/edolabels: alpha (transparency) of edo labels from 0~1, default=0, if true, sets this to 1
- * @param {Array} customlabels: an array containing strings which edo label index will map to
- * @param {number/bool} degreelabel: alpha (transparency) of edo scale degree labels (see edoScale() for more information)
- * @param {number} distance: if non-zero, controls how far number labels are from the center (>1 => away from circle, default to 0)
- * @param {string} font: set font family of the labels (defaults to 'monocraft')
- * @param {number} textsize: controls the size factor of the text, in em (default 1.07)
- * @param {number/bool} circle: circumference radius (defaults to 0 or false)
- * @param {string} linejoin: `'round'` (line corners and caps are rounded) or 'miter' or 'bevel' (default 'round'; alias lineJoin)
- * @param {string} mode: `'polygon'` (lines rendered to join dots) or to `'flake'` (default, lines connected from center origin) or `'both'`
- * @param {number} thickness/lineweight: adjust line stroke width (in px; defaults to 3)
- * @param {number} dotsize/hapRadius: adjusts the size of dots along the circle (in px, defaults to 6; alias hapRadius)
- * @param {number} padding/margin: controls the padding surrouding the wheel, larger values -> smaller wheel (default: 'auto')
- * @param {bool} exponential: controls whether the next interval angle is based on actual frequency value (defaults to false -> equal division of intervals)
- * if set to true, the major 3rd will be exactly 90 deg and major 5th exactly 180 deg
- * @param {number/bool} glow: line shadow blur amount, default: 0
- * @param {number} dotalpha: transparency of dots from 0-1 (default 1/3 - edo degree labels will be 3x more opaque)
- * @param {number} hapradiusx/activedotrx: adjusts radius multiplier of active hap dots
- * @param {bool} clearrect: set to false to disable labels from clearing rectangle area before drawing (default: true)
- * @param {number/bool} notelabel: sets the alpha of static notation-based labels in addition to edolabels (default: 0)
- * @param {number} notelabeldistance: sets the distance of notation-based labels from the origin of circle (default: 0.94, inside circle)
- *
+ * @param {number} hapcircles
+ * @param {number} circle
+ * @param {number} edo
+ * @param {string} root
+ * @param {number} thickness
+ * @param {number} hapRadius
+ * @param {string} mode
+ * @param {number} margin
  * @example
  * n("0 .. 12").scale("C:chromatic")
- * .s('sawtooth')
+ * .s("sawtooth")
  * .lpf(500)
- * ._pitchwheel({
- *   root: 'A',        // 0th note starts at A
- *   edo: 31,          // dots are equally divided into 31 intervals
- *   edolabels: 1/2,
- *   degreelabel: 2/3,
- *   circle: true,     // render circle to 1px
- *   padding: 200,     // shrink wheel to prevent overflow
- *   exponential: true,// intervals are rendered in natual exponential scale
- *   linejoin: 'round',
- *   thickness: 24,
- *   dotsize: 4,
- *   mode: 'polygon',
- * })
+ * ._pitchwheel()
  */
 Pattern.prototype.pitchwheel = function (options = {}) {
   let { ctx = getDrawContext(), id = 1 } = options;
