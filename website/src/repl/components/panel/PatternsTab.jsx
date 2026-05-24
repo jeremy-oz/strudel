@@ -8,17 +8,18 @@ import {
   useViewingPatternData,
   userPattern,
 } from '../../../user_pattern_utils.mjs';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { getMetadata } from '../../../metadata_parser.js';
 import { useExamplePatterns } from '../../useExamplePatterns.jsx';
 import { parseJSON, isUdels } from '../../util.mjs';
 import { useSettings } from '../../../settings.mjs';
 import { ActionButton } from '../button/action-button.jsx';
 import { Pagination } from '../pagination/Pagination.jsx';
-import { useState } from 'react';
+import { ButtonGroup } from './Forms.jsx';
 import { useDebounce } from '../usedebounce.jsx';
 import cx from '@src/cx.mjs';
 import { Textbox } from '@src/repl/components/panel/SettingsTab.jsx';
+import { VersioningTab } from './VersioningTab';
 
 export function PatternLabel({ pattern } /* : { pattern: Tables<'code'> } */) {
   const meta = useMemo(() => getMetadata(pattern.code), [pattern]);
@@ -80,6 +81,7 @@ const updateCodeWindow = (context, patternData, reset = false) => {
 };
 
 export function PatternsTab({ context }) {
+  const [tab, setTab] = useState('patterns');
   const [search, setSearch] = useState('');
   const activePattern = useActivePattern();
   const viewingPatternData = useViewingPatternData();
@@ -125,6 +127,18 @@ export function PatternsTab({ context }) {
   const importRef = useRef();
   return (
     <div className="w-full h-full text-foreground flex flex-col overflow-hidden">
+      {/* sub-tab bar */}
+      <div className="px-2 shrink-0 h-8 flex max-w-full overflow-x-auto border-b border-muted">
+        <ButtonGroup
+          value={tab}
+          onChange={setTab}
+          items={{ patterns: 'patterns', versions: 'versions' }}
+        />
+      </div>
+
+      {tab === 'versions' && <VersioningTab context={context} />}
+
+      {tab === 'patterns' && (<>
       <Textbox className="w-full border-0" placeholder="Search..." value={search} onChange={setSearch} />
       <div className="px-2 shrink-0 h-8 space-x-4 flex max-w-full overflow-x-auto border-y border-muted">
         <ActionButton
@@ -186,6 +200,7 @@ export function PatternsTab({ context }) {
         />
         {/* )} */}
       </div>
+      </>)}
     </div>
   );
 }
