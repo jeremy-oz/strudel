@@ -1974,6 +1974,40 @@ export const ratio = register('ratio', (pat) =>
   }),
 );
 
+
+/**
+ * Assumes a numerical pattern, containing unipolar values in the range 0 .. 1.
+ * Returns a new pattern with values scaled to the given radius around the center value.
+ * @name centered(center, radius)
+ * @memberof Pattern
+ * @tags math
+ * @returns Pattern
+ * @example
+ * s("[bd sd]*2,hh*8")
+ * .cutoff(sine.centered(2500, 2000))
+ */
+export const centered = register('centered', function (center, radius, pat) {
+  return pat.mul(radius * 2).add(center - radius);
+});
+
+/**
+ * Assumes a numerical pattern, containing bipolar values in the range -1 .. 1
+ * Returns a new pattern with values scaled to the given radius around the center value.
+ * Most useful in combination with continuous patterns.
+ * Returns a new pattern with values scaled to the given min/max range.
+ * @name centered2
+ * @memberof Pattern
+ * @tags math
+ * @returns Pattern
+ * @example
+ * s("[bd sd]*2,hh*8")
+ * .cutoff(sine2.centered2(2500, 2000))
+ */
+export const centered2 = register('centered2', function (center, radius, pat) {
+  return pat.mul(radius).add(center);
+});
+
+
 //////////////////////////////////////////////////////////////////////
 // Structural and temporal transformations
 
