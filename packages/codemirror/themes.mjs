@@ -16,6 +16,10 @@ import bluescreenlight, { settings as bluescreenlightsettings } from './themes/b
 import androidstudio, { settings as androidstudioSettings } from './themes/androidstudio.mjs';
 import atomone, { settings as atomOneSettings } from './themes/atomone.mjs';
 import aura, { settings as auraSettings } from './themes/aura.mjs';
+import catppuccinFrappe, { settings as catppuccinFrappeSettings } from './themes/catppuccin-frappe.mjs';
+import catppuccinLatte, { settings as catppuccinLatteSettings } from './themes/catppuccin-latte.mjs';
+import catppuccinMacchiato, { settings as catppuccinMacchiatoSettings } from './themes/catppuccin-macchiato.mjs';
+import catppuccinMocha, { settings as catppuccinMochaSettings } from './themes/catppuccin-mocha.mjs';
 import darcula, { settings as darculaSettings } from './themes/darcula.mjs';
 import dracula, { settings as draculaSettings } from './themes/dracula.mjs';
 import duotoneDark, { settings as duotoneDarkSettings } from './themes/duotoneDark.mjs';
@@ -52,6 +56,10 @@ export const themes = {
   blackscreen,
   bluescreen,
   bluescreenlight,
+  catppuccinFrappe,
+  catppuccinLatte,
+  catppuccinMacchiato,
+  catppuccinMocha,
   CutiePi,
   darcula,
   dracula,
@@ -96,6 +104,10 @@ export const settings = {
   atomone: atomOneSettings,
   aura: auraSettings,
   bbedit: bbeditSettings,
+  catppuccinFrappe: catppuccinFrappeSettings,
+  catppuccinLatte: catppuccinLatteSettings,
+  catppuccinMacchiato: catppuccinMacchiatoSettings,
+  catppuccinMocha: catppuccinMochaSettings,
   darcula: darculaSettings,
   dracula: draculaSettings,
   duotoneDark: duotoneDarkSettings,
