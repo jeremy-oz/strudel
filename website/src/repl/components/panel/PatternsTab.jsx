@@ -129,78 +129,80 @@ export function PatternsTab({ context }) {
     <div className="w-full h-full text-foreground flex flex-col overflow-hidden">
       {/* sub-tab bar */}
       <div className="px-2 shrink-0 h-8 flex max-w-full overflow-x-auto border-b border-muted">
-        <ButtonGroup
-          value={tab}
-          onChange={setTab}
-          items={{ patterns: 'patterns', versions: 'versions' }}
-        />
+        <ButtonGroup value={tab} onChange={setTab} items={{ patterns: 'patterns', versions: 'versions' }} />
       </div>
 
       {tab === 'versions' && <VersioningTab context={context} />}
 
-      {tab === 'patterns' && (<>
-      <Textbox className="w-full border-0" placeholder="Search..." value={search} onChange={setSearch} />
-      <div className="px-2 shrink-0 h-8 space-x-4 flex max-w-full overflow-x-auto border-y border-muted">
-        <ActionButton
-          label="new"
-          onClick={() => {
-            const { data } = userPattern.createAndAddToDB();
-            updateCodeWindow(context, data);
-          }}
-        />
-        <ActionButton
-          label="duplicate"
-          onClick={() => {
-            const { data } = userPattern.duplicate(viewingPatternData);
-            updateCodeWindow(context, data);
-          }}
-        />
-        <ActionButton
-          label="delete"
-          onClick={() => {
-            const { data } = userPattern.delete(viewingPatternID);
-            updateCodeWindow(context, { ...data, collection: userPattern.collection });
-          }}
-        />
-        <input
-          ref={importRef}
-          style={{ display: 'none' }}
-          type="file"
-          multiple
-          accept="text/plain,text/x-markdown,application/json"
-          onChange={(e) => importPatterns(e.target.files)}
-        />
-        <ActionButton label="import" onClick={() => importRef.current.click()} />
-        <ActionButton label="export" onClick={exportPatterns} />
+      {tab === 'patterns' && (
+        <>
+          <Textbox className="w-full border-0" placeholder="Search..." value={search} onChange={setSearch} />
+          <div className="px-2 shrink-0 h-8 space-x-4 flex max-w-full overflow-x-auto border-y border-muted">
+            <ActionButton
+              label="new"
+              onClick={() => {
+                const { data } = userPattern.createAndAddToDB();
+                updateCodeWindow(context, data);
+              }}
+            />
+            <ActionButton
+              label="duplicate"
+              onClick={() => {
+                const { data } = userPattern.duplicate(viewingPatternData);
+                updateCodeWindow(context, data);
+              }}
+            />
+            <ActionButton
+              label="delete"
+              onClick={() => {
+                const { data } = userPattern.delete(viewingPatternID);
+                updateCodeWindow(context, { ...data, collection: userPattern.collection });
+              }}
+            />
+            <input
+              ref={importRef}
+              style={{ display: 'none' }}
+              type="file"
+              multiple
+              accept="text/plain,text/x-markdown,application/json"
+              onChange={(e) => importPatterns(e.target.files)}
+            />
+            <ActionButton label="import" onClick={() => importRef.current.click()} />
+            <ActionButton label="export" onClick={exportPatterns} />
 
-        <ActionButton
-          label="delete-all"
-          onClick={() => {
-            const { data } = userPattern.clearAll();
-            updateCodeWindow(context, data);
-          }}
-        />
-      </div>
+            <ActionButton
+              label="delete-all"
+              onClick={() => {
+                const { data } = userPattern.clearAll();
+                updateCodeWindow(context, data);
+              }}
+            />
+          </div>
 
-      <div className="overflow-auto">
-        {/* bg-background */}
-        {/* {patternFilter === patternFilterName.user && ( */}
-        <PatternButtons
-          onClick={(id) => {
-            updateCodeWindow(context, { ...userPatterns[id], collection: userPattern.collection }, patternAutoStart);
+          <div className="overflow-auto">
+            {/* bg-background */}
+            {/* {patternFilter === patternFilterName.user && ( */}
+            <PatternButtons
+              onClick={(id) => {
+                updateCodeWindow(
+                  context,
+                  { ...userPatterns[id], collection: userPattern.collection },
+                  patternAutoStart,
+                );
 
-            if (context.started && activePattern === id) {
-              context.handleEvaluate();
-            }
-          }}
-          patterns={visiblePatterns}
-          started={context.started}
-          activePattern={activePattern}
-          viewingPatternID={viewingPatternID}
-        />
-        {/* )} */}
-      </div>
-      </>)}
+                if (context.started && activePattern === id) {
+                  context.handleEvaluate();
+                }
+              }}
+              patterns={visiblePatterns}
+              started={context.started}
+              activePattern={activePattern}
+              viewingPatternID={viewingPatternID}
+            />
+            {/* )} */}
+          </div>
+        </>
+      )}
     </div>
   );
 }

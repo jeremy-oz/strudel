@@ -44,17 +44,27 @@ export async function commitHistory(folder, code, label = '') {
 function lineDiff(oldText, newText) {
   const a = (oldText || '').split('\n');
   const b = (newText || '').split('\n');
-  const m = a.length, n = b.length;
+  const m = a.length,
+    n = b.length;
   const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
   for (let i = m - 1; i >= 0; i--)
     for (let j = n - 1; j >= 0; j--)
-      dp[i][j] = a[i] === b[j] ? dp[i+1][j+1] + 1 : Math.max(dp[i+1][j], dp[i][j+1]);
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
   const result = [];
-  let i = 0, j = 0;
+  let i = 0,
+    j = 0;
   while (i < m && j < n) {
-    if (a[i] === b[j]) { result.push({ type: 'equal', line: a[i] }); i++; j++; }
-    else if (dp[i+1][j] >= dp[i][j+1]) { result.push({ type: 'remove', line: a[i] }); i++; }
-    else { result.push({ type: 'add', line: b[j] }); j++; }
+    if (a[i] === b[j]) {
+      result.push({ type: 'equal', line: a[i] });
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      result.push({ type: 'remove', line: a[i] });
+      i++;
+    } else {
+      result.push({ type: 'add', line: b[j] });
+      j++;
+    }
   }
   while (i < m) result.push({ type: 'remove', line: a[i++] });
   while (j < n) result.push({ type: 'add', line: b[j++] });
