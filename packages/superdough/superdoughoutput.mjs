@@ -132,6 +132,7 @@ export class Orbit {
 export class SuperdoughOutput {
   channelMerger;
   destinationGain;
+  channelCount;
 
   constructor(audioContext) {
     this.audioContext = audioContext;
@@ -141,8 +142,11 @@ export class SuperdoughOutput {
   initializeAudio() {
     const audioContext = this.audioContext;
     const maxChannelCount = audioContext.destination.maxChannelCount;
-    this.audioContext.destination.channelCount = maxChannelCount;
-    this.channelMerger = new ChannelMergerNode(audioContext, { numberOfInputs: audioContext.destination.channelCount });
+    this.channelCount = maxChannelCount > 0 ? maxChannelCount : 2;
+    if (maxChannelCount > 0) {
+      audioContext.destination.channelCount = maxChannelCount;
+    }
+    this.channelMerger = new ChannelMergerNode(audioContext, { numberOfInputs: this.channelCount });
     this.destinationGain = new GainNode(audioContext);
     this.channelMerger.connect(this.destinationGain);
     this.destinationGain.connect(audioContext.destination);
@@ -169,7 +173,7 @@ export class SuperdoughOutput {
     });
     stereoMix.connect(splitter);
     channels.forEach((ch, i) => {
-      splitter.connect(this.channelMerger, i % stereoMix.channelCount, ch % this.audioContext.destination.channelCount);
+      splitter.connect(this.channelMerger, i % stereoMix.channelCount, ch % this.channelCount);
     });
   };
 }
