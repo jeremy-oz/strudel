@@ -10,6 +10,7 @@ import {
   releaseAudioNode,
 } from './helpers.mjs';
 import { logger } from './logger.mjs';
+import { getFontBufferSource } from '../soundfonts/fontloader.mjs';
 
 const bufferCache = {}; // string: Promise<ArrayBuffer>
 const loadCache = {}; // string: Promise<ArrayBuffer>
@@ -52,6 +53,55 @@ export const getDuration = (s, n = 0) => {
 };
 
 export const getDur = getDuration;
+
+/**
+ * preload samples
+ *
+ * @name preload
+ * @tag samples
+ * @param sampleName
+ * @example
+ * samples('https://samples.grbt.com.au/strudel.json')
+ *
+ * let k = await preload("gm_epiano1 gm_epiano2 gm_piano conga pianosg1")
+ *
+ * $: note(run(81)).s("<gm_piano gm_epiano1 conga pianosg1>")
+ */
+export const preload = async (s) => {
+  const ac = getAudioContext();
+  if (typeof s == 'object' && 'firstCycleValues' in s) {
+    s = s.firstCycleValues;
+  }
+  if (typeof s == 'string') {
+    s = s.split(' ');
+  }
+  if (!Array.isArray(s)) {
+    s = [s];
+  }
+  for (let k = 0; k < s.length; k++) {
+    let sam = s[k];
+    const obj = soundMap.get(sam)[sam].data;
+    if ('fonts' in obj) {
+      for (let j = 1; j <= 81; j++) {
+        try {
+          let gfbs = await getFontBufferSource(obj.fonts[0], { note: j }, ac);
+        } catch {
+          continue;
+        }
+      }
+    } else {
+      let samples = obj.samples;
+      for (let [key, urls] of Object.entries(samples)) {
+        if (typeof urls != 'object') {
+          urls = [urls];
+        }
+        for (let i = 0; i < urls.length; i++) {
+          await loadBuffer(urls[i], ac, sam);
+        }
+      }
+    }
+  }
+};
 
 export function getSampleInfo(hapValue, bank) {
   const { speed = 1.0 } = hapValue;

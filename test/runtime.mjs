@@ -128,6 +128,7 @@ const loadCsound = () => {};
 const loadCSound = () => {};
 const loadcsound = () => {};
 const getDuration = () => {};
+const preload = () => {};
 
 const midin = () => {
   return (ccNum) => strudel.ref(() => 0); // returns ref with default value 0
@@ -172,6 +173,7 @@ evalScope(
     loadCsound,
     loadcsound,
     getDuration,
+    preload,
     setcps: id,
     setcpm: id,
     Clock: {}, // whatever
