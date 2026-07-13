@@ -78,13 +78,14 @@ export const preload = async (s) => {
   if (!Array.isArray(s)) {
     s = [s];
   }
+  const promises = []
   for (let k = 0; k < s.length; k++) {
     let sam = s[k];
     const obj = soundMap.get(sam)[sam].data;
     if ('fonts' in obj) {
       for (let j = 1; j <= 81; j++) {
         try {
-          let gfbs = await getFontBufferSource(obj.fonts[0], { note: j }, ac);
+          promises.push(getFontBufferSource(obj.fonts[0], { note: j }, ac))
         } catch {
           continue;
         }
@@ -96,11 +97,12 @@ export const preload = async (s) => {
           urls = [urls];
         }
         for (let i = 0; i < urls.length; i++) {
-          await loadBuffer(urls[i], ac, sam);
+          promises.push(loadBuffer(urls[i], ac, sam))
         }
       }
     }
   }
+  await Promise.all(promises).catch(err => console.log)
 };
 
 export function getSampleInfo(hapValue, bank) {
