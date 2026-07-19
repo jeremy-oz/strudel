@@ -25,7 +25,8 @@ const distRoot = () =>
   app.isPackaged ? path.join(process.resourcesPath, 'dist') : path.resolve(__dirname, '../../website/dist');
 
 function setupPermissions() {
-  const granted = ['midi', 'midiSysex', 'clipboard-sanitized-write'];
+  // 'media' covers getUserMedia — mic for audio input, camera for e.g. hydra's initCam()
+  const granted = ['midi', 'midiSysex', 'clipboard-sanitized-write', 'media'];
   session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
     callback(granted.includes(permission));
   });

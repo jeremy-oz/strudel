@@ -33,6 +33,7 @@ mac:
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     NSMicrophoneUsageDescription: Strudel uses the microphone for live audio input.
+    NSCameraUsageDescription: Strudel uses the camera for live video input in visuals.
 win:
   target:
     - nsis
