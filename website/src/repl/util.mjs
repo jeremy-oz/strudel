@@ -161,7 +161,9 @@ export function confirmAndReloadPage(onSuccess) {
 export async function shareCode(codeToShare) {
   try {
     const hash = '#' + code2hash(codeToShare);
-    const shareUrl = window.location.origin + window.location.pathname + hash;
+    // the desktop app's strudel:// origin means nothing outside the app; share the hosted site instead
+    const origin = window.location.protocol === 'strudel:' ? 'https://strudel.cc' : window.location.origin;
+    const shareUrl = origin + window.location.pathname + hash;
     if (isTauri()) {
       await writeText(shareUrl);
     } else {
