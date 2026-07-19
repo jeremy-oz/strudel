@@ -48,7 +48,9 @@ export function MainPanel({ context, isEmbedded = false, className }) {
   let ver = 'unofficial';
   let hot = false;
   let b = loc.hostname.match(/^(.+)\.(strudel)/);
-  if (/(strudel.cc$)/.test(loc.hostname)) {
+  if (loc.protocol === 'strudel:') {
+    ver = 'desktop';
+  } else if (/(strudel.cc$)/.test(loc.hostname)) {
     // if there's no text before 'strudel', it's warm, otherwise use the text before strudel
     ver = b ? b[1] : 'warm';
   } else {
