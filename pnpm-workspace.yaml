@@ -3,8 +3,10 @@ packages:
   - examples/*
   - tools/dbpatch
   - website/
+  - src-electron/
 
 onlyBuiltDependencies:
+  - electron
   - esbuild
   - nx
   - sharp

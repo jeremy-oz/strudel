@@ -38,6 +38,7 @@ export default [
       '**/dev-dist',
       '**/dist',
       'src-tauri/target/**/*',
+      'src-electron/release/**/*',
       '**/reverbGen.mjs',
       '**/hydra.mjs',
       '**/jsdoc-synonyms.js',

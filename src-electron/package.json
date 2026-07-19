@@ -1,0 +1,19 @@
+{
+  "name": "@strudel/desktop",
+  "productName": "Strudel",
+  "description": "Strudel desktop app (Electron wrapper around the website)",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/main.js",
+  "scripts": {
+    "dev": "STRUDEL_DESKTOP_DEV=1 electron .",
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^43.1.1",
+    "electron-builder": "^26.15.3"
+  },
+  "license": "AGPL-3.0-or-later"
+}
