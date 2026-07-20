@@ -206,6 +206,17 @@ export function parseNumeral(numOrString) {
   throw new Error(`cannot parse as numeral: "${numOrString}"`);
 }
 
+export function parseNumeralFreq(numOrString) {
+  const asNumber = Number(numOrString);
+  if (!isNaN(asNumber)) {
+    return asNumber;
+  }
+  if (isNote(numOrString)) {
+    return midiToFreq(noteToMidi(numOrString));
+  }
+  throw new Error(`cannot parse as numeral: "${numOrString}"`);
+}
+
 export function mapArgs(fn, mapFn) {
   return (...args) => fn(...args.map(mapFn));
 }

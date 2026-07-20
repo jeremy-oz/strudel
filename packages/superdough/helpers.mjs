@@ -109,6 +109,33 @@ export function getEnvelope(audioContext, properties = {}) {
   return getWorklet(audioContext, 'envelope-processor', properties);
 }
 
+export function getCpc(audioContext, properties = {}) {
+  const {
+    begin = 0,
+    end = 0,
+    cps = 0.5,
+    cycle = 0,
+    cpcNodes = [],
+    ...filteredProps
+  } = properties;
+
+  const controlNodes = cpcNodes.map(node => {
+    return {
+      time: node.time.valueOf() / cps,
+      value: Number(node.value),
+    };
+  });
+
+  const cpcprops = {
+    begin,
+    end,
+    time: (cycle / cps),
+    ...filteredProps,
+  };
+
+  return getWorklet(audioContext, 'cpc-processor', cpcprops, { processorOptions: { controlNodes: controlNodes } });
+}
+
 export function getLfo(audioContext, properties = {}) {
   const {
     shape = 0,

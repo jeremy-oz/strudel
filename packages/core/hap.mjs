@@ -153,8 +153,11 @@ export class Hap {
   }
 
   combineContext(b) {
-    const a = this;
-    return { ...a.context, ...b.context, locations: (a.context.locations || []).concat(b.context.locations || []) };
+    return Hap.combineContexts(this.context, b.context);
+  }
+
+  static combineContexts(a, b) {
+    return { ...a, ...b, locations: (a.locations || []).concat(b.locations || []) };
   }
 
   setContext(context) {

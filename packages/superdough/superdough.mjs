@@ -24,7 +24,7 @@ import {
 } from './helpers.mjs';
 import { map } from 'nanostores';
 import { logger } from './logger.mjs';
-import { connectLFO, connectEnvelope, connectBusModulator } from './modulators.mjs';
+import { connectLFO, connectEnvelope, connectBusModulator, connectCPC } from './modulators.mjs';
 import { getSampleBufferSource, loadBuffer } from './sampler.mjs';
 import { getAudioContext } from './audioContext.mjs';
 import { SuperdoughAudioController } from './superdoughoutput.mjs';
@@ -1020,6 +1020,24 @@ export const superdough = async (value, t, hapDuration, cps = 0.5, cycle = 0.5) 
           nodes,
         );
         lfo && chain.audioNodes.push(lfo);
+      }
+    }
+    if (fx.cpc) {
+      for (const id of fx.cpc.__ids) {
+        const params = fx.cpc[id];
+        params.fxi ??= key;
+        const cpc = connectCPC(
+          id,
+          {
+            ...params,
+            cps,
+            cycle,
+            begin: t,
+            end: endWithRelease,
+          },
+          nodes,
+        );
+        cpc && chain.audioNodes.push(cpc);
       }
     }
     if (fx.env) {

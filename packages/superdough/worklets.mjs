@@ -177,10 +177,11 @@ class LFOProcessor extends AudioWorkletProcessor {
     }
     const dt = frequency * INVSR;
     for (let n = 0; n < blockSize; n++) {
+      let modval = (waveshapes[shape](this.phase, skew) + dcoffset) * depth;
+      modval = Math.pow(modval, curve);
+      modval = clamp(modval, min, max);
       for (let i = 0; i < output.length; i++) {
-        let modval = (waveshapes[shape](this.phase, skew) + dcoffset) * depth;
-        modval = Math.pow(modval, curve);
-        output[i][n] = clamp(modval, min, max);
+        output[i][n] = modval;
       }
       this.incrementPhase(dt);
     }
@@ -189,6 +190,69 @@ class LFOProcessor extends AudioWorkletProcessor {
   }
 }
 registerProcessor('lfo-processor', LFOProcessor);
+
+class CPCProcessor extends AudioWorkletProcessor {
+  static get parameterDescriptors() {
+    return [
+      { name: 'begin', defaultValue: 0 },
+      { name: 'end', defaultValue: 0 },
+      { name: 'time', defaultValue: 0},
+    ]
+  }
+  constructor({ processorOptions }) {
+    super();
+    this.controlNodes = processorOptions.controlNodes;
+    this.time;
+  }
+
+  getValue(time) {
+    for (var i = 0; i < this.controlNodes.length - 1; i++) {
+      if (time < this.controlNodes[i].time) {
+        return this.controlNodes[i].value;
+      }
+      if (this.controlNodes[i].time <= time && time < this.controlNodes[i + 1].time) {
+        const { time: start, value: a } = this.controlNodes[i];
+        const { time: end, value: b } = this.controlNodes[i + 1];
+        return a + (b - a) * ((time - start) / (end - start))
+      }
+    }
+    return this.controlNodes[this.controlNodes.length - 1].value;
+  }
+
+  process(_inputs, outputs, parameters) {
+    if (this.controlNodes.length === 0) {
+      return false;
+    }
+    const begin = parameters['begin'][0];
+    const end = parameters['end'][0];
+    if (currentTime >= end) {
+      return false;
+    }
+    if (currentTime <= begin) {
+      return true;
+    }
+    const time = parameters['time'][0]
+
+    if (this.time == null) {
+      this.time = time;
+    }
+
+    const output = outputs[0];
+    const blockSize = output[0].length ?? 0;
+
+    const dt = INVSR;
+
+    for (let n = 0; n < blockSize; n++) {
+      const value = this.getValue(this.time);
+      for (let i = 0; i < output.length; i++) {
+        output[i][n] = value;
+      }
+      this.time += dt;
+    }
+    return true;
+  }
+}
+registerProcessor('cpc-processor', CPCProcessor);
 
 class CoarseProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors() {

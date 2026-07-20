@@ -5,7 +5,7 @@ This program is free software: you can redistribute it and/or modify it under th
 */
 
 import { getAudioContext } from './audioContext.mjs';
-import { gainNode, getEnvelope, getLfo, webAudioTimeout } from './helpers.mjs';
+import { gainNode, getEnvelope, getLfo, getCpc, webAudioTimeout } from './helpers.mjs';
 import { errorLogger } from './logger.mjs';
 import { getSuperdoughControlTargets } from './superdoughdata.mjs';
 import { clamp } from './util.mjs';
@@ -120,6 +120,35 @@ export const connectLFO = (id, params, nodeTracker) => {
   targetParams.forEach((t) => lfoNode.connect(t));
   return lfoNode;
 };
+
+export const connectCPC = (id, params, nodeTracker) => {
+  const {
+    control = 'cpc',
+    cps,
+    cycle,
+    subControl,
+    fxi = 'main',
+    cpcNodes = [],
+    ...filteredParams
+  } = params;
+  // TODO CPC: Account for min/max values of the target control parameter,
+  // as well as possibly supporting relative vs absolute values.
+  // Right now cpc is always using absolute values.
+  const { targetParams, paramName } = getTargetParamsForControl(control, nodeTracker[fxi], subControl);
+  if (!targetParams.length) return;
+
+  const cpcParams = {
+    cps,
+    cycle,
+    cpcNodes,
+    ...filteredParams,
+  };
+
+  const cpcNode = getCpc(getAudioContext(), cpcParams);
+  nodeTracker.main[`cpc_${id}`] = [cpcNode];
+  targetParams.forEach((t) => cpcNode.connect(t));
+  return cpcNode;
+}
 
 export const connectEnvelope = (id, params, nodeTracker) => {
   const { control, subControl, acurve, dcurve, rcurve, depth = 1, depthabs, fxi = 'main', ...filteredParams } = params;

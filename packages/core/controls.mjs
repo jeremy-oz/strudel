@@ -6,6 +6,8 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { logger } from './logger.mjs';
 import { Pattern, pure, register, reify } from './pattern.mjs';
+import { Hap } from './Hap.mjs';
+import { parseNumeralFreq } from './util.mjs';
 
 export function createParam(names) {
   let isMulti = Array.isArray(names);
@@ -3063,6 +3065,11 @@ const getMainSubcontrolName = (control, subKey) => {
   return aliasMap.get(String(subKey).toLowerCase()) ?? subKey;
 };
 
+registerSubControls('cpc', [
+  ['control', 'c'],
+  ['subControl', 'sc'],
+  ['cpcNodes', 'n']
+]);
 registerSubControls('lfo', [
   ['control', 'c'],
   ['subControl', 'sc'],
@@ -3103,9 +3110,9 @@ registerSubControls('bmod', [
 
 Pattern.prototype.modulate = function (type, config, idPat) {
   config = { control: undefined, ...config };
-  const modulatorKeys = ['lfo', 'env', 'bmod'];
+  const modulatorKeys = ['lfo', 'env', 'bmod', 'cpc'];
   if (!modulatorKeys.includes(type)) {
-    logger(`[core] Modulation type ${type} not found. Please use one of 'lfo', 'env', 'bmod'`);
+    logger(`[core] Modulation type ${type} not found. Please use one of 'lfo', 'env', 'bmod', 'cpc'`);
     return this;
   }
   let output = this;
@@ -3199,6 +3206,78 @@ Pattern.prototype.lfo = function (config, id) {
   return this.modulate('lfo', config, id);
 };
 export const lfo = (config) => pure({}).lfo(config);
+
+
+/**
+ * Configures a Continuous Parameter Control
+ * Applies continuous modulation of the control _immediately before_ the `cpc` call.
+ *   (e.g. `s("saw").lpf(500).cpc("200 300")` to modulate the `lpf`)
+ *
+ * Numbers in the `cpc` pattern are added to the modulated control value.
+ * Pairs of numbers in the `cpc` pattern are linearly interpolated from the first
+ * to the second value, and added to the modulated control value.
+ *
+ * Modulators can be referred to by `id` so that they can be updated later e.g. inside
+ * a `sometimes`. See example below.
+ *
+ * @name cpc
+ * @tags lfo, superdough
+ * @param {Pattern} control pattern.
+ * @returns Pattern
+ *
+ * @example
+ * s("saw").note("F1").lpf(100).cpc("0:500")
+ *
+ * @example
+ * s("saw").cpc("0 100 200:0").lpf(100).cpc("0:1000 300@4 1000:0")
+ */
+Pattern.prototype.cpc = function (pat_cnc, id) {
+  // TODO CPC: Add support for config object
+  const pat_func = this;
+
+  // Create a new pattern for the CPC control nodes containing
+  // an aggregate of the control haps where they overlap
+  // with the main func pattern.
+  const cpcNodePattern = new Pattern((state) => {
+    const haps = [];
+    for (const hap_func of pat_func.query(state)) {
+      const cnc_nodes = [];
+      const hap_cncs = pat_cnc.query(state.setSpan(hap_func.wholeOrPart()));
+
+      var combinedContext = { };
+
+      for (const hap_cnc of hap_cncs) {
+        const { begin: start, end: end }  = hap_cnc.wholeOrPart();
+
+        if (Array.isArray(hap_cnc.value)) {
+          cnc_nodes.push({ time: start, value: parseNumeralFreq(hap_cnc.value[0]) })
+          cnc_nodes.push({ time: end, value: parseNumeralFreq(hap_cnc.value[1]) })
+        } else {
+          const value = parseNumeralFreq(hap_cnc.value)
+          cnc_nodes.push({ time: start, value: value })
+          cnc_nodes.push({ time: end, value: value })
+        }
+        // Combine the contexts of all the overlapping control haps, so they
+        // are all highlighted when the main hap_func is played.
+        combinedContext = Hap.combineContexts(combinedContext, hap_cnc.context);
+      }
+      // Make sure control nodes are sorted by time.
+      // Sort is stable, so nodes with the same time will remain in existing order.
+      cnc_nodes.sort((a, b) => a.time - b.time);
+
+      const new_value = cnc_nodes;
+      const new_context = combinedContext;
+      const hap = new Hap(hap_func.whole, hap_func.part, new_value, new_context)
+      haps.push(hap);
+    }
+    return haps;
+  });
+  const config = {
+    cpcNodes: cpcNodePattern,
+  };
+  return this.modulate('cpc', config, id);
+};
+export const cpc = (config) => pure({}).cpc(config);
 
 /**
  * Configures an envelope. Can be called in sequence like pat.env(...).env(...) to set up multiple envelopes
