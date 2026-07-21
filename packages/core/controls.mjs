@@ -3222,7 +3222,8 @@ export const lfo = (config) => pure({}).lfo(config);
  *
  * @name cpc
  * @tags lfo, superdough
- * @param {Pattern} control pattern.
+ * @param {number | Pattern} pat_cnc Control pattern.
+ * @param {string | Pattern} id ID to use for this modulator
  * @returns Pattern
  *
  * @example
@@ -3234,6 +3235,17 @@ export const lfo = (config) => pure({}).lfo(config);
 Pattern.prototype.cpc = function (pat_cnc, id) {
   // TODO CPC: Add support for config object
   const pat_func = this;
+
+  class ControlNode {
+    constructor(time, value) {
+      this.time = time;
+      this.value = value;
+    }
+
+    toJSON() {
+      return `(${this.time.show()}: ${this.value})`;
+    }
+  }
 
   // Create a new pattern for the CPC control nodes containing
   // an aggregate of the control haps where they overlap
@@ -3254,7 +3266,7 @@ Pattern.prototype.cpc = function (pat_cnc, id) {
     const timespan = new TimeSpan(timespanBegin, timespanEnd);
 
     var cnc_nodes = [];
-    const hap_cncs = pat_cnc.query(state.setSpan(timespan));
+    const hap_cncs = reify(pat_cnc).query(state.setSpan(timespan));
 
     var combinedContext = {};
 
@@ -3263,14 +3275,14 @@ Pattern.prototype.cpc = function (pat_cnc, id) {
 
       if (Array.isArray(hap_cnc.value)) {
         cnc_nodes.push([
-          { time: start, value: parseNumeralFreq(hap_cnc.value[0]) },
-          { time: end, value: parseNumeralFreq(hap_cnc.value[1]) },
+          new ControlNode(start, parseNumeralFreq(hap_cnc.value[0])),
+          new ControlNode(end, parseNumeralFreq(hap_cnc.value[1])),
         ]);
       } else {
         const value = parseNumeralFreq(hap_cnc.value);
         cnc_nodes.push([
-          { time: start, value: value },
-          { time: end, value: value },
+          new ControlNode(start, value),
+          new ControlNode(end, value),
         ]);
       }
       // Combine the contexts of all the overlapping control haps, so they
