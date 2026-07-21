@@ -3280,10 +3280,7 @@ Pattern.prototype.cpc = function (pat_cnc, id) {
         ]);
       } else {
         const value = parseNumeralFreq(hap_cnc.value);
-        cnc_nodes.push([
-          new ControlNode(start, value),
-          new ControlNode(end, value),
-        ]);
+        cnc_nodes.push([new ControlNode(start, value), new ControlNode(end, value)]);
       }
       // Combine the contexts of all the overlapping control haps, so they
       // are all highlighted when the main hap_func is played.
