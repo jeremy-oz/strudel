@@ -3069,7 +3069,7 @@ const getMainSubcontrolName = (control, subKey) => {
 registerSubControls('cpc', [
   ['control', 'c'],
   ['subControl', 'sc'],
-  ['cpcNodes', 'n']
+  ['cpcNodes', 'n'],
 ]);
 registerSubControls('lfo', [
   ['control', 'c'],
@@ -3208,7 +3208,6 @@ Pattern.prototype.lfo = function (config, id) {
 };
 export const lfo = (config) => pure({}).lfo(config);
 
-
 /**
  * Configures a Continuous Parameter Control
  * Applies continuous modulation of the control _immediately before_ the `cpc` call.
@@ -3257,10 +3256,10 @@ Pattern.prototype.cpc = function (pat_cnc, id) {
     var cnc_nodes = [];
     const hap_cncs = pat_cnc.query(state.setSpan(timespan));
 
-    var combinedContext = { };
+    var combinedContext = {};
 
     for (const hap_cnc of hap_cncs) {
-      const { begin: start, end: end }  = hap_cnc.wholeOrPart();
+      const { begin: start, end: end } = hap_cnc.wholeOrPart();
 
       if (Array.isArray(hap_cnc.value)) {
         cnc_nodes.push([
@@ -3268,11 +3267,11 @@ Pattern.prototype.cpc = function (pat_cnc, id) {
           { time: end, value: parseNumeralFreq(hap_cnc.value[1]) },
         ]);
       } else {
-        const value = parseNumeralFreq(hap_cnc.value)
+        const value = parseNumeralFreq(hap_cnc.value);
         cnc_nodes.push([
           { time: start, value: value },
           { time: end, value: value },
-        ])
+        ]);
       }
       // Combine the contexts of all the overlapping control haps, so they
       // are all highlighted when the main hap_func is played.
@@ -3285,7 +3284,7 @@ Pattern.prototype.cpc = function (pat_cnc, id) {
 
     const new_value = cnc_nodes;
     const new_context = combinedContext;
-    const hap = new Hap(undefined, timespan, new_value, new_context)
+    const hap = new Hap(undefined, timespan, new_value, new_context);
     return [hap];
   });
   const config = {

@@ -196,8 +196,8 @@ class CPCProcessor extends AudioWorkletProcessor {
     return [
       { name: 'begin', defaultValue: 0 },
       { name: 'end', defaultValue: 0 },
-      { name: 'time', defaultValue: 0},
-    ]
+      { name: 'time', defaultValue: 0 },
+    ];
   }
   constructor({ processorOptions }) {
     super();
@@ -213,7 +213,7 @@ class CPCProcessor extends AudioWorkletProcessor {
       if (this.controlNodes[i].time <= time && time < this.controlNodes[i + 1].time) {
         const { time: start, value: a } = this.controlNodes[i];
         const { time: end, value: b } = this.controlNodes[i + 1];
-        return a + (b - a) * ((time - start) / (end - start))
+        return a + (b - a) * ((time - start) / (end - start));
       }
     }
     return this.controlNodes[this.controlNodes.length - 1].value;
@@ -231,7 +231,7 @@ class CPCProcessor extends AudioWorkletProcessor {
     if (currentTime <= begin) {
       return true;
     }
-    const time = parameters['time'][0]
+    const time = parameters['time'][0];
 
     if (this.time == null) {
       this.time = time;

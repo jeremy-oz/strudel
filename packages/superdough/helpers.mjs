@@ -110,16 +110,9 @@ export function getEnvelope(audioContext, properties = {}) {
 }
 
 export function getCpc(audioContext, properties = {}) {
-  const {
-    begin = 0,
-    end = 0,
-    cps = 0.5,
-    cycle = 0,
-    cpcNodes = [],
-    ...filteredProps
-  } = properties;
+  const { begin = 0, end = 0, cps = 0.5, cycle = 0, cpcNodes = [], ...filteredProps } = properties;
 
-  const controlNodes = cpcNodes.map(node => {
+  const controlNodes = cpcNodes.map((node) => {
     return {
       time: node.time.valueOf() / cps,
       value: Number(node.value),
@@ -129,7 +122,7 @@ export function getCpc(audioContext, properties = {}) {
   const cpcprops = {
     begin,
     end,
-    time: (cycle / cps),
+    time: cycle / cps,
     ...filteredProps,
   };
 

@@ -122,15 +122,7 @@ export const connectLFO = (id, params, nodeTracker) => {
 };
 
 export const connectCPC = (id, params, nodeTracker) => {
-  const {
-    control = 'cpc',
-    cps,
-    cycle,
-    subControl,
-    fxi = 'main',
-    cpcNodes = [],
-    ...filteredParams
-  } = params;
+  const { control = 'cpc', cps, cycle, subControl, fxi = 'main', cpcNodes = [], ...filteredParams } = params;
   // TODO CPC: Account for min/max values of the target control parameter,
   // as well as possibly supporting relative vs absolute values.
   // Right now cpc is always using absolute values.
@@ -148,7 +140,7 @@ export const connectCPC = (id, params, nodeTracker) => {
   nodeTracker.main[`cpc_${id}`] = [cpcNode];
   targetParams.forEach((t) => cpcNode.connect(t));
   return cpcNode;
-}
+};
 
 export const connectEnvelope = (id, params, nodeTracker) => {
   const { control, subControl, acurve, dcurve, rcurve, depth = 1, depthabs, fxi = 'main', ...filteredParams } = params;
