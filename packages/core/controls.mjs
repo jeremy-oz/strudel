@@ -6,7 +6,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 import { logger } from './logger.mjs';
 import { Pattern, pure, register, reify } from './pattern.mjs';
-import { Hap } from './Hap.mjs';
+import { Hap } from './hap.mjs';
 import { flatten, parseNumeralFreq } from './util.mjs';
 
 export function createParam(names) {
