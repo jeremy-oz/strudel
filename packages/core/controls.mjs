@@ -8,6 +8,7 @@ import { logger } from './logger.mjs';
 import { Pattern, pure, register, reify } from './pattern.mjs';
 import { Hap } from './hap.mjs';
 import { flatten, parseNumeralFreq } from './util.mjs';
+import TimeSpan from './timespan.mjs';
 
 export function createParam(names) {
   let isMulti = Array.isArray(names);
@@ -3239,43 +3240,53 @@ Pattern.prototype.cpc = function (pat_cnc, id) {
   // an aggregate of the control haps where they overlap
   // with the main func pattern.
   const cpcNodePattern = new Pattern((state) => {
-    const haps = [];
+    var timespanBegin = Number.MAX_VALUE;
+    var timespanEnd = 0;
     for (const hap_func of pat_func.query(state)) {
-      var cnc_nodes = [];
-      const hap_cncs = pat_cnc.query(state.setSpan(hap_func.wholeOrPart()));
-
-      var combinedContext = { };
-
-      for (const hap_cnc of hap_cncs) {
-        const { begin: start, end: end }  = hap_cnc.wholeOrPart();
-
-        if (Array.isArray(hap_cnc.value)) {
-          cnc_nodes.push([
-            { time: start, value: parseNumeralFreq(hap_cnc.value[0]) },
-            { time: end, value: parseNumeralFreq(hap_cnc.value[1]) },
-          ]);
-        } else {
-          const value = parseNumeralFreq(hap_cnc.value)
-          cnc_nodes.push([
-            { time: start, value: value },
-            { time: end, value: value },
-          ])
-        }
-        // Combine the contexts of all the overlapping control haps, so they
-        // are all highlighted when the main hap_func is played.
-        combinedContext = Hap.combineContexts(combinedContext, hap_cnc.context);
+      const { begin: start, end: end } = hap_func.wholeOrPart();
+      if (start < timespanBegin) {
+        timespanBegin = start;
       }
-      // Make sure control nodes are sorted by time.
-      // Sort is stable, so nodes with the same time will remain in existing order.
-      cnc_nodes.sort((a, b) => a[0].time - b[0].time);
-      cnc_nodes = flatten(cnc_nodes);
-
-      const new_value = cnc_nodes;
-      const new_context = combinedContext;
-      const hap = new Hap(hap_func.whole, hap_func.part, new_value, new_context)
-      haps.push(hap);
+      if (end > timespanEnd) {
+        timespanEnd = end;
+      }
     }
-    return haps;
+
+    const timespan = new TimeSpan(timespanBegin, timespanEnd);
+
+    var cnc_nodes = [];
+    const hap_cncs = pat_cnc.query(state.setSpan(timespan));
+
+    var combinedContext = { };
+
+    for (const hap_cnc of hap_cncs) {
+      const { begin: start, end: end }  = hap_cnc.wholeOrPart();
+
+      if (Array.isArray(hap_cnc.value)) {
+        cnc_nodes.push([
+          { time: start, value: parseNumeralFreq(hap_cnc.value[0]) },
+          { time: end, value: parseNumeralFreq(hap_cnc.value[1]) },
+        ]);
+      } else {
+        const value = parseNumeralFreq(hap_cnc.value)
+        cnc_nodes.push([
+          { time: start, value: value },
+          { time: end, value: value },
+        ])
+      }
+      // Combine the contexts of all the overlapping control haps, so they
+      // are all highlighted when the main hap_func is played.
+      combinedContext = Hap.combineContexts(combinedContext, hap_cnc.context);
+    }
+    // Make sure control nodes are sorted by time.
+    // Sort is stable, so nodes with the same time will remain in existing order.
+    cnc_nodes.sort((a, b) => a[0].time - b[0].time);
+    cnc_nodes = flatten(cnc_nodes);
+
+    const new_value = cnc_nodes;
+    const new_context = combinedContext;
+    const hap = new Hap(undefined, timespan, new_value, new_context)
+    return [hap];
   });
   const config = {
     cpcNodes: cpcNodePattern,
