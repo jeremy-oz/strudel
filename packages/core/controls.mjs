@@ -7,7 +7,7 @@ This program is free software: you can redistribute it and/or modify it under th
 import { logger } from './logger.mjs';
 import { Pattern, pure, register, reify } from './pattern.mjs';
 import { Hap } from './Hap.mjs';
-import { parseNumeralFreq } from './util.mjs';
+import { flatten, parseNumeralFreq } from './util.mjs';
 
 export function createParam(names) {
   let isMulti = Array.isArray(names);
@@ -3241,7 +3241,7 @@ Pattern.prototype.cpc = function (pat_cnc, id) {
   const cpcNodePattern = new Pattern((state) => {
     const haps = [];
     for (const hap_func of pat_func.query(state)) {
-      const cnc_nodes = [];
+      var cnc_nodes = [];
       const hap_cncs = pat_cnc.query(state.setSpan(hap_func.wholeOrPart()));
 
       var combinedContext = { };
@@ -3250,12 +3250,16 @@ Pattern.prototype.cpc = function (pat_cnc, id) {
         const { begin: start, end: end }  = hap_cnc.wholeOrPart();
 
         if (Array.isArray(hap_cnc.value)) {
-          cnc_nodes.push({ time: start, value: parseNumeralFreq(hap_cnc.value[0]) })
-          cnc_nodes.push({ time: end, value: parseNumeralFreq(hap_cnc.value[1]) })
+          cnc_nodes.push([
+            { time: start, value: parseNumeralFreq(hap_cnc.value[0]) },
+            { time: end, value: parseNumeralFreq(hap_cnc.value[1]) },
+          ]);
         } else {
           const value = parseNumeralFreq(hap_cnc.value)
-          cnc_nodes.push({ time: start, value: value })
-          cnc_nodes.push({ time: end, value: value })
+          cnc_nodes.push([
+            { time: start, value: value },
+            { time: end, value: value },
+          ])
         }
         // Combine the contexts of all the overlapping control haps, so they
         // are all highlighted when the main hap_func is played.
@@ -3263,7 +3267,8 @@ Pattern.prototype.cpc = function (pat_cnc, id) {
       }
       // Make sure control nodes are sorted by time.
       // Sort is stable, so nodes with the same time will remain in existing order.
-      cnc_nodes.sort((a, b) => a.time - b.time);
+      cnc_nodes.sort((a, b) => a[0].time - b[0].time);
+      cnc_nodes = flatten(cnc_nodes);
 
       const new_value = cnc_nodes;
       const new_context = combinedContext;
