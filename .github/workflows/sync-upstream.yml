@@ -1,0 +1,70 @@
+# Keeps this GitHub import in sync with the upstream Codeberg repository,
+# WITHOUT adding anything to the mirrored branches: this workflow lives on
+# its own standalone branch (no shared history with `main`), and `main`
+# stays byte-identical to upstream so it can always fast-forward.
+#
+# GitHub only runs scheduled workflows from the repository's DEFAULT
+# branch, so for the schedule to work, set this branch as the default
+# branch (Settings -> General -> Default branch). `main` itself is never
+# touched except to fast-forward it to upstream.
+#
+# By default the sync only fast-forwards `main`, so it fails loudly
+# instead of discarding any commits made directly on `main`. If you
+# intentionally want to overwrite a diverged `main` with upstream, run
+# the workflow manually from the Actions tab with the "force" input
+# checked.
+#
+# Note: GitHub disables scheduled workflows after ~60 days without
+# repository activity; the pushes this workflow makes count as activity,
+# but if upstream goes quiet for longer you may need to re-enable it.
+
+name: Sync with upstream (Codeberg)
+
+on:
+  schedule:
+    - cron: '17 5 * * *' # daily at 05:17 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Overwrite main with upstream even if histories diverged (discards commits made directly on main!)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://codeberg.org/uzu/strudel.git
+          git fetch upstream main
+
+      - name: Update main from upstream
+        run: |
+          if git merge-base --is-ancestor upstream/main main; then
+            echo "main is already up to date with upstream."
+          elif [ "${{ inputs.force }}" = "true" ]; then
+            git reset --hard upstream/main
+            git push --force-with-lease origin main
+          else
+            git merge --ff-only upstream/main
+            git push origin main
+          fi
+
+      - name: Sync tags
+        run: |
+          git fetch upstream --tags
+          git push origin --tags
